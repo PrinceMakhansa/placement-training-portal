@@ -1,0 +1,27 @@
+# .NET
+[Bb]in/
+[Oo]bj/
+*.user
+.vs/
+artifacts/
+
+# Node
+node_modules/
+dist/
+.vite/
+
+# Env & secrets — never commit
+.env
+.env.*
+*.env
+appsettings.Development.json
+secrets.json
+
+# IDE / OS
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
