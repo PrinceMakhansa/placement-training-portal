@@ -1,6 +1,6 @@
-@PlacementPortal.Api_HostAddress = http://localhost:5171
+@PlacementPortal.Api_HostAddress = http://localhost:5080
 
-GET {{PlacementPortal.Api_HostAddress}}/weatherforecast/
+GET {{PlacementPortal.Api_HostAddress}}/api/v1/health
 Accept: application/json
 
 ###
