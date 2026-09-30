@@ -24,9 +24,11 @@ Every choice, version, and reason. If a doc disagrees with this file, this file 
 | Vite | 8 | Fast dev server, simple config — already scaffolded |
 | TypeScript | ~6.0 | Strict mode; `.tsx` only, no `.jsx` anywhere |
 | Tailwind CSS | 4 | Styling base for shadcn/ui — required by it |
-| shadcn/ui | latest | Component quality without writing a design system. CLI installs into `frontend/src/shared/ui/` |
+| shadcn/ui | latest | Component quality without writing a design system. CLI installs into `frontend/src/shared/ui/`. Themed per `docs/design-system.md` tokens |
 | Zustand | latest | Tiny state; one store per feature domain (`useSessionStore`, `useRunnerStore`, ...) |
 | Axios | latest | Interceptors for `X-Session-Token` + admin JWT in one place |
+| Newsreader + Geist + Geist Mono | latest | Display serif / body sans / meta mono — the design system type stack. Self-hosted via `@fontsource` packages, no CDN font links |
+| @phosphor-icons/react | latest | Icons — bold weight, one family project-wide |
 | React Hook Form + Zod | latest | All forms (test config, question forms, contribute) — validation sharing with server rules |
 | CodeMirror 6 (`@uiw/react-codemirror`) | latest | Coding question editor — JS/Python highlighting, lightweight vs Monaco |
 | Recharts | latest | Dashboard charts (per-topic accuracy, score trend) |

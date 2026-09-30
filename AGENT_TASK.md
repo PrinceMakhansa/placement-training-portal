@@ -16,7 +16,7 @@ Both of you build this together — it's the shared skeleton everything else plu
 - [ ] Folder structure per `docs/tech-stack.md` (`app/`, `shared/`, `features/`)
 - [ ] shadcn init → components land in `src/shared/ui/`
 - [ ] AppShell + Navbar, router skeleton for all feature routes
-- [ ] Landing page (`/`): hero + CTAs, 12-feature card grid, topic chips, footer — static, responsive, dark mode
+- [ ] Landing page (`/`) per `docs/design-system.md` — reference mock `mocks/landing-v5-minimal.html`: serif hero + pastel topic tags + faux-OS test preview + FAQ accordion + footer. Static, responsive, light-only
 - [ ] `NicknameModal` + `useSessionStore` + Axios interceptor (`X-Session-Token`)
 - [ ] Vite proxy `/api` + `/hubs` → backend
 
