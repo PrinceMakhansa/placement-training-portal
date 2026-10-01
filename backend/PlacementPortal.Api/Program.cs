@@ -5,6 +5,7 @@ using Microsoft.EntityFrameworkCore;
 using PlacementPortal.Api.Data;
 using PlacementPortal.Api.Middleware;
 using PlacementPortal.Api.Options;
+using PlacementPortal.Api.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -32,6 +33,8 @@ builder.Services.AddOptions<AdminOptions>()
 builder.Services.AddOptions<CorsOptions>()
     .Bind(builder.Configuration.GetSection(CorsOptions.SectionName));
 
+builder.Services.AddScoped<AdminSeeder>();
+
 var corsOptions = builder.Configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
 
 builder.Services.AddCors(options =>
@@ -58,5 +61,12 @@ app.UseMiddleware<ExceptionHandlingMiddleware>();
 app.UseCors(CorsOptions.PolicyName);
 
 app.MapControllers();
+
+if (!app.Environment.IsEnvironment("Testing"))
+{
+    using var scope = app.Services.CreateScope();
+    var seeder = scope.ServiceProvider.GetRequiredService<AdminSeeder>();
+    await seeder.SeedAsync();
+}
 
 app.Run();
