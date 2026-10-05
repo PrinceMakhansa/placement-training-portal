@@ -79,4 +79,37 @@ public class NicknameValidatorTests
             "A nickname must be 3 to 32 characters and may contain only letters, digits, or underscores.",
             NicknameValidator.Validate(nickname));
     }
+
+    [Theory]
+    [InlineData("abc\n")]
+    [InlineData("abc\r")]
+    [InlineData("abc\r\n")]
+    public void IsValid_RejectsTrailingControlCharacters(string nickname)
+    {
+        Assert.False(NicknameValidator.IsValid(nickname));
+    }
+
+    [Fact]
+    public void IsValid_RejectsNewlineAppendedToMaximumLength()
+    {
+        var nickname = new string('a', NicknameValidator.MaxLength) + "\n";
+
+        Assert.False(NicknameValidator.IsValid(nickname));
+    }
+
+    [Fact]
+    public void IsValid_AcceptsMaximumLengthWithoutNewline()
+    {
+        var nickname = new string('a', NicknameValidator.MaxLength);
+
+        Assert.True(NicknameValidator.IsValid(nickname));
+    }
+
+    [Fact]
+    public void Validate_ReturnsFormatMessageForTrailingNewline()
+    {
+        Assert.Equal(
+            "A nickname must be 3 to 32 characters and may contain only letters, digits, or underscores.",
+            NicknameValidator.Validate("abc\n"));
+    }
 }

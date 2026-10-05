@@ -7,7 +7,7 @@ public static class NicknameValidator
     public const int MinLength = 3;
     public const int MaxLength = 32;
 
-    private static readonly Regex Pattern = new("^[A-Za-z0-9_]{3,32}$", RegexOptions.Compiled);
+    private static readonly Regex Pattern = new("^[A-Za-z0-9_]{3,32}\\z", RegexOptions.Compiled);
 
     public static bool IsValid(string? nickname) => Pattern.IsMatch(nickname ?? string.Empty);
 
