@@ -1,8 +1,11 @@
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EFCore.NamingConventions;
+using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
 using PlacementPortal.Api.Data;
+using PlacementPortal.Api.Dtos;
 using PlacementPortal.Api.Middleware;
 using PlacementPortal.Api.Options;
 using PlacementPortal.Api.Services;
@@ -24,6 +27,21 @@ builder.Services
         options.JsonSerializerOptions.DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingNull;
     });
 
+builder.Services.Configure<ApiBehaviorOptions>(options =>
+{
+    options.InvalidModelStateResponseFactory = context =>
+    {
+        var message = context.ModelState
+            .SelectMany(entry => entry.Value?.Errors ?? new ModelErrorCollection())
+            .Select(error => error.ErrorMessage)
+            .FirstOrDefault(text => !string.IsNullOrWhiteSpace(text))
+            ?? "The request body is invalid.";
+
+        return new BadRequestObjectResult(
+            new ApiErrorResponse(new ApiError(ErrorCodes.ValidationError, message)));
+    };
+});
+
 builder.Services.AddDbContext<PlacementPortalDbContext>(options =>
     options.UseNpgsql(connectionString).UseSnakeCaseNamingConvention());
 
@@ -34,6 +52,7 @@ builder.Services.AddOptions<CorsOptions>()
     .Bind(builder.Configuration.GetSection(CorsOptions.SectionName));
 
 builder.Services.AddScoped<AdminSeeder>();
+builder.Services.AddScoped<SessionService>();
 
 var corsOptions = builder.Configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
 
@@ -59,6 +78,8 @@ if (app.Environment.IsDevelopment())
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
 app.UseCors(CorsOptions.PolicyName);
+
+app.UseMiddleware<SessionTokenMiddleware>();
 
 app.MapControllers();
 
