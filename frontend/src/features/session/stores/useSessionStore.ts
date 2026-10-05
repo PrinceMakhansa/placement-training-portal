@@ -70,6 +70,8 @@ export const useSessionStore = create<SessionState>()((set, get) => {
   };
 });
 
-window.addEventListener(UNAUTHORIZED_EVENT, () => {
-  useSessionStore.getState().logout();
-});
+if (typeof window !== "undefined") {
+  window.addEventListener(UNAUTHORIZED_EVENT, () => {
+    useSessionStore.getState().logout();
+  });
+}

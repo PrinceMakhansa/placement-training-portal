@@ -77,6 +77,11 @@ if (app.Environment.IsDevelopment())
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+var statusCodeErrorJsonOptions = new JsonSerializerOptions
+{
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+
 app.UseStatusCodePages(async statusCodeContext =>
 {
     var context = statusCodeContext.HttpContext;
@@ -94,14 +99,20 @@ app.UseStatusCodePages(async statusCodeContext =>
     if (context.Response.StatusCode == StatusCodes.Status404NotFound)
     {
         await context.Response.WriteAsJsonAsync(
-            new ApiErrorResponse(new ApiError(ErrorCodes.NotFound, "The requested resource was not found.")));
+            new ApiErrorResponse(new ApiError(ErrorCodes.NotFound, "The requested resource was not found.")),
+            statusCodeErrorJsonOptions,
+            "application/json",
+            context.RequestAborted);
         return;
     }
 
     if (context.Response.StatusCode == StatusCodes.Status405MethodNotAllowed)
     {
         await context.Response.WriteAsJsonAsync(
-            new ApiErrorResponse(new ApiError(ErrorCodes.MethodNotAllowed, "The HTTP method is not allowed for this resource.")));
+            new ApiErrorResponse(new ApiError(ErrorCodes.MethodNotAllowed, "The HTTP method is not allowed for this resource.")),
+            statusCodeErrorJsonOptions,
+            "application/json",
+            context.RequestAborted);
     }
 });
 
