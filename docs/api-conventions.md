@@ -65,7 +65,7 @@ Status codes: 200 OK · 201 Created (with `data`) · 204 No Content (delete) · 
 1. `POST /api/v1/auth/login` `{ "username": "...", "password": "..." }` → `{ "token": "<jwt>", "expiresIn": 43200 }` (12h)
 2. Admin requests send `Authorization: Bearer <jwt>`
 3. All `/api/v1/admin/*` routes require a valid JWT — `[Authorize]` + JWT bearer middleware
-4. Single seeded `admin_user` (env vars `ADMIN_USERNAME` + `ADMIN_PASSWORD`, BCrypt-hashed at seed)
+4. Single seeded `admin_user` (env vars `Admin__Username` + `Admin__Password`, BCrypt-hashed at seed)
 
 ## Sanitization rule (critical)
 

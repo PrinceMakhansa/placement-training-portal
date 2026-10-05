@@ -6,7 +6,7 @@ Status legend: `not-started` / `in-progress` / `done` / `blocked` (dependency no
 
 | Feature | Doc | Depends on | Effort | Status |
 |---|---|---|---|---|
-| Session & Nickname | [session-nickname.md](features/session-nickname.md) | — | S | not-started *(Phase 0 — together)* |
+| Session & Nickname | [session-nickname.md](features/session-nickname.md) | — | S | done *(Phase 0 — together)* |
 | Question Bank + Admin | [question-bank.md](features/question-bank.md) | session | L | not-started |
 | Resource Library | [resource-library.md](features/resource-library.md) | session | M | not-started |
 | Test Config & Creation | [test-config.md](features/test-config.md) | question-bank | S | not-started |

@@ -9,7 +9,7 @@ Central repository of all questions (MCQ, coding, interview-prompt) with admin C
 ## Database
 
 - `question`, `admin_user` — see `docs/db-schema.md`
-- App-seed at startup: if `admin_user` empty, insert from env `ADMIN_USERNAME` / `ADMIN_PASSWORD` (BCrypt hash)
+- App-seed at startup: if `admin_user` empty, insert from env `Admin__Username` / `Admin__Password` (BCrypt hash)
 
 ## API
 

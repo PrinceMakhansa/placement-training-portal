@@ -31,14 +31,14 @@ Phases = dependency layers, not assignments. Within a phase, whoever is free pic
 
 Split pairing: one on backend, one on frontend skeleton + landing page — swap for the session system (build it pair-style, it touches both).
 
-- [ ] Backend structure per `tech-stack.md` (Controllers/Services/Dtos/Domain/Data)
-- [ ] EF Core + Npgsql + snake_case + `PlacementPortalDbContext`
-- [ ] Migration 1: `user` + `admin_user`, admin seed from env
-- [ ] Session system end-to-end (per `features/session-nickname.md`) — middleware, modal, interceptor, store
-- [ ] Frontend structure per `tech-stack.md`, shadcn init → `src/shared/ui/`, AppShell + Navbar
-- [ ] Design tokens: install `@fontsource` fonts, theme shadcn to `docs/design-system.md` (bone canvas, ink, pastels, radius scale, Phosphor bold icons)
-- [ ] Landing page (`/`) per `docs/design-system.md` — reference mock: `mocks/landing-v5-minimal.html` — serif hero, pastel topic tags, faux-OS test preview window, feature bento, FAQ accordion, quiet footer. Static only — no API calls. QotD widget lands here later (`daily-challenge`)
-- [ ] Vite proxy `/api` + `/hubs`, CORS, connection smoke test (nickname → `me` round-trip)
+- [x] Backend structure per `tech-stack.md` (Controllers/Services/Dtos/Domain/Data)
+- [x] EF Core + Npgsql + snake_case + `PlacementPortalDbContext`
+- [x] Migration 1: `user` + `admin_user`, admin seed from env
+- [x] Session system end-to-end (per `features/session-nickname.md`) — middleware, modal, interceptor, store
+- [x] Frontend structure per `tech-stack.md`, shadcn init → `src/shared/ui/`, AppShell + Navbar
+- [x] Design tokens: install `@fontsource` fonts, theme shadcn to `docs/design-system.md` (bone canvas, ink, pastels, radius scale, Phosphor bold icons)
+- [x] Landing page (`/`) per `docs/design-system.md` — reference mock: `mocks/landing-v5-minimal.html` — serif hero, pastel topic tags, faux-OS test preview window, feature bento, FAQ accordion, quiet footer. Static only — no API calls. QotD widget lands here later (`daily-challenge`)
+- [x] Vite proxy `/api` + `/hubs`, CORS, connection smoke test (nickname → `me` round-trip)
 - [ ] Hosting smoke: Railway + Supabase + Vercel deploy of the skeleton
 
 ### Phase 1 — Two parallel tracks (weeks 2–3)
