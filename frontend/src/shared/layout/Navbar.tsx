@@ -1,13 +1,34 @@
 import { Link } from "react-router-dom";
-import { Check } from "@phosphor-icons/react";
+import { Check, Flame } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
+import { useSessionStore } from "@/features/session/stores/useSessionStore";
 
 function SessionArea() {
+  const user = useSessionStore((state) => state.user);
+  const logout = useSessionStore((state) => state.logout);
+
   return (
     <div data-session-area className="flex items-center gap-4">
-      <span className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground">
-        guest
-      </span>
+      {user ? (
+        <>
+          <span className="flex items-center gap-1.5">
+            <Flame weight="bold" aria-hidden className="size-4 text-warning" />
+            <span className="font-mono text-xs text-foreground">
+              {user.currentStreak}
+            </span>
+          </span>
+          <span className="font-mono text-xs uppercase tracking-[0.08em] text-foreground">
+            {user.nickname}
+          </span>
+          <button
+            type="button"
+            onClick={logout}
+            className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+          >
+            Log out
+          </button>
+        </>
+      ) : null}
     </div>
   );
 }
