@@ -10,4 +10,17 @@ export default defineConfig({
       '@': fileURLToPath(new URL('./src', import.meta.url)),
     },
   },
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:5080',
+        changeOrigin: true,
+      },
+      '/hubs': {
+        target: 'http://localhost:5080',
+        ws: true,
+        changeOrigin: true,
+      },
+    },
+  },
 })
