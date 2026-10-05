@@ -29,11 +29,13 @@ Invalid/expired token on any other route → 401 `UNAUTHORIZED`.
 ## Acceptance criteria
 
 - [ ] Fresh visitor on any route sees the nickname modal — app is unusable without it
-- [ ] Duplicate nickname (any case) → inline 409 error, user picks another
+- [x] Duplicate nickname (any case) → inline 409 error, user picks another
 - [ ] Page refresh keeps the session (token in localStorage, `me` call rehydrates user)
 - [ ] Every subsequent API call carries `X-Session-Token` (verified in Network tab)
 - [ ] Logout → token cleared, modal returns
-- [ ] Backend middleware rejects invalid token with 401 envelope on protected routes
+- [x] Backend middleware rejects invalid token with 401 envelope on protected routes
+
+*Task 9 verified the backend half of this list against a live PostgreSQL instance: duplicate nickname → 409 `NICKNAME_TAKEN`, garbage token → 401 `UNAUTHORIZED`, and the nickname → `me` round-trip → 200. The two ticked boxes above are those backend behaviours. The UI presentation and the four remaining boxes — the modal on every route, refresh keeping the session, the `X-Session-Token` header in the Network tab, and logout returning the modal — were implemented and code-reviewed but never exercised in a browser (no browser in the implementation environment). They remain to be confirmed manually in a browser.*
 
 ## Stretch
 

@@ -26,3 +26,6 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Agent / SDD scratch
+.superpowers/
