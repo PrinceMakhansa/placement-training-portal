@@ -97,10 +97,6 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.HasKey("Id")
                         .HasName("pk_user");
 
-                    b.HasIndex("Nickname")
-                        .IsUnique()
-                        .HasDatabaseName("ix_user_nickname");
-
                     b.HasIndex("SessionToken")
                         .IsUnique()
                         .HasDatabaseName("ix_user_session_token");

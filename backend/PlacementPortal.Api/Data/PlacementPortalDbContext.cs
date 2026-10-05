@@ -16,7 +16,6 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
             entity.HasKey(user => user.Id);
             entity.Property(user => user.Id).HasColumnName("id");
             entity.Property(user => user.Nickname).HasColumnName("nickname").HasMaxLength(32).IsRequired();
-            entity.HasIndex(user => user.Nickname).IsUnique().HasDatabaseName("ix_user_nickname");
             entity.Property(user => user.SessionToken).HasColumnName("session_token").IsRequired();
             entity.HasIndex(user => user.SessionToken).IsUnique().HasDatabaseName("ix_user_session_token");
             entity.Property(user => user.CurrentStreak).HasColumnName("current_streak").IsRequired().HasDefaultValue(0);

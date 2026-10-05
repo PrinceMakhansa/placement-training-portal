@@ -61,7 +61,7 @@ Mock interviews use the subset: `interview-prep`, `system-design`, `dsa`.
 | Column | Type | Constraints |
 |---|---|---|
 | id | integer | PK, identity |
-| nickname | varchar(32) | NOT NULL, UNIQUE (case-insensitive, enforced in app before insert) |
+| nickname | varchar(32) | NOT NULL, UNIQUE (case-insensitive) — enforced by a functional unique index on `lower(nickname)`; the app pre-check is retained only to return a clean 409 |
 | session_token | uuid | NOT NULL, UNIQUE |
 | current_streak | integer | NOT NULL DEFAULT 0 — daily-challenge streak |
 | last_streak_date | date | NULL — date the streak was last advanced |

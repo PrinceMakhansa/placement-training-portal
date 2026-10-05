@@ -101,7 +101,7 @@ app.UseStatusCodePages(async statusCodeContext =>
     if (context.Response.StatusCode == StatusCodes.Status405MethodNotAllowed)
     {
         await context.Response.WriteAsJsonAsync(
-            new ApiErrorResponse(new ApiError(ErrorCodes.ValidationError, "The HTTP method is not allowed for this resource.")));
+            new ApiErrorResponse(new ApiError(ErrorCodes.MethodNotAllowed, "The HTTP method is not allowed for this resource.")));
     }
 });
 
