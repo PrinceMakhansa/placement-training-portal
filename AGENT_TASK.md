@@ -27,7 +27,7 @@ Still owed by the partner:
 1. The hosted M1 smoke deploy — Railway (backend) + Supabase (database) + Vercel (frontend), runbook in `DEPLOY.md`. Finish by opening the Vercel URL, picking a nickname, refreshing, and confirming the session survives and `GET /api/v1/session/me` returns 200.
 2. A manual browser pass over the UI acceptance criteria in `features/session-nickname.md` — the modal on every route, refresh keeping the session, the `X-Session-Token` header in the Network tab, and logout returning the modal. These were code-reviewed only; there was no browser in the implementation environment.
 
-Landing page renders with working CTAs to stub routes.
+Landing page renders with working CTAs that are in-page anchors (`#start`, `#inside`), scrolling to the hero and feature sections rather than routing to the stub routes.
 
 ## After this
 Pick any unblocked feature from `docs/features.md` — suggestion: `question-bank` + `resource-library` are the two Phase 1 tracks.

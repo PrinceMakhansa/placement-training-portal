@@ -104,8 +104,7 @@ required deploy step.
 
    Railway expands the `${{PORT}}` reference to the injected value, so the app listens on the port Railway routes to.
    If you prefer a fixed port, set `ASPNETCORE_HTTP_PORTS=8080` and point Railway's target port at `8080` — but the
-   `${{PORT}}` form is the least surprising. (See the finding in `.superpowers/sdd/phase-0-foundation/task-10-report.md`:
-   the app has no code-level `PORT` handling, so this variable is required.)
+   `${{PORT}}` form is the least surprising. The app has no code-level `PORT` handling, so this variable is required.
 
 5. Deploy. The service boots and seeds the admin from `Admin__Username` / `Admin__Password` — it does **not**
    create the schema. If step 2 was skipped, the seeder throws on `admin_user` and the process exits; check the
@@ -156,14 +155,16 @@ baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api/v1"
 ```
 
 The relative fallback keeps local development and the Vite dev proxy (`frontend/vite.config.ts`) **unchanged**.
-That proxy is dev-only, so in production the SPA must be told where the API is. Set, in **Vercel → Settings →
-Environment Variables**:
+That proxy is dev-only, so in production the SPA must be told where the API is. The value must be the **full API
+base** — the Railway public origin **plus `/api/v1`** — because every request passes a path relative to it
+(`POST /session` becomes `<base>/session`). Set, in **Vercel → Settings → Environment Variables**:
 
 | Variable | Value |
 |---|---|
-| `VITE_API_BASE_URL` | the Railway public origin, e.g. `https://<railway-service>.up.railway.app`, **no trailing slash** |
+| `VITE_API_BASE_URL` | the full API base, e.g. `https://<railway-service>.up.railway.app/api/v1`, **no trailing slash** |
 
-Railway origin is under the service **Settings → Networking → Public domain**.
+Railway's public origin is under the service **Settings → Networking → Public domain**; append `/api/v1` to it.
+Setting only the bare origin drops the `/api/v1` prefix, so every production call 404s.
 
 `VITE_*` variables are inlined at **build time**, so set it **before** the Vercel build runs — add the variable,
 then redeploy; changing it does not affect an already-built deployment. With it set, the SPA calls
@@ -250,6 +251,6 @@ It listens on `http://localhost:5080` (from `Properties/launchSettings.json`), w
 | Backend cannot reach Supabase — timeout or "network is unreachable" at boot | The direct `db.<project-ref>.supabase.co` string was used from an IPv4-only host (that endpoint is IPv6-only on the free plan) | Use the session pooler string `postgresql://postgres.<project-ref>:<password>@aws-<n>-<region>.pooler.supabase.com:5432/postgres` as `ConnectionStrings__Default`. |
 | Backend reachable but DB auth errors | Supabase password not URL-encoded, or the database is paused | Re-encode the password; resume the Supabase project. |
 | Blank page / 404 on hard refresh of a deep link | `frontend/vercel.json` missing or not picked up | Ensure `vercel.json` is committed at the frontend root and redeploy. |
-| API calls 404 in production but work locally | `VITE_API_BASE_URL` was not set before the Vercel build (it is inlined at build time) | Set it to the Railway origin (no trailing slash) in Vercel's environment variables, then redeploy. Or add a reverse-proxy rewrite (section 4). |
+| API calls 404 in production but work locally | `VITE_API_BASE_URL` was not set before the Vercel build (it is inlined at build time), or it points at the bare Railway origin instead of the full API base | Set it to the Railway origin **plus `/api/v1`** (e.g. `https://<railway-service>.up.railway.app/api/v1`, no trailing slash) in Vercel's environment variables, then redeploy. Or add a reverse-proxy rewrite (section 4). |
 | First request after a while times out | Railway free tier cold start | Retry after the service wakes. |
 | Port errors on Railway (`connection refused`) | App not bound to the injected `PORT` | Set `ASPNETCORE_URLS=http://0.0.0.0:${{PORT}}`. |

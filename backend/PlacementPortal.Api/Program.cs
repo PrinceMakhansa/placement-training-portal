@@ -77,6 +77,34 @@ if (app.Environment.IsDevelopment())
 
 app.UseMiddleware<ExceptionHandlingMiddleware>();
 
+app.UseStatusCodePages(async statusCodeContext =>
+{
+    var context = statusCodeContext.HttpContext;
+
+    if (!context.Request.Path.StartsWithSegments("/api", StringComparison.OrdinalIgnoreCase))
+    {
+        return;
+    }
+
+    if (context.Response.HasStarted || context.Response.ContentLength.HasValue)
+    {
+        return;
+    }
+
+    if (context.Response.StatusCode == StatusCodes.Status404NotFound)
+    {
+        await context.Response.WriteAsJsonAsync(
+            new ApiErrorResponse(new ApiError(ErrorCodes.NotFound, "The requested resource was not found.")));
+        return;
+    }
+
+    if (context.Response.StatusCode == StatusCodes.Status405MethodNotAllowed)
+    {
+        await context.Response.WriteAsJsonAsync(
+            new ApiErrorResponse(new ApiError(ErrorCodes.ValidationError, "The HTTP method is not allowed for this resource.")));
+    }
+});
+
 app.UseCors(CorsOptions.PolicyName);
 
 app.UseMiddleware<SessionTokenMiddleware>();

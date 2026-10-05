@@ -20,10 +20,10 @@ export function LandingButton({
       asChild
       variant={quiet ? "outline" : "default"}
       className={cn(
-        "h-auto rounded-[5px] px-5 py-3 text-[14.5px] font-medium active:scale-[0.98]",
+        "h-auto px-5 py-3 text-[14.5px] font-medium",
         quiet
           ? "border-border bg-transparent text-foreground shadow-none hover:bg-card"
-          : "bg-primary text-primary-foreground hover:bg-primary-hover",
+          : "bg-primary text-primary-foreground",
         className,
       )}
     >

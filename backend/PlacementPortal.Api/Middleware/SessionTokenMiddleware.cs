@@ -52,7 +52,7 @@ public sealed class SessionTokenMiddleware(RequestDelegate next, ILogger<Session
 
         if (user is null)
         {
-            logger.LogWarning("Session token {Token} did not match any user.", token);
+            logger.LogWarning("A supplied session token did not match any user.");
             await WriteUnauthorizedAsync(context);
             return;
         }
