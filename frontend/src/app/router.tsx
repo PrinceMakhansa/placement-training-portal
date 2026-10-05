@@ -1,5 +1,6 @@
 import { createBrowserRouter } from "react-router-dom";
 import { AppRoot } from "@/app/AppRoot";
+import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
 
@@ -80,13 +81,7 @@ export const router = createBrowserRouter([
     children: [
       {
         index: true,
-        element: (
-          <PlaceholderPage
-            kicker="PlacePrep"
-            title="Placement practice, without the panic."
-            body="A calm place to practise aptitude, DSA, coding and interviews. The landing page arrives in a later step."
-          />
-        ),
+        element: <LandingPage />,
       },
       ...stubRoutes.map((route) => ({
         path: route.path,
