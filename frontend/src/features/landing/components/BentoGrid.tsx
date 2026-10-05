@@ -122,7 +122,7 @@ function MiniRows() {
           className={cn(
             "flex justify-between border-b border-border py-1.5 font-mono text-xs last:border-b-0",
             row.highlight
-              ? "rounded-md border-b-0 bg-warning-bg px-2 py-1.5 font-medium text-foreground"
+              ? "rounded-[6px] border-b-0 bg-warning-bg px-2 py-1.5 font-medium text-foreground"
               : "text-muted-foreground",
           )}
         >

@@ -9,7 +9,7 @@ import { LandingFooter } from "@/features/landing/components/LandingFooter";
 
 export function LandingPage() {
   return (
-    <div className="bg-background text-foreground">
+    <div className="text-foreground">
       <MarketingNav />
       <HeroSection />
       <ProofBar />

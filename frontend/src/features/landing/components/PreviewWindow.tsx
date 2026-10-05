@@ -58,7 +58,7 @@ export function PreviewWindow() {
           {TEST_PILLS.map((pill) => (
             <span
               key={pill}
-              className="inline-flex items-center gap-1.5 rounded-md border border-green-line bg-success-bg px-2.5 py-1 font-mono text-[11px] font-medium text-success"
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-green-line bg-success-bg px-2.5 py-1 font-mono text-[11px] font-medium text-success"
             >
               <Check weight="bold" className="size-[13px]" />
               {pill}
