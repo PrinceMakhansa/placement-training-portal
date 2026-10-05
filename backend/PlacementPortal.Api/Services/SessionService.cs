@@ -40,7 +40,7 @@ public class SessionService(PlacementPortalDbContext db, ILogger<SessionService>
         {
             await db.SaveChangesAsync(cancellationToken);
         }
-        catch (PostgresException exception) when (exception.SqlState == "23505")
+        catch (DbUpdateException exception) when (exception.InnerException is PostgresException { SqlState: "23505" })
         {
             logger.LogWarning("Nickname {Nickname} collided on insert; treating as taken.", nickname);
             throw new ApiException(ErrorCodes.NicknameTaken, "That nickname is already taken.", StatusCodes.Status409Conflict);
