@@ -7,7 +7,7 @@ export const UNAUTHORIZED_EVENT = "placeprep:unauthorized";
 const SESSION_CREATE_PATTERN = /\/session\/?$/;
 
 export const apiClient = axios.create({
-  baseURL: "/api/v1",
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api/v1",
 });
 
 apiClient.interceptors.request.use((config) => {

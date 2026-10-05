@@ -8,7 +8,7 @@ Both of you build this together — it's the shared skeleton everything else plu
 - [x] Restructure project per `docs/tech-stack.md` (Controllers/Services/Dtos/Domain/Data/Hubs/Middleware)
 - [x] Add Npgsql + EF Core + snake_case naming; create `PlacementPortalDbContext`
 - [x] Migration 1: `user` + `admin_user` entities (see `docs/db-schema.md`)
-- [x] Seed admin at startup from env (`ADMIN_USERNAME` / `ADMIN_PASSWORD`, BCrypt)
+- [x] Seed admin at startup from env (`Admin__Username` / `Admin__Password`, BCrypt)
 - [x] `SessionTokenMiddleware` + session endpoints (`POST /session`, `GET /session/me`)
 - [x] Error envelope + CORS
 

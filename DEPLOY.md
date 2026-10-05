@@ -1,7 +1,7 @@
 # DEPLOY — PlacePrep operator runbook
 
-Copy-paste runbook for the Phase 0 skeleton deploy: Supabase (Postgres) → Railway (API) → Vercel (SPA).
-Do the sections **in order** — the backend seeds its admin user at startup and that seed needs the database to already exist.
+Copy-paste runbook for the Phase 0 skeleton deploy: Supabase (Postgres) → migrations → Railway (API) → Vercel (SPA).
+Do the sections **in order** — the backend seeds its admin user at startup and that seed needs the schema to already exist.
 
 No secrets live in this repo. Production values are supplied as environment variables on Railway and Vercel.
 
@@ -9,12 +9,15 @@ No secrets live in this repo. Production values are supplied as environment vari
 
 ## 0. Order of operations
 
-1. **Database** — create the Supabase Postgres project and take its connection string.
-2. **Backend** — deploy Railway with that connection string, plus the admin and CORS variables.
-3. **Frontend** — deploy Vercel pointed at the frontend root.
+1. **Database** — create the Supabase Postgres project and take its pooled connection string.
+2. **Migrations** — create the schema explicitly with `dotnet ef database update`. The app does **not** migrate on startup.
+3. **Backend** — deploy Railway with that connection string, plus the admin and CORS variables.
+4. **Frontend** — deploy Vercel pointed at the frontend root.
 
-Why: `Program.cs` throws on startup if `ConnectionStrings:Default` is missing, and after building it runs
-`AdminSeeder` which inserts the admin row into `admin_user`. If the database is not reachable yet, the boot fails.
+Why this order: `Program.cs` throws on startup if `ConnectionStrings:Default` is missing, and it awaits
+`AdminSeeder.SeedAsync()` **before** `app.Run()`. The seeder queries `admin_user`. Against a database with no
+schema that query fails with `undefined_table` and the process exits before it serves a single request — so the
+migration in step 2 must run first.
 
 ---
 
@@ -23,30 +26,64 @@ Why: `Program.cs` throws on startup if `ConnectionStrings:Default` is missing, a
 1. Create a project at <https://supabase.com> → **New project**.
 2. Choose **PostgreSQL 16** (the version the schema is developed against).
 3. Wait for provisioning, then **Project settings → Database → Connection string → URI**.
-4. Copy the **URI mode** string. It looks like:
+4. **Take the *session pooler* string, not the direct one.** On Supabase's free plan the direct
+   `db.<project-ref>.supabase.co:5432` host is **IPv6-only**, so a host with IPv4-only egress (Railway included)
+   cannot reach it and the connection fails with an opaque network error. Open the pooler tab and use:
 
    ```
-   postgresql://postgres:<password>@db.<project-ref>.supabase.co:5432/postgres
+   postgresql://postgres.<project-ref>:<password>@aws-<n>-<region>.pooler.supabase.com:5432/postgres
    ```
 
-5. If the database password contains characters that are special in a URL (`@`, `:`, `/`, `#`, `?`, `%`, `&`),
+   The user is `postgres.<project-ref>` (not bare `postgres`) and the host is the shared pooler
+   `aws-<n>-<region>.pooler.supabase.com` on port `5432` in session mode. Use this same string for both the
+   migration step and `ConnectionStrings__Default`.
+5. **Fallback — the direct string.** If you must use `db.<project-ref>.supabase.co:5432`, it only works when the
+   client has IPv6 egress. When it does not, the symptom is a connection timeout or "network is unreachable"
+   rather than an authentication error. Prefer the pooler.
+6. If the database password contains characters that are special in a URL (`@`, `:`, `/`, `#`, `?`, `%`, `&`),
    **URL-encode them** before putting the string in an `__` env var. Example: `p@ss:word` → `p%40ss%3Aword`.
    An un-encoded password is the most common cause of a backend that boots but cannot reach the DB.
-6. Keep this string for the Railway step. Do not commit it.
+7. Keep this string for the migration and Railway steps. Do not commit it.
 
-The schema is created by the app's EF migrations at startup — there is no manual `CREATE TABLE` step for the
-Phase 0 skeleton. (Migrations are applied on boot by the app; if a later phase changes this, update this runbook.)
+The schema is **not** created for you. The app never calls `MigrateAsync()` or `EnsureCreated()` — there is no
+startup migration anywhere in `backend/**/*.cs`. You must apply the migration explicitly, in step 2, before the
+backend is allowed to boot.
 
 ---
 
-## 2. Railway — the backend
+## 2. Apply the migrations
+
+Run this against the Supabase database **before** deploying the backend. It uses the connection string from step 1.
+
+```
+cd backend/PlacementPortal.Api
+$env:ConnectionStrings__Default = "<supabase-uri>"
+dotnet ef database update
+```
+
+- `dotnet ef` must be installed — run `dotnet tool install --global dotnet-ef` if the command is not found.
+- This creates the `user` and `admin_user` tables (the only Phase 0 tables) from `Data/Migrations`.
+- Once it completes, `admin_user` exists, so the backend's startup seeder can run.
+
+Alternative considered and **not implemented**: calling `Database.MigrateAsync()` in `Program.cs` at startup. The
+app does not do this today. If the team adds it later this manual step becomes redundant; until then it is a
+required deploy step.
+
+---
+
+## 3. Railway — the backend
 
 1. <https://railway.app> → **New project → Deploy from GitHub repo** → pick `placement-training-portal`.
 2. Open the service **Settings**:
    - **Root directory** — `backend/PlacementPortal.Api`
-   - **Build command** — `dotnet publish -c Release`
-   - **Start command** — `dotnet PlacementPortal.Api.dll`
-   - No Dockerfile is required; Railway's .NET buildpack handles the SDK/runtime.
+   - **Build command** — `dotnet publish -c Release -o out`
+   - **Start command** — `dotnet out/PlacementPortal.Api.dll`
+
+   The build must publish to an explicit output directory (`-o out`) and the start command must reference that same
+   path, otherwise the DLL is not where the start command looks for it. These two fields are **overrides** for a repo
+   whose service root is `backend/PlacementPortal.Api`. Railway's .NET builder (Railpack) can normally detect,
+   publish and start the project with **zero configuration** — no Dockerfile needed — so leave both overrides
+   empty unless auto-detection fails.
 3. **Variables** (exact names). `__` is the .NET env provider's section separator:
 
    | Variable | Value |
@@ -70,8 +107,9 @@ Phase 0 skeleton. (Migrations are applied on boot by the app; if a later phase c
    `${{PORT}}` form is the least surprising. (See the finding in `.superpowers/sdd/phase-0-foundation/task-10-report.md`:
    the app has no code-level `PORT` handling, so this variable is required.)
 
-5. Deploy. The service boots, applies EF migrations, and seeds the admin from `Admin__Username` / `Admin__Password`.
-   If `Admin__*` are absent the seed is **skipped with a warning** and boot still succeeds — check the logs.
+5. Deploy. The service boots and seeds the admin from `Admin__Username` / `Admin__Password` — it does **not**
+   create the schema. If step 2 was skipped, the seeder throws on `admin_user` and the process exits; check the
+   logs. If `Admin__*` are absent the seed is skipped with a warning and boot still succeeds.
 6. **Free tier sleeps.** An idle Railway service is stopped; the first request after idle takes several seconds
    (cold start). Wait and retry — a timeout on the first hit is not a failure.
 
@@ -91,7 +129,7 @@ produces a CORS failure. The base `appsettings.json` only lists `http://localhos
 
 ---
 
-## 3. Vercel — the frontend
+## 4. Vercel — the frontend
 
 1. <https://vercel.com> → **Add New → Project** → import the same GitHub repo.
 2. Set **Root Directory** to `frontend`.
@@ -108,28 +146,37 @@ produces a CORS failure. The base `appsettings.json` only lists `http://localhos
 
    Keep this file committed; without it, deep links and refreshes break.
 
-### The API base URL (known gap)
+### The API base URL
 
-The Vite `/api` → `localhost:5080` proxy in `frontend/vite.config.ts` is **dev-only**. Vite does not run a proxy
-in a production build, and `vercel.json`'s rewrite sends non-`/api/` paths to `index.html` — it does **not** forward
-`/api/` anywhere.
+The axios client (`frontend/src/shared/api/client.ts`) reads its base URL from the build-time variable
+`VITE_API_BASE_URL`, falling back to the relative path:
 
-The axios client (`frontend/src/shared/api/client.ts`) uses a **relative** base URL, `baseURL: "/api/v1"`, and does
-**not** read any `VITE_API_BASE_URL`. So today the deployed SPA assumes an `/api` reverse proxy sits in front of it.
-There is currently **no production rewrite to the Railway origin**. Two options:
+```ts
+baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api/v1"
+```
 
-- **Option A (current assumption).** Put a reverse proxy in front of `/api` → the Railway origin. Either add a
-  Vercel rewrite for `/api/(.*)` to `https://<railway-service>.up.railway.app/api/$1`, or proxy on Railway.
-  Requires no frontend change.
-- **Option B.** Give the frontend an absolute API origin via `VITE_API_BASE_URL=https://<railway-service>.up.railway.app`
-  and change `client.ts` to `baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api/v1"`. This **is a source change**
-  and belongs to a later task — do not make it in the Phase 0 deploy; pick Option A for the M1 smoke test.
+The relative fallback keeps local development and the Vite dev proxy (`frontend/vite.config.ts`) **unchanged**.
+That proxy is dev-only, so in production the SPA must be told where the API is. Set, in **Vercel → Settings →
+Environment Variables**:
+
+| Variable | Value |
+|---|---|
+| `VITE_API_BASE_URL` | the Railway public origin, e.g. `https://<railway-service>.up.railway.app`, **no trailing slash** |
 
 Railway origin is under the service **Settings → Networking → Public domain**.
 
+`VITE_*` variables are inlined at **build time**, so set it **before** the Vercel build runs — add the variable,
+then redeploy; changing it does not affect an already-built deployment. With it set, the SPA calls
+`https://<railway-service>.up.railway.app/api/v1/...` directly, `frontend/vercel.json` still rewrites only the
+non-`/api` paths to `index.html`, and no specific deploy domain is embedded anywhere in the repo.
+
+Alternative: leave `VITE_API_BASE_URL` unset and put a reverse proxy in front of `/api` on the platform side
+(a Vercel rewrite to the Railway origin, or a proxy on Railway). Either approach works; the env-var route needs
+no rewrite.
+
 ---
 
-## 4. Verify the deploy (milestone M1)
+## 5. Verify the deploy (milestone M1)
 
 1. Open the Vercel URL.
 2. Pick a nickname in the modal.
@@ -149,7 +196,7 @@ curl -s -X POST https://<railway-service>.up.railway.app/api/v1/session ^
 
 ---
 
-## 5. Local development database
+## 6. Local development database
 
 The project's Postgres is a **binaries install, not a Windows service**, at:
 
@@ -193,14 +240,16 @@ It listens on `http://localhost:5080` (from `Properties/launchSettings.json`), w
 
 ---
 
-## 6. Troubleshooting
+## 7. Troubleshooting
 
 | Symptom | Cause | Fix |
 |---|---|---|
 | Browser console: CORS policy / "No 'Access-Control-Allow-Origin'" | The Vercel origin is not in the CORS list | Add `Cors__AllowedOrigins__0=https://<vercel-origin>` (next one is `__1`) on Railway and redeploy. Env-var list binding is by index — see the gotcha above. |
 | Backend 500 on boot, or exits immediately | `ConnectionStrings__Default` missing/empty or wrong; or `Admin__Username`/`Admin__Password` absent | `Program.cs` throws if the connection string is unset. Check Railway variables; confirm the Supabase password is URL-encoded. Missing `Admin__*` only warns and skips the seed. |
-| Backend reachable but DB errors after boot | Supabase password not URL-encoded, or the database is paused | Re-encode the password; resume the Supabase project. |
+| Backend exits with `42P01` / `relation "admin_user" does not exist` | The migration was never applied to the Supabase database | Run step 2 (`dotnet ef database update`) against the Supabase DB, then redeploy. |
+| Backend cannot reach Supabase — timeout or "network is unreachable" at boot | The direct `db.<project-ref>.supabase.co` string was used from an IPv4-only host (that endpoint is IPv6-only on the free plan) | Use the session pooler string `postgresql://postgres.<project-ref>:<password>@aws-<n>-<region>.pooler.supabase.com:5432/postgres` as `ConnectionStrings__Default`. |
+| Backend reachable but DB auth errors | Supabase password not URL-encoded, or the database is paused | Re-encode the password; resume the Supabase project. |
 | Blank page / 404 on hard refresh of a deep link | `frontend/vercel.json` missing or not picked up | Ensure `vercel.json` is committed at the frontend root and redeploy. |
-| API calls 404 in production but work locally | Vite proxy is dev-only; no production `/api` route exists | Add the Option A rewrite (section 3) or the Option B source change. |
+| API calls 404 in production but work locally | `VITE_API_BASE_URL` was not set before the Vercel build (it is inlined at build time) | Set it to the Railway origin (no trailing slash) in Vercel's environment variables, then redeploy. Or add a reverse-proxy rewrite (section 4). |
 | First request after a while times out | Railway free tier cold start | Retry after the service wakes. |
 | Port errors on Railway (`connection refused`) | App not bound to the injected `PORT` | Set `ASPNETCORE_URLS=http://0.0.0.0:${{PORT}}`. |
