@@ -14,7 +14,7 @@ function SessionArea() {
           <span className="flex items-center gap-1.5">
             <Flame weight="bold" aria-hidden className="size-4 text-warning" />
             <span className="font-mono text-xs text-foreground">
-              {user.currentStreak}
+              {user.currentStreak ?? 0}
             </span>
           </span>
           <span className="font-mono text-xs uppercase tracking-[0.08em] text-foreground">

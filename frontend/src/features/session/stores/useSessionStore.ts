@@ -6,47 +6,69 @@ import {
   getStoredToken,
   setStoredToken,
 } from "@/shared/api/session-storage";
-import type { SessionMe, SessionStatus } from "@/features/session/types";
+import type {
+  SessionCreated,
+  SessionMe,
+  SessionStatus,
+} from "@/features/session/types";
 
 type SessionState = {
   user: SessionMe | null;
   token: string | null;
   status: SessionStatus;
-  setSession: (user: SessionMe, token: string) => void;
+  setSession: (session: SessionCreated) => void;
   logout: () => void;
   rehydrate: () => Promise<void>;
 };
 
-export const useSessionStore = create<SessionState>()((set, get) => ({
-  user: null,
-  token: null,
-  status: "loading",
-  setSession: (user, token) => {
-    setStoredToken(token);
-    set({ user, token, status: "authenticated" });
-  },
-  logout: () => {
-    clearStoredToken();
-    set({ user: null, token: null, status: "anonymous" });
-  },
-  rehydrate: async () => {
-    const token = getStoredToken();
-
-    if (!token) {
-      set({ user: null, token: null, status: "anonymous" });
-      return;
-    }
-
-    set({ status: "loading" });
-
+export const useSessionStore = create<SessionState>()((set, get) => {
+  async function enrich(token: string): Promise<void> {
     try {
       const user = await fetchMe();
-      set({ user, token, status: "authenticated" });
+      if (get().token === token && get().status === "authenticated") {
+        set({ user });
+      }
     } catch {
-      get().logout();
+      return;
     }
-  },
-}));
+  }
+
+  return {
+    user: null,
+    token: null,
+    status: "loading",
+    setSession: (session) => {
+      setStoredToken(session.token);
+      set({
+        user: { id: session.id, nickname: session.nickname },
+        token: session.token,
+        status: "authenticated",
+      });
+      void enrich(session.token);
+    },
+    logout: () => {
+      clearStoredToken();
+      set({ user: null, token: null, status: "anonymous" });
+    },
+    rehydrate: async () => {
+      const token = getStoredToken();
+
+      if (!token) {
+        set({ user: null, token: null, status: "anonymous" });
+        return;
+      }
+
+      set({ status: "loading" });
+
+      try {
+        const user = await fetchMe();
+        set({ user, token, status: "authenticated" });
+      } catch {
+        get().logout();
+      }
+    },
+  };
+});
 
 window.addEventListener(UNAUTHORIZED_EVENT, () => {
   useSessionStore.getState().logout();

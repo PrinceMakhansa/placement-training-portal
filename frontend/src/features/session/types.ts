@@ -1,9 +1,9 @@
 export type SessionMe = {
   id: number;
   nickname: string;
-  currentStreak: number;
-  lastStreakDate: string | null;
-  createdAt: string;
+  currentStreak?: number;
+  lastStreakDate?: string | null;
+  createdAt?: string;
 };
 
 export type SessionCreated = {

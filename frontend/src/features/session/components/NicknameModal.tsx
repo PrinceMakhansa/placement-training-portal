@@ -42,7 +42,7 @@ export function NicknameModal() {
 
     try {
       const created = await createSession(nickname);
-      setSession(created, created.token);
+      setSession(created);
     } catch (caught) {
       setError(toApiError(caught).message);
     } finally {
