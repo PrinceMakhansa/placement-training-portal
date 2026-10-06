@@ -52,6 +52,7 @@ builder.Services.AddOptions<CorsOptions>()
     .Bind(builder.Configuration.GetSection(CorsOptions.SectionName));
 
 builder.Services.AddScoped<AdminSeeder>();
+builder.Services.AddScoped<QuestionSeeder>();
 builder.Services.AddScoped<SessionService>();
 
 var corsOptions = builder.Configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
@@ -127,6 +128,9 @@ if (!app.Environment.IsEnvironment("Testing"))
     using var scope = app.Services.CreateScope();
     var seeder = scope.ServiceProvider.GetRequiredService<AdminSeeder>();
     await seeder.SeedAsync();
+
+    var questionSeeder = scope.ServiceProvider.GetRequiredService<QuestionSeeder>();
+    await questionSeeder.SeedAsync();
 }
 
 app.Run();
