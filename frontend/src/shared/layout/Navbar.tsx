@@ -6,6 +6,7 @@ import { useSessionStore } from "@/features/session/stores/useSessionStore";
 function SessionArea() {
   const user = useSessionStore((state) => state.user);
   const logout = useSessionStore((state) => state.logout);
+  const openModal = useSessionStore((state) => state.openModal);
 
   return (
     <div data-session-area className="flex items-center gap-4">
@@ -28,7 +29,15 @@ function SessionArea() {
             Log out
           </button>
         </>
-      ) : null}
+      ) : (
+        <button
+          type="button"
+          onClick={openModal}
+          className="font-mono text-xs uppercase tracking-[0.08em] text-muted-foreground transition-colors hover:text-foreground"
+        >
+          Set nickname
+        </button>
+      )}
     </div>
   );
 }

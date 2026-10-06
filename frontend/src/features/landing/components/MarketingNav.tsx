@@ -1,7 +1,21 @@
+import { useNavigate } from "react-router-dom";
 import { Check } from "@phosphor-icons/react";
 import { LandingButton } from "@/features/landing/components/LandingButton";
+import { useSessionStore } from "@/features/session/stores/useSessionStore";
 
 export function MarketingNav() {
+  const status = useSessionStore((state) => state.status);
+  const openModal = useSessionStore((state) => state.openModal);
+  const navigate = useNavigate();
+
+  function handleStartPracticing() {
+    if (status === "authenticated") {
+      navigate("/tests");
+    } else {
+      openModal();
+    }
+  }
+
   return (
     <nav className="sticky top-0 z-50 border-b border-border bg-background">
       <div className="mx-auto flex h-[68px] w-full max-w-[1120px] items-center gap-9 px-6">
@@ -26,7 +40,7 @@ export function MarketingNav() {
           </a>
         </div>
         <div className="ml-auto">
-          <LandingButton href="#start">Start practicing</LandingButton>
+          <LandingButton onClick={handleStartPracticing}>Start practicing</LandingButton>
         </div>
       </div>
     </nav>

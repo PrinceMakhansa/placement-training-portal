@@ -1,8 +1,22 @@
+import { useNavigate } from "react-router-dom";
 import { ArrowRight } from "@phosphor-icons/react";
 import { Reveal } from "@/shared/motion/Reveal";
 import { LandingButton } from "@/features/landing/components/LandingButton";
+import { useSessionStore } from "@/features/session/stores/useSessionStore";
 
 export function ClosingCta() {
+  const status = useSessionStore((state) => state.status);
+  const openModal = useSessionStore((state) => state.openModal);
+  const navigate = useNavigate();
+
+  function handleStartPracticing() {
+    if (status === "authenticated") {
+      navigate("/tests");
+    } else {
+      openModal();
+    }
+  }
+
   return (
     <section
       id="start"
@@ -19,7 +33,7 @@ export function ClosingCta() {
         </p>
       </Reveal>
       <Reveal index={2}>
-        <LandingButton href="#start">
+        <LandingButton onClick={handleStartPracticing}>
           <ArrowRight weight="bold" className="size-4" />
           Start practicing
         </LandingButton>
