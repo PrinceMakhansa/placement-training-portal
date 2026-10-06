@@ -1,5 +1,6 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppRoot } from "@/app/AppRoot";
+import { AdminLoginPage } from "@/features/admin/pages/AdminLoginPage";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
@@ -67,10 +68,10 @@ const stubRoutes: StubRoute[] = [
     body: "Self-evaluated interview sets that mirror real placement rounds.",
   },
   {
-    path: "admin",
+    path: "admin/questions",
     kicker: "Admin",
-    title: "Admin",
-    body: "Review and manage contributed questions and resources.",
+    title: "Question Bank",
+    body: "Review and manage questions in the question bank.",
   },
 ];
 
@@ -82,6 +83,14 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <LandingPage />,
+      },
+      {
+        path: "admin/login",
+        element: <AdminLoginPage />,
+      },
+      {
+        path: "admin",
+        element: <Navigate to="/admin/questions" replace />,
       },
       ...stubRoutes.map((route) => ({
         path: route.path,
@@ -100,3 +109,4 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
+
