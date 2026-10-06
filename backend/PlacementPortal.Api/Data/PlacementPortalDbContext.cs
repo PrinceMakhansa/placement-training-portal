@@ -62,6 +62,18 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
                 .HasDatabaseName("ix_question_status_type_topic_difficulty");
             entity.HasIndex(q => q.Status)
                 .HasDatabaseName("ix_question_status");
+
+            var validTypes = string.Join(", ", QuestionType.All.Select(v => $"'{v}'"));
+            entity.HasCheckConstraint("ck_question_type", $"type IN ({validTypes})");
+
+            var validDifficulties = string.Join(", ", Difficulty.All.Select(v => $"'{v}'"));
+            entity.HasCheckConstraint("ck_question_difficulty", $"difficulty IN ({validDifficulties})");
+
+            var validStatuses = string.Join(", ", QuestionStatus.All.Select(v => $"'{v}'"));
+            entity.HasCheckConstraint("ck_question_status", $"status IN ({validStatuses})");
+
+            var validSources = string.Join(", ", QuestionSource.All.Select(v => $"'{v}'"));
+            entity.HasCheckConstraint("ck_question_source", $"source IN ({validSources})");
         });
     }
 }

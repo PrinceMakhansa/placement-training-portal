@@ -1,4 +1,4 @@
-import { apiClient } from "@/shared/api/client";
+import { adminApiClient } from "@/shared/api/client";
 import type {
   AdminLoginRequest,
   AdminLoginResponse,
@@ -35,7 +35,7 @@ export async function loginAdmin(
       ? { username: usernameOrCredentials, password: password ?? "" }
       : usernameOrCredentials;
 
-  const response = await apiClient.post<Envelope<AdminLoginResponse>>(
+  const response = await adminApiClient.post<Envelope<AdminLoginResponse>>(
     "/auth/login",
     payload
   );
@@ -46,7 +46,7 @@ export async function loginAdmin(
 export async function fetchAdminQuestions(
   params?: AdminQuestionQueryParams
 ): Promise<ListEnvelope<AdminQuestion>> {
-  const response = await apiClient.get<ListEnvelope<AdminQuestion>>(
+  const response = await adminApiClient.get<ListEnvelope<AdminQuestion>>(
     "/admin/questions",
     { params }
   );
@@ -54,7 +54,7 @@ export async function fetchAdminQuestions(
 }
 
 export async function fetchAdminQuestion(id: number): Promise<AdminQuestion> {
-  const response = await apiClient.get<Envelope<AdminQuestion>>(
+  const response = await adminApiClient.get<Envelope<AdminQuestion>>(
     `/admin/questions/${id}`
   );
   return response.data.data;
@@ -63,7 +63,7 @@ export async function fetchAdminQuestion(id: number): Promise<AdminQuestion> {
 export async function createAdminQuestion(
   payload: CreateQuestionPayload
 ): Promise<AdminQuestion> {
-  const response = await apiClient.post<Envelope<AdminQuestion>>(
+  const response = await adminApiClient.post<Envelope<AdminQuestion>>(
     "/admin/questions",
     payload
   );
@@ -74,7 +74,7 @@ export async function updateAdminQuestion(
   id: number,
   payload: UpdateQuestionPayload
 ): Promise<AdminQuestion> {
-  const response = await apiClient.put<Envelope<AdminQuestion>>(
+  const response = await adminApiClient.put<Envelope<AdminQuestion>>(
     `/admin/questions/${id}`,
     payload
   );
@@ -82,13 +82,13 @@ export async function updateAdminQuestion(
 }
 
 export async function deleteAdminQuestion(id: number): Promise<void> {
-  await apiClient.delete(`/admin/questions/${id}`);
+  await adminApiClient.delete(`/admin/questions/${id}`);
 }
 
 export async function bulkImportAdminQuestions(
   questions: CreateQuestionPayload[]
 ): Promise<BulkImportResult> {
-  const response = await apiClient.post<Envelope<BulkImportResult>>(
+  const response = await adminApiClient.post<Envelope<BulkImportResult>>(
     "/admin/questions/bulk",
     { questions }
   );

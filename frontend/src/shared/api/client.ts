@@ -11,56 +11,19 @@ export const UNAUTHORIZED_EVENT = "placeprep:unauthorized";
 export const ADMIN_UNAUTHORIZED_EVENT = "placeprep:admin_unauthorized";
 
 const SESSION_CREATE_PATTERN = /\/session\/?$/;
-const AUTH_LOGIN_PATTERN = /\/auth\/login\/?$/;
 
-function isAdminRequest(url?: string): boolean {
-  if (!url) {
-    return false;
-  }
-
-  const path = url.split("?")[0] ?? "";
-  return path.startsWith("/admin") || path.startsWith("admin") || path.includes("/admin/");
-}
-
-function isSessionCreate(error: unknown): boolean {
-  if (!axios.isAxiosError(error)) {
-    return false;
-  }
-
-  const method = error.config?.method?.toUpperCase();
-  const url = error.config?.url?.split("?")[0] ?? "";
-
-  return method === "POST" && SESSION_CREATE_PATTERN.test(url);
-}
-
-function isAuthLogin(error: unknown): boolean {
-  if (!axios.isAxiosError(error)) {
-    return false;
-  }
-
-  const method = error.config?.method?.toUpperCase();
-  const url = error.config?.url?.split("?")[0] ?? "";
-
-  return method === "POST" && AUTH_LOGIN_PATTERN.test(url);
-}
-
+// ---------------------------------------------------------------------------
+// Session client — used by all public / student features
+// ---------------------------------------------------------------------------
 export const apiClient = axios.create({
   baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api/v1",
 });
 
 apiClient.interceptors.request.use((config) => {
-  if (isAdminRequest(config.url)) {
-    const adminToken = getStoredAdminToken();
-    if (adminToken) {
-      config.headers.set("Authorization", `Bearer ${adminToken}`);
-    }
-  } else {
-    const token = getStoredToken();
-    if (token) {
-      config.headers.set("X-Session-Token", token);
-    }
+  const token = getStoredToken();
+  if (token) {
+    config.headers.set("X-Session-Token", token);
   }
-
   return config;
 });
 
@@ -70,18 +33,57 @@ apiClient.interceptors.response.use(
     const apiError = toApiError(error);
 
     if (apiError.status === 401) {
-      const url = axios.isAxiosError(error) ? error.config?.url : undefined;
+      const isSessionCreate = (() => {
+        if (!axios.isAxiosError(error)) return false;
+        const method = error.config?.method?.toUpperCase();
+        const url = error.config?.url?.split("?")[0] ?? "";
+        return method === "POST" && SESSION_CREATE_PATTERN.test(url);
+      })();
 
-      if (isAdminRequest(url)) {
-        clearStoredAdminToken();
-        if (typeof window !== "undefined") {
-          window.dispatchEvent(new CustomEvent(ADMIN_UNAUTHORIZED_EVENT));
-        }
-      } else if (!isSessionCreate(error) && !isAuthLogin(error)) {
+      if (!isSessionCreate) {
         clearStoredToken();
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
         }
+      }
+    }
+
+    return Promise.reject(apiError);
+  },
+);
+
+// ---------------------------------------------------------------------------
+// Admin client — used exclusively by features/admin, attaches JWT Bearer
+// ---------------------------------------------------------------------------
+export const adminApiClient = axios.create({
+  baseURL: import.meta.env.VITE_API_BASE_URL ?? "/api/v1",
+});
+
+adminApiClient.interceptors.request.use((config) => {
+  const token = getStoredAdminToken();
+  if (token) {
+    config.headers.set("Authorization", `Bearer ${token}`);
+  }
+  return config;
+});
+
+adminApiClient.interceptors.response.use(
+  (response) => response,
+  (error: unknown) => {
+    const apiError = toApiError(error);
+
+    // Skip clearing the token on the login request itself (401 = bad credentials)
+    const isLoginRequest = (() => {
+      if (!axios.isAxiosError(error)) return false;
+      const method = error.config?.method?.toUpperCase();
+      const url = error.config?.url?.split("?")[0] ?? "";
+      return method === "POST" && /\/auth\/login\/?$/.test(url);
+    })();
+
+    if (apiError.status === 401 && !isLoginRequest) {
+      clearStoredAdminToken();
+      if (typeof window !== "undefined") {
+        window.dispatchEvent(new CustomEvent(ADMIN_UNAUTHORIZED_EVENT));
       }
     }
 

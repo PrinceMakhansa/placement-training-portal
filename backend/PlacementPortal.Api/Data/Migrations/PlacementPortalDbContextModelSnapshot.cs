@@ -163,7 +163,16 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.HasIndex("Status", "Type", "Topic", "Difficulty")
                         .HasDatabaseName("ix_question_status_type_topic_difficulty");
 
-                    b.ToTable("question", (string)null);
+                    b.ToTable("question", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_question_difficulty", "difficulty IN ('easy', 'medium', 'hard')");
+
+                            t.HasCheckConstraint("ck_question_source", "source IN ('admin', 'community')");
+
+                            t.HasCheckConstraint("ck_question_status", "status IN ('approved', 'pending', 'rejected')");
+
+                            t.HasCheckConstraint("ck_question_type", "type IN ('mcq', 'coding', 'interview-prompt')");
+                        });
                 });
 
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.User", b =>
