@@ -42,12 +42,12 @@ Coding question DTO requires: `language` (Piston key), `starterCode` (optional),
 
 ## Acceptance criteria
 
-- [ ] Admin login works; wrong creds → 401; admin routes without JWT → 401
-- [ ] Admin can create each of the 3 question types; invalid shapes → 400 `VALIDATION_ERROR` with clear message
-- [ ] Public `/questions` response contains NO answer fields (assert in a test)
-- [ ] Bulk import: mixed valid/invalid rows → valid imported, per-row failure reasons returned
-- [ ] Delete of a question used by a test → 409, not a crash
-- [ ] 30–50 seed questions across all 7 topics, both MCQ and coding, all difficulties
+- [x] Admin login works; wrong creds → 401; admin routes without JWT → 401
+- [x] Admin can create each of the 3 question types; invalid shapes → 400 `VALIDATION_ERROR` with clear message
+- [x] Public `/questions` response contains NO answer fields (assert in a test)
+- [x] Bulk import: mixed valid/invalid rows → valid imported, per-row failure reasons returned
+- [x] Delete of a question used by a test → 409, not a crash
+- [x] 30–50 seed questions across all 7 topics, both MCQ and coding, all difficulties
 
 ## Stretch
 
