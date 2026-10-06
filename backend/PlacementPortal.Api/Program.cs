@@ -61,6 +61,7 @@ builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddScoped<QuestionSeeder>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<JwtTokenService>();
+builder.Services.AddScoped<QuestionService>();
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 
