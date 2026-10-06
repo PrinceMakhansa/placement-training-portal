@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppRoot } from "@/app/AppRoot";
 import { AdminLoginPage } from "@/features/admin/pages/AdminLoginPage";
+import { QuestionsBrowsePage } from "@/features/questions/pages/QuestionsBrowsePage";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
@@ -83,6 +84,10 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <LandingPage />,
+      },
+      {
+        path: "questions",
+        element: <QuestionsBrowsePage />,
       },
       {
         path: "admin/login",
