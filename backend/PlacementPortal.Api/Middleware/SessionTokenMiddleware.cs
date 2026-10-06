@@ -63,12 +63,20 @@ public sealed class SessionTokenMiddleware(RequestDelegate next, ILogger<Session
 
     private static bool IsAnonymous(HttpContext context)
     {
-        var path = context.Request.Path.Value ?? string.Empty;
+        var path = context.Request.Path;
+
+        if (path.StartsWithSegments("/api/v1/auth", StringComparison.OrdinalIgnoreCase) ||
+            path.StartsWithSegments("/api/v1/admin", StringComparison.OrdinalIgnoreCase))
+        {
+            return true;
+        }
+
+        var pathValue = path.Value ?? string.Empty;
 
         foreach (var route in AnonymousRoutes)
         {
             if (string.Equals(context.Request.Method, route.Method, StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(path, route.Path, StringComparison.OrdinalIgnoreCase))
+                string.Equals(pathValue, route.Path, StringComparison.OrdinalIgnoreCase))
             {
                 return true;
             }
