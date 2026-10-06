@@ -16,6 +16,9 @@ type SessionState = {
   user: SessionMe | null;
   token: string | null;
   status: SessionStatus;
+  isModalOpen: boolean;
+  openModal: () => void;
+  closeModal: () => void;
   setSession: (session: SessionCreated) => void;
   logout: () => void;
   rehydrate: () => Promise<void>;
@@ -37,18 +40,22 @@ export const useSessionStore = create<SessionState>()((set, get) => {
     user: null,
     token: null,
     status: "loading",
+    isModalOpen: false,
+    openModal: () => set({ isModalOpen: true }),
+    closeModal: () => set({ isModalOpen: false }),
     setSession: (session) => {
       setStoredToken(session.token);
       set({
         user: { id: session.id, nickname: session.nickname },
         token: session.token,
         status: "authenticated",
+        isModalOpen: false,
       });
       void enrich(session.token);
     },
     logout: () => {
       clearStoredToken();
-      set({ user: null, token: null, status: "anonymous" });
+      set({ user: null, token: null, status: "anonymous", isModalOpen: false });
     },
     rehydrate: async () => {
       const token = getStoredToken();

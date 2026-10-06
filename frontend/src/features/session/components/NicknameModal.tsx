@@ -14,19 +14,18 @@ import {
   NICKNAME_MAX_LENGTH,
   validateNickname,
 } from "@/features/session/validation";
-import { toApiError } from "@/shared/api/errors";
+import { ApiErrorCodes, toApiError } from "@/shared/api/errors";
 import { cn } from "@/shared/lib/utils";
 
 export function NicknameModal() {
-  const status = useSessionStore((state) => state.status);
+  const isModalOpen = useSessionStore((state) => state.isModalOpen);
+  const closeModal = useSessionStore((state) => state.closeModal);
   const setSession = useSessionStore((state) => state.setSession);
 
   const [nickname, setNickname] = useState("");
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const inputRef = useRef<HTMLInputElement>(null);
-
-  const isOpen = status === "anonymous";
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -44,19 +43,21 @@ export function NicknameModal() {
       const created = await createSession(nickname);
       setSession(created);
     } catch (caught) {
-      setError(toApiError(caught).message);
+      const err = toApiError(caught);
+      if (err.status === 0 || err.code === ApiErrorCodes.networkError) {
+        setError("Unable to connect to server. Please ensure the backend is running.");
+      } else {
+        setError(err.message);
+      }
     } finally {
       setIsSubmitting(false);
     }
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={() => undefined}>
+    <Dialog open={isModalOpen} onOpenChange={(open) => { if (!open) closeModal(); }}>
       <DialogContent
-        showCloseButton={false}
-        onEscapeKeyDown={(event) => event.preventDefault()}
-        onPointerDownOutside={(event) => event.preventDefault()}
-        onInteractOutside={(event) => event.preventDefault()}
+        showCloseButton={true}
         onOpenAutoFocus={(event) => {
           event.preventDefault();
           inputRef.current?.focus();

@@ -1,9 +1,12 @@
+using System.Text;
 using System.Text.Json;
 using System.Text.Json.Serialization;
 using EFCore.NamingConventions;
+using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.IdentityModel.Tokens;
 using PlacementPortal.Api.Data;
 using PlacementPortal.Api.Dtos;
 using PlacementPortal.Api.Middleware;
@@ -51,8 +54,62 @@ builder.Services.AddOptions<AdminOptions>()
 builder.Services.AddOptions<CorsOptions>()
     .Bind(builder.Configuration.GetSection(CorsOptions.SectionName));
 
+builder.Services.AddOptions<JwtOptions>()
+    .Bind(builder.Configuration.GetSection(JwtOptions.SectionName));
+
 builder.Services.AddScoped<AdminSeeder>();
+builder.Services.AddScoped<QuestionSeeder>();
 builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<JwtTokenService>();
+builder.Services.AddScoped<QuestionService>();
+
+var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
+
+var jwtJsonSerializerOptions = new JsonSerializerOptions
+{
+    PropertyNamingPolicy = JsonNamingPolicy.CamelCase
+};
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options =>
+    {
+        options.TokenValidationParameters = new TokenValidationParameters
+        {
+            ValidateIssuer = true,
+            ValidIssuer = jwtOptions.Issuer,
+            ValidateAudience = true,
+            ValidAudience = jwtOptions.Audience,
+            ValidateIssuerSigningKey = true,
+            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtOptions.SecretKey)),
+            ValidateLifetime = true,
+            ClockSkew = TimeSpan.Zero
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnChallenge = async context =>
+            {
+                context.HandleResponse();
+                context.Response.StatusCode = StatusCodes.Status401Unauthorized;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsJsonAsync(
+                    new ApiErrorResponse(new ApiError(ErrorCodes.Unauthorized, "A valid admin token is required.")),
+                    jwtJsonSerializerOptions,
+                    context.HttpContext.RequestAborted);
+            },
+            OnForbidden = async context =>
+            {
+                context.Response.StatusCode = StatusCodes.Status403Forbidden;
+                context.Response.ContentType = "application/json";
+                await context.Response.WriteAsJsonAsync(
+                    new ApiErrorResponse(new ApiError(ErrorCodes.Forbidden, "You do not have permission to access this resource.")),
+                    jwtJsonSerializerOptions,
+                    context.HttpContext.RequestAborted);
+            }
+        };
+    });
+
+builder.Services.AddAuthorization();
 
 var corsOptions = builder.Configuration.GetSection(CorsOptions.SectionName).Get<CorsOptions>() ?? new CorsOptions();
 
@@ -118,6 +175,9 @@ app.UseStatusCodePages(async statusCodeContext =>
 
 app.UseCors(CorsOptions.PolicyName);
 
+app.UseAuthentication();
+app.UseAuthorization();
+
 app.UseMiddleware<SessionTokenMiddleware>();
 
 app.MapControllers();
@@ -127,6 +187,11 @@ if (!app.Environment.IsEnvironment("Testing"))
     using var scope = app.Services.CreateScope();
     var seeder = scope.ServiceProvider.GetRequiredService<AdminSeeder>();
     await seeder.SeedAsync();
+
+    var questionSeeder = scope.ServiceProvider.GetRequiredService<QuestionSeeder>();
+    await questionSeeder.SeedAsync();
 }
 
 app.Run();
+
+public partial class Program { }

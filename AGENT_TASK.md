@@ -1,33 +1,34 @@
-# Current Task: Phase 0 — Foundation (together)
+# Current Task: Phase 1 — Question Bank + Admin Panel
 
-## Status: Implemented locally — hosted M1 smoke deploy + browser acceptance pass pending
+## Status: Done ✅ (113/113 backend tests passing, frontend built and linted clean)
 
-Both of you build this together — it's the shared skeleton everything else plugs into. Full plan in `docs/roadmap.md` → Phase 0; session system details in `docs/features/session-nickname.md`.
+Built end-to-end per `docs/features/question-bank.md` and `docs/superpowers/specs/2026-10-06-question-bank-design.md`.
 
 ## Backend
-- [x] Restructure project per `docs/tech-stack.md` (Controllers/Services/Dtos/Domain/Data/Hubs/Middleware)
-- [x] Add Npgsql + EF Core + snake_case naming; create `PlacementPortalDbContext`
-- [x] Migration 1: `user` + `admin_user` entities (see `docs/db-schema.md`)
-- [x] Seed admin at startup from env (`Admin__Username` / `Admin__Password`, BCrypt)
-- [x] `SessionTokenMiddleware` + session endpoints (`POST /session`, `GET /session/me`)
-- [x] Error envelope + CORS
+- [x] `Question` domain entity + EF Core migration `AddQuestionEntity` + snake_case PostgreSQL schema
+- [x] Seed catalog (`SeedQuestionsCatalog`) with 38 verified placement questions across all 7 topics
+- [x] Startup `QuestionSeeder` service (idempotent, registers in DI)
+- [x] Admin JWT Authentication (`POST /api/v1/auth/login`, BCrypt password verification, HMAC-SHA256 tokens)
+- [x] `SessionTokenMiddleware` bypass for `/api/v1/auth/*` and `/api/v1/admin/*`
+- [x] Public sanitized questions API (`GET /api/v1/questions` with filters and pagination; zero leak of correct answers or non-sample test cases)
+- [x] Admin Question Management API (`GET`, `POST`, `PUT`, `DELETE /api/v1/admin/questions` with polymorphic type validation)
+- [x] Admin Bulk JSON Import API (`POST /api/v1/admin/questions/bulk` with per-row failure reporting)
+- [x] 113/113 backend unit & integration tests passing
 
 ## Frontend
-- [x] Folder structure per `docs/tech-stack.md` (`app/`, `shared/`, `features/`)
-- [x] shadcn init → components land in `src/shared/ui/`
-- [x] AppShell + Navbar, router skeleton for all feature routes
-- [x] Landing page (`/`) per `docs/design-system.md` — reference mock `mocks/landing-v5-minimal.html`: serif hero + pastel topic tags + faux-OS test preview + FAQ accordion + footer. Static, responsive, light-only
-- [x] `NicknameModal` + `useSessionStore` + Axios interceptor (`X-Session-Token`)
-- [x] Vite proxy `/api` + `/hubs` → backend
+- [x] Public `/questions` catalog with search, topic/difficulty/type filters, pagination, and question cards
+- [x] Admin authentication store (`useAdminStore`) with JWT localStorage persistence and Axios Bearer interceptor
+- [x] `/admin/login` page with authentication and redirection
+- [x] `/admin/questions` dashboard with management table, search, filters, and delete confirmation dialog
+- [x] Polymorphic `QuestionForm` supporting MCQ, Coding, and Interview Prompt shapes
+- [x] `BulkImportDialog` supporting JSON file upload or raw JSON paste with row error feedback
+- [x] Vite build and oxlint clean (0 errors, 0 warnings)
 
-## Done when
-Verified locally and green: the nickname → `me` round-trip through the Vite dev proxy against live PostgreSQL (`POST /api/v1/session` → 201, `GET /api/v1/session/me` → 200, duplicate → 409 `NICKNAME_TAKEN`, invalid token → 401 `UNAUTHORIZED`), 36/36 backend tests pass, `dotnet build` has 0 warnings/0 errors, and `npm run build` + `npm run lint` are clean.
-
-Still owed by the partner:
-1. The hosted M1 smoke deploy — Railway (backend) + Supabase (database) + Vercel (frontend), runbook in `DEPLOY.md`. Finish by opening the Vercel URL, picking a nickname, refreshing, and confirming the session survives and `GET /api/v1/session/me` returns 200.
-2. A manual browser pass over the UI acceptance criteria in `features/session-nickname.md` — the modal on every route, refresh keeping the session, the `X-Session-Token` header in the Network tab, and logout returning the modal. These were code-reviewed only; there was no browser in the implementation environment.
-
-Landing page renders with working CTAs that are in-page anchors (`#start`, `#inside`), scrolling to the hero and feature sections rather than routing to the stub routes.
-
-## After this
-Pick any unblocked feature from `docs/features.md` — suggestion: `question-bank` + `resource-library` are the two Phase 1 tracks.
+## Next Available Features
+Unblocked on the pick board:
+1. `resource-library` (independent parallel track)
+2. `test-config` (unblocked by question-bank)
+3. `daily-challenge` (unblocked by question-bank)
+4. `contributions` (unblocked by question-bank)
+5. `question-reports` (unblocked by question-bank)
+6. `mock-interviews` (unblocked by question-bank)

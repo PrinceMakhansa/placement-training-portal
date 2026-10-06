@@ -1,4 +1,5 @@
 export const SESSION_TOKEN_KEY = "placeprep_token";
+export const ADMIN_TOKEN_KEY = "placeprep_admin_token";
 
 function readLocalStorage(): Storage | null {
   try {
@@ -46,3 +47,43 @@ export function clearStoredToken(): void {
     return;
   }
 }
+
+export function getStoredAdminToken(): string | null {
+  const storage = readLocalStorage();
+  if (!storage) {
+    return null;
+  }
+
+  try {
+    return storage.getItem(ADMIN_TOKEN_KEY);
+  } catch {
+    return null;
+  }
+}
+
+export function setStoredAdminToken(token: string): void {
+  const storage = readLocalStorage();
+  if (!storage) {
+    return;
+  }
+
+  try {
+    storage.setItem(ADMIN_TOKEN_KEY, token);
+  } catch {
+    return;
+  }
+}
+
+export function clearStoredAdminToken(): void {
+  const storage = readLocalStorage();
+  if (!storage) {
+    return;
+  }
+
+  try {
+    storage.removeItem(ADMIN_TOKEN_KEY);
+  } catch {
+    return;
+  }
+}
+

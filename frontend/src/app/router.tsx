@@ -1,5 +1,8 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppRoot } from "@/app/AppRoot";
+import { AdminLoginPage } from "@/features/admin/pages/AdminLoginPage";
+import { AdminQuestionsPage } from "@/features/admin/pages/AdminQuestionsPage";
+import { QuestionsBrowsePage } from "@/features/questions/pages/QuestionsBrowsePage";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
@@ -66,12 +69,6 @@ const stubRoutes: StubRoute[] = [
     title: "Mock interviews",
     body: "Self-evaluated interview sets that mirror real placement rounds.",
   },
-  {
-    path: "admin",
-    kicker: "Admin",
-    title: "Admin",
-    body: "Review and manage contributed questions and resources.",
-  },
 ];
 
 export const router = createBrowserRouter([
@@ -82,6 +79,22 @@ export const router = createBrowserRouter([
       {
         index: true,
         element: <LandingPage />,
+      },
+      {
+        path: "questions",
+        element: <QuestionsBrowsePage />,
+      },
+      {
+        path: "admin/login",
+        element: <AdminLoginPage />,
+      },
+      {
+        path: "admin/questions",
+        element: <AdminQuestionsPage />,
+      },
+      {
+        path: "admin",
+        element: <Navigate to="/admin/questions" replace />,
       },
       ...stubRoutes.map((route) => ({
         path: route.path,
@@ -100,3 +113,4 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
+

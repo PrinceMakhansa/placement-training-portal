@@ -59,6 +59,122 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.ToTable("admin_user", (string)null);
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Question", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int?>("CorrectOptionIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("correct_option_index");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Difficulty")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("difficulty");
+
+                    b.Property<string>("ExpectedPoints")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("expected_points");
+
+                    b.Property<string>("Explanation")
+                        .HasColumnType("text")
+                        .HasColumnName("explanation");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("language");
+
+                    b.Property<string>("Options")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("options");
+
+                    b.Property<string>("Source")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasDefaultValue("admin")
+                        .HasColumnName("source");
+
+                    b.Property<string>("StarterCode")
+                        .HasColumnType("text")
+                        .HasColumnName("starter_code");
+
+                    b.Property<string>("Statement")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("statement");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasDefaultValue("approved")
+                        .HasColumnName("status");
+
+                    b.Property<string>("TestCases")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("test_cases");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("topic");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_question");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_question_status");
+
+                    b.HasIndex("Status", "Type", "Topic", "Difficulty")
+                        .HasDatabaseName("ix_question_status_type_topic_difficulty");
+
+                    b.ToTable("question", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_question_difficulty", "difficulty IN ('easy', 'medium', 'hard')");
+
+                            t.HasCheckConstraint("ck_question_source", "source IN ('admin', 'community')");
+
+                            t.HasCheckConstraint("ck_question_status", "status IN ('approved', 'pending', 'rejected')");
+
+                            t.HasCheckConstraint("ck_question_type", "type IN ('mcq', 'coding', 'interview-prompt')");
+                        });
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.User", b =>
                 {
                     b.Property<int>("Id")

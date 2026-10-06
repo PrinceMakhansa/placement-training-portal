@@ -1,3 +1,4 @@
+import { useNavigate } from "react-router-dom";
 import { Reveal } from "@/shared/motion/Reveal";
 import { cn } from "@/shared/lib/utils";
 import {
@@ -8,10 +9,22 @@ import {
 } from "@/shared/lib/topics";
 import { LandingButton } from "@/features/landing/components/LandingButton";
 import { PreviewWindow } from "@/features/landing/components/PreviewWindow";
+import { useSessionStore } from "@/features/session/stores/useSessionStore";
 
 const HERO_TOPICS: Topic[] = ALL_TOPICS.filter((topic) => topic !== "verbal");
 
 export function HeroSection() {
+  const status = useSessionStore((state) => state.status);
+  const openModal = useSessionStore((state) => state.openModal);
+  const navigate = useNavigate();
+
+  function handleStartPracticing() {
+    if (status === "authenticated") {
+      navigate("/tests");
+    } else {
+      openModal();
+    }
+  }
   return (
     <header
       id="top"
@@ -53,7 +66,7 @@ export function HeroSection() {
           })}
         </Reveal>
         <Reveal index={4} className="flex flex-wrap gap-3">
-          <LandingButton href="#start">Start practicing</LandingButton>
+          <LandingButton onClick={handleStartPracticing}>Start practicing</LandingButton>
           <LandingButton href="#inside" quiet>
             Look inside
           </LandingButton>
