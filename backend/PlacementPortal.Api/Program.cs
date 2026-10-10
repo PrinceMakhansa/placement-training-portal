@@ -63,6 +63,7 @@ builder.Services.AddScoped<ResourceSeeder>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<QuestionService>();
+builder.Services.AddScoped<IResourceService, ResourceService>();
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 
