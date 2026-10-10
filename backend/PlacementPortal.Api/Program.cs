@@ -59,6 +59,7 @@ builder.Services.AddOptions<JwtOptions>()
 
 builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddScoped<QuestionSeeder>();
+builder.Services.AddScoped<ResourceSeeder>();
 builder.Services.AddScoped<SessionService>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<QuestionService>();
@@ -190,6 +191,9 @@ if (!app.Environment.IsEnvironment("Testing"))
 
     var questionSeeder = scope.ServiceProvider.GetRequiredService<QuestionSeeder>();
     await questionSeeder.SeedAsync();
+
+    var resourceSeeder = scope.ServiceProvider.GetRequiredService<ResourceSeeder>();
+    await resourceSeeder.SeedAsync();
 }
 
 app.Run();

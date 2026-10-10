@@ -10,6 +10,12 @@ public static class TopicConstants
     public const string InterviewPrep = "interview-prep";
     public const string SystemDesign = "system-design";
 
+    public const string Dbms = "dbms";
+    public const string Os = "os";
+    public const string Cn = "cn";
+    public const string Aptitude = "aptitude";
+    public const string Hr = "hr";
+
     public static readonly string[] All =
     [
         Quantitative,
@@ -23,5 +29,20 @@ public static class TopicConstants
 
     public static readonly string[] ValidTopics = All;
 
-    public static bool IsValid(string topic) => All.Contains(topic);
+    public static readonly string[] ResourceTopics =
+    [
+        Dsa,
+        Dbms,
+        Os,
+        Cn,
+        Aptitude,
+        SystemDesign,
+        Hr
+    ];
+
+    public static bool IsValid(string topic) =>
+        topic != null && (All.Contains(topic) || ResourceTopics.Contains(topic));
+
+    public static bool IsValidResourceTopic(string topic) =>
+        !string.IsNullOrWhiteSpace(topic) && ResourceTopics.Contains(topic.Trim().ToLowerInvariant());
 }
