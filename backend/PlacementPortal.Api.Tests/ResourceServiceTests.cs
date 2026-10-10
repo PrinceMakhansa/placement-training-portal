@@ -196,6 +196,13 @@ public class ResourceServiceTests
         await Assert.ThrowsAsync<ApiException>(() =>
             service.CreateResourceAsync(user.Id, new CreateResourceRequest("Title", "dsa", "markdown", "")));
 
+        // Markdown with content shorter than 10 chars
+        var shortContentEx = await Assert.ThrowsAsync<ApiException>(() =>
+            service.CreateResourceAsync(user.Id, new CreateResourceRequest("Title", "dsa", "markdown", "short")));
+        Assert.Equal(400, shortContentEx.StatusCode);
+        Assert.Equal(ErrorCodes.ValidationError, shortContentEx.Code);
+        Assert.Equal("Markdown content must be at least 10 characters.", shortContentEx.Message);
+
         // Link without url
         await Assert.ThrowsAsync<ApiException>(() =>
             service.CreateResourceAsync(user.Id, new CreateResourceRequest("Title", "dsa", "link", Url: "")));

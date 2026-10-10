@@ -197,6 +197,8 @@ public class ResourceService(PlacementPortalDbContext db) : IResourceService
             return null;
         }
 
+        await using var tx = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync(ct) : null;
+
         var existingVote = await db.ResourceVotes
             .FirstOrDefaultAsync(v => v.ResourceId == resourceId && v.UserId == currentUserId, ct);
 
@@ -232,6 +234,11 @@ public class ResourceService(PlacementPortalDbContext db) : IResourceService
         resource.UpvoteCount = newSum;
         await db.SaveChangesAsync(ct);
 
+        if (tx != null)
+        {
+            await tx.CommitAsync(ct);
+        }
+
         return new VoteResultDto(resource.UpvoteCount, myVote);
     }
 
@@ -251,6 +258,8 @@ public class ResourceService(PlacementPortalDbContext db) : IResourceService
 
         if (existingVote != null)
         {
+            await using var tx = db.Database.IsRelational() ? await db.Database.BeginTransactionAsync(ct) : null;
+
             db.ResourceVotes.Remove(existingVote);
             await db.SaveChangesAsync(ct);
 
@@ -260,6 +269,11 @@ public class ResourceService(PlacementPortalDbContext db) : IResourceService
 
             resource.UpvoteCount = newSum;
             await db.SaveChangesAsync(ct);
+
+            if (tx != null)
+            {
+                await tx.CommitAsync(ct);
+            }
         }
 
         return new VoteResultDto(resource.UpvoteCount, null);
@@ -482,6 +496,11 @@ public class ResourceService(PlacementPortalDbContext db) : IResourceService
             if (string.IsNullOrWhiteSpace(request.Content))
             {
                 throw new ApiException(ErrorCodes.ValidationError, "Markdown resources require content.", StatusCodes.Status400BadRequest);
+            }
+
+            if (request.Content.Trim().Length < 10)
+            {
+                throw new ApiException(ErrorCodes.ValidationError, "Markdown content must be at least 10 characters.", StatusCodes.Status400BadRequest);
             }
         }
         else if (formatEnum == ResourceFormat.Link)
