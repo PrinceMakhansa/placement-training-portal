@@ -20,4 +20,8 @@ public static class TopicConstants
         InterviewPrep,
         SystemDesign
     ];
+
+    public static readonly string[] ValidTopics = All;
+
+    public static bool IsValid(string topic) => All.Contains(topic);
 }

@@ -59,6 +59,31 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.ToTable("admin_user", (string)null);
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Bookmark", b =>
+                {
+                    b.Property<int>("ResourceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("resource_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("ResourceId", "UserId")
+                        .HasName("pk_bookmark");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_bookmark_user_id");
+
+                    b.ToTable("bookmark", (string)null);
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Question", b =>
                 {
                     b.Property<int>("Id")
@@ -175,6 +200,150 @@ namespace PlacementPortal.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.ReadingProgress", b =>
+                {
+                    b.Property<int>("ResourceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("resource_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("PercentRead")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("percent_read");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("ResourceId", "UserId")
+                        .HasName("pk_reading_progress");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_reading_progress_user_id");
+
+                    b.ToTable("reading_progress", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_reading_progress_percent_read", "percent_read >= 0 AND percent_read <= 100");
+                        });
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Resource", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<string>("Content")
+                        .HasColumnType("text")
+                        .HasColumnName("content");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("integer")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<string>("Format")
+                        .IsRequired()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("format");
+
+                    b.Property<string>("Title")
+                        .IsRequired()
+                        .HasMaxLength(200)
+                        .HasColumnType("character varying(200)")
+                        .HasColumnName("title");
+
+                    b.Property<string>("Topic")
+                        .IsRequired()
+                        .HasMaxLength(50)
+                        .HasColumnType("character varying(50)")
+                        .HasColumnName("topic");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("UpvoteCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("upvote_count");
+
+                    b.Property<string>("Url")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("url");
+
+                    b.HasKey("Id")
+                        .HasName("pk_resource");
+
+                    b.HasIndex("CreatedById")
+                        .HasDatabaseName("ix_resource_created_by_id");
+
+                    b.HasIndex("UpvoteCount")
+                        .HasDatabaseName("ix_resource_upvote_count");
+
+                    b.HasIndex("Topic", "Format")
+                        .HasDatabaseName("ix_resource_topic_format");
+
+                    b.ToTable("resource", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_resource_format", "format IN ('markdown', 'link')");
+
+                            t.HasCheckConstraint("ck_resource_format_content", "(format = 'markdown' AND content IS NOT NULL) OR (format = 'link' AND url IS NOT NULL)");
+                        });
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.ResourceVote", b =>
+                {
+                    b.Property<int>("ResourceId")
+                        .HasColumnType("integer")
+                        .HasColumnName("resource_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<short>("Value")
+                        .HasColumnType("smallint")
+                        .HasColumnName("value");
+
+                    b.HasKey("ResourceId", "UserId")
+                        .HasName("pk_resource_vote");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_resource_vote_user_id");
+
+                    b.ToTable("resource_vote", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_resource_vote_value", "value IN (1, -1)");
+                        });
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -218,6 +387,90 @@ namespace PlacementPortal.Api.Data.Migrations
                         .HasDatabaseName("ix_user_session_token");
 
                     b.ToTable("user", (string)null);
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Bookmark", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.Resource", "Resource")
+                        .WithMany("Bookmarks")
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookmark_resource_resource_id");
+
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_bookmark_user_user_id");
+
+                    b.Navigation("Resource");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.ReadingProgress", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.Resource", "Resource")
+                        .WithMany("ReadingProgresses")
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_reading_progress_resource_resource_id");
+
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_reading_progress_user_user_id");
+
+                    b.Navigation("Resource");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Resource", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_resource_user_created_by_id");
+
+                    b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.ResourceVote", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.Resource", "Resource")
+                        .WithMany("Votes")
+                        .HasForeignKey("ResourceId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_resource_vote_resource_resource_id");
+
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_resource_vote_user_user_id");
+
+                    b.Navigation("Resource");
+
+                    b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Resource", b =>
+                {
+                    b.Navigation("Bookmarks");
+
+                    b.Navigation("ReadingProgresses");
+
+                    b.Navigation("Votes");
                 });
 #pragma warning restore 612, 618
         }
