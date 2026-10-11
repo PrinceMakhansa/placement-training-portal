@@ -3,6 +3,7 @@ import { AppRoot } from "@/app/AppRoot";
 import { AdminLoginPage } from "@/features/admin/pages/AdminLoginPage";
 import { AdminQuestionsPage } from "@/features/admin/pages/AdminQuestionsPage";
 import { QuestionsBrowsePage } from "@/features/questions/pages/QuestionsBrowsePage";
+import { ResourcesBrowsePage } from "@/features/resources/pages/ResourcesBrowsePage";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
@@ -52,12 +53,6 @@ const stubRoutes: StubRoute[] = [
     body: "One question a day, a streak to keep, and a quiet nudge to show up.",
   },
   {
-    path: "resources",
-    kicker: "Library",
-    title: "Resources",
-    body: "Curated notes, links and practice material, organised by topic.",
-  },
-  {
     path: "contribute",
     kicker: "Community",
     title: "Contribute",
@@ -83,6 +78,10 @@ export const router = createBrowserRouter([
       {
         path: "questions",
         element: <QuestionsBrowsePage />,
+      },
+      {
+        path: "resources",
+        element: <ResourcesBrowsePage />,
       },
       {
         path: "admin/login",

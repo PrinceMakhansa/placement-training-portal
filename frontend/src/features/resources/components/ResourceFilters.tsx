@@ -26,7 +26,7 @@ export function ResourceFilters({
   topic,
   format,
   q = "",
-  sort = "newest",
+  sort = "upvotes",
   onTopicChange,
   onFormatChange,
   onSearchChange,
@@ -34,7 +34,7 @@ export function ResourceFilters({
   onReset,
 }: ResourceFiltersProps) {
   const hasActiveFilters = Boolean(
-    topic || format || q || (sort && sort !== "newest")
+    topic || format || q || (sort && sort !== "upvotes")
   );
 
   return (
@@ -80,8 +80,8 @@ export function ResourceFilters({
               aria-label="Sort resources"
               className="appearance-none rounded-md border border-border bg-background py-1.5 pl-3 pr-8 text-xs font-medium text-foreground shadow-xs focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
-              <option value="newest">Newest</option>
               <option value="upvotes">Most Upvoted</option>
+              <option value="newest">Newest</option>
             </select>
             <CaretDown
               weight="bold"
