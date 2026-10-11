@@ -6,6 +6,7 @@ import { QuestionsBrowsePage } from "@/features/questions/pages/QuestionsBrowseP
 import { ResourcesBrowsePage } from "@/features/resources/pages/ResourcesBrowsePage";
 import { ResourceNewPage } from "@/features/resources/pages/ResourceNewPage";
 import { ResourceReaderPage } from "@/features/resources/pages/ResourceReaderPage";
+import { BookmarksPage } from "@/features/resources/pages/BookmarksPage";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
@@ -92,6 +93,10 @@ export const router = createBrowserRouter([
       {
         path: "resources/:id",
         element: <ResourceReaderPage />,
+      },
+      {
+        path: "me/bookmarks",
+        element: <BookmarksPage />,
       },
       {
         path: "admin/login",

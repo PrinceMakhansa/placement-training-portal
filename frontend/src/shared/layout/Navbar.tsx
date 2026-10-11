@@ -1,4 +1,4 @@
-import { Link } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { Check, Flame } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { useSessionStore } from "@/features/session/stores/useSessionStore";
@@ -57,13 +57,54 @@ export function Navbar({ className }: NavbarProps) {
       <div className="mx-auto flex h-full w-full max-w-[1120px] items-center justify-between px-6">
         <Link
           to="/"
-          className="flex items-center gap-2.5 text-[17px] font-semibold tracking-[-0.01em] text-foreground"
+          className="flex items-center gap-2.5 text-[17px] font-semibold tracking-[-0.01em] text-foreground shrink-0"
         >
           <span className="grid size-[26px] place-items-center rounded-md bg-foreground text-background">
             <Check weight="bold" className="size-[15px]" />
           </span>
           PlacePrep
         </Link>
+        <nav className="flex items-center gap-3 sm:gap-6 text-xs sm:text-sm font-medium">
+          <NavLink
+            to="/questions"
+            className={({ isActive }) =>
+              cn(
+                "transition-colors hover:text-foreground",
+                isActive
+                  ? "font-semibold text-foreground"
+                  : "text-muted-foreground",
+              )
+            }
+          >
+            Questions
+          </NavLink>
+          <NavLink
+            to="/resources"
+            className={({ isActive }) =>
+              cn(
+                "transition-colors hover:text-foreground",
+                isActive
+                  ? "font-semibold text-foreground"
+                  : "text-muted-foreground",
+              )
+            }
+          >
+            Resources
+          </NavLink>
+          <NavLink
+            to="/me/bookmarks"
+            className={({ isActive }) =>
+              cn(
+                "transition-colors hover:text-foreground",
+                isActive
+                  ? "font-semibold text-foreground"
+                  : "text-muted-foreground",
+              )
+            }
+          >
+            Bookmarks
+          </NavLink>
+        </nav>
         <SessionArea />
       </div>
     </header>
