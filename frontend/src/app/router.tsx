@@ -4,6 +4,7 @@ import { AdminLoginPage } from "@/features/admin/pages/AdminLoginPage";
 import { AdminQuestionsPage } from "@/features/admin/pages/AdminQuestionsPage";
 import { QuestionsBrowsePage } from "@/features/questions/pages/QuestionsBrowsePage";
 import { ResourcesBrowsePage } from "@/features/resources/pages/ResourcesBrowsePage";
+import { ResourceNewPage } from "@/features/resources/pages/ResourceNewPage";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
@@ -64,6 +65,12 @@ const stubRoutes: StubRoute[] = [
     title: "Mock interviews",
     body: "Self-evaluated interview sets that mirror real placement rounds.",
   },
+  {
+    path: "resources/:id",
+    kicker: "Resources",
+    title: "Resource reader",
+    body: "Study notes and external reference links with reading progress.",
+  },
 ];
 
 export const router = createBrowserRouter([
@@ -82,6 +89,10 @@ export const router = createBrowserRouter([
       {
         path: "resources",
         element: <ResourcesBrowsePage />,
+      },
+      {
+        path: "resources/new",
+        element: <ResourceNewPage />,
       },
       {
         path: "admin/login",
