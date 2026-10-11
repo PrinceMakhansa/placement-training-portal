@@ -8,7 +8,7 @@ Status legend: `not-started` / `in-progress` / `done` / `blocked` (dependency no
 |---|---|---|---|---|
 | Session & Nickname | [session-nickname.md](features/session-nickname.md) | — | S | done *(Phase 0 — together)* |
 | Question Bank + Admin | [question-bank.md](features/question-bank.md) | session | L | done |
-| Resource Library | [resource-library.md](features/resource-library.md) | session | M | not-started |
+| Resource Library | [resource-library.md](features/resource-library.md) | session | M | done |
 | Test Config & Creation | [test-config.md](features/test-config.md) | question-bank | S | not-started |
 | Test Runner + Scoring | [test-runner.md](features/test-runner.md) | test-config | XL | not-started |
 | Strict Mode | [strict-mode.md](features/strict-mode.md) | test-runner | S | not-started |

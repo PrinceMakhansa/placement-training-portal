@@ -9,6 +9,10 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
     public DbSet<User> Users => Set<User>();
     public DbSet<AdminUser> AdminUsers => Set<AdminUser>();
     public DbSet<Question> Questions => Set<Question>();
+    public DbSet<Resource> Resources => Set<Resource>();
+    public DbSet<ResourceVote> ResourceVotes => Set<ResourceVote>();
+    public DbSet<Bookmark> Bookmarks => Set<Bookmark>();
+    public DbSet<ReadingProgress> ReadingProgresses => Set<ReadingProgress>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -74,6 +78,109 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
 
             var validSources = string.Join(", ", QuestionSource.All.Select(v => $"'{v}'"));
             entity.HasCheckConstraint("ck_question_source", $"source IN ({validSources})");
+        });
+
+        modelBuilder.Entity<Resource>(entity =>
+        {
+            entity.ToTable("resource", t =>
+            {
+                t.HasCheckConstraint("ck_resource_format", "format IN ('markdown', 'link')");
+                t.HasCheckConstraint(
+                    "ck_resource_format_content",
+                    "(format = 'markdown' AND content IS NOT NULL) OR (format = 'link' AND url IS NOT NULL)");
+            });
+            entity.HasKey(r => r.Id);
+            entity.Property(r => r.Id).HasColumnName("id");
+            entity.Property(r => r.Title).HasColumnName("title").HasMaxLength(200).IsRequired();
+            entity.Property(r => r.Topic).HasColumnName("topic").HasMaxLength(50).IsRequired();
+            entity.Property(r => r.Format)
+                .HasColumnName("format")
+                .HasMaxLength(20)
+                .IsRequired()
+                .HasConversion(
+                    v => v.ToString().ToLowerInvariant(),
+                    v => Enum.Parse<ResourceFormat>(v, true));
+            entity.Property(r => r.Content).HasColumnName("content").HasColumnType("text");
+            entity.Property(r => r.Url).HasColumnName("url").HasMaxLength(500);
+            entity.Property(r => r.CreatedById).HasColumnName("created_by_id").IsRequired();
+            entity.Property(r => r.UpvoteCount).HasColumnName("upvote_count").IsRequired().HasDefaultValue(0);
+            entity.Property(r => r.CreatedAt).HasColumnName("created_at").IsRequired().HasDefaultValueSql("now()");
+            entity.Property(r => r.UpdatedAt).HasColumnName("updated_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasOne(r => r.CreatedBy)
+                .WithMany()
+                .HasForeignKey(r => r.CreatedById)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasIndex(r => new { r.Topic, r.Format })
+                .HasDatabaseName("ix_resource_topic_format");
+            entity.HasIndex(r => r.UpvoteCount)
+                .HasDatabaseName("ix_resource_upvote_count");
+        });
+
+        modelBuilder.Entity<ResourceVote>(entity =>
+        {
+            entity.ToTable("resource_vote", t =>
+            {
+                t.HasCheckConstraint("ck_resource_vote_value", "value IN (1, -1)");
+            });
+            entity.HasKey(rv => new { rv.ResourceId, rv.UserId });
+            entity.Property(rv => rv.ResourceId).HasColumnName("resource_id");
+            entity.Property(rv => rv.UserId).HasColumnName("user_id");
+            entity.Property(rv => rv.Value).HasColumnName("value").HasColumnType("smallint").IsRequired();
+            entity.Property(rv => rv.CreatedAt).HasColumnName("created_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasOne(rv => rv.Resource)
+                .WithMany(r => r.Votes)
+                .HasForeignKey(rv => rv.ResourceId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(rv => rv.User)
+                .WithMany()
+                .HasForeignKey(rv => rv.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Bookmark>(entity =>
+        {
+            entity.ToTable("bookmark");
+            entity.HasKey(b => new { b.ResourceId, b.UserId });
+            entity.Property(b => b.ResourceId).HasColumnName("resource_id");
+            entity.Property(b => b.UserId).HasColumnName("user_id");
+            entity.Property(b => b.CreatedAt).HasColumnName("created_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasOne(b => b.Resource)
+                .WithMany(r => r.Bookmarks)
+                .HasForeignKey(b => b.ResourceId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(b => b.User)
+                .WithMany()
+                .HasForeignKey(b => b.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<ReadingProgress>(entity =>
+        {
+            entity.ToTable("reading_progress", t =>
+            {
+                t.HasCheckConstraint("ck_reading_progress_percent_read", "percent_read >= 0 AND percent_read <= 100");
+            });
+            entity.HasKey(rp => new { rp.ResourceId, rp.UserId });
+            entity.Property(rp => rp.ResourceId).HasColumnName("resource_id");
+            entity.Property(rp => rp.UserId).HasColumnName("user_id");
+            entity.Property(rp => rp.PercentRead).HasColumnName("percent_read").IsRequired().HasDefaultValue(0);
+            entity.Property(rp => rp.UpdatedAt).HasColumnName("updated_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasOne(rp => rp.Resource)
+                .WithMany(r => r.ReadingProgresses)
+                .HasForeignKey(rp => rp.ResourceId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(rp => rp.User)
+                .WithMany()
+                .HasForeignKey(rp => rp.UserId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

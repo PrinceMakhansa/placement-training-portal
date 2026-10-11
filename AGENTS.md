@@ -14,7 +14,6 @@ PlacePrep — Student Placement Training Portal. .NET semester project (Semester
 | `docs/` | Team contracts — see below |
 | `docs/features/` | One self-contained build plan per feature (pick a doc, build it end-to-end) |
 | `README.md` | Project overview, stack, roadmap |
-| `AGENT_TASK.md` | Current scoped task for the next commit |
 
 ## Read these first
 - `docs/roadmap.md` — phases, dependency graph, milestone gates

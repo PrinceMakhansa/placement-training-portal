@@ -6,6 +6,7 @@ import type { PublicQuestion, QuestionDifficulty, QuestionType } from "../types"
 import { QuestionCard } from "../components/QuestionCard";
 import { QuestionFilters } from "../components/QuestionFilters";
 import { CaretLeft, CaretRight, SpinnerGap } from "@phosphor-icons/react";
+import { useSessionStore } from "@/features/session/stores/useSessionStore";
 
 export function QuestionsBrowsePage() {
   const [questions, setQuestions] = useState<PublicQuestion[]>([]);
@@ -21,6 +22,9 @@ export function QuestionsBrowsePage() {
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+
+  const token = useSessionStore((state) => state.token);
+  const openModal = useSessionStore((state) => state.openModal);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -71,7 +75,7 @@ export function QuestionsBrowsePage() {
     return () => {
       isCancelled = true;
     };
-  }, [topic, difficulty, type, debouncedSearch, page]);
+  }, [topic, difficulty, type, debouncedSearch, page, token]);
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
@@ -139,14 +143,25 @@ export function QuestionsBrowsePage() {
         <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
           <p className="font-medium">Failed to load questions</p>
           <p className="mt-1 text-xs">{error}</p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setPage(1)}
-            className="mt-4"
-          >
-            Try Again
-          </Button>
+          {error.toLowerCase().includes("session token") ? (
+            <div className="mt-4 flex flex-col items-center gap-2">
+              <p className="text-xs text-muted-foreground">
+                Set a nickname to start browsing and practicing questions.
+              </p>
+              <Button size="sm" onClick={openModal}>
+                Set Nickname
+              </Button>
+            </div>
+          ) : (
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPage(1)}
+              className="mt-4"
+            >
+              Try Again
+            </Button>
+          )}
         </div>
       ) : questions.length === 0 ? (
         <div className="rounded-xl border border-dashed border-border py-20 text-center space-y-3">

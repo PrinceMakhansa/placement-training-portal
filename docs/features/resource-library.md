@@ -36,12 +36,12 @@ Curated study materials (markdown notes + external links) per topic, with upvote
 
 ## Acceptance criteria
 
-- [ ] Create markdown + link resources; wrong shape (markdown without content) → 400
-- [ ] Vote toggles: +1 → -1 → off; `upvoteCount` always correct after refresh
-- [ ] Bookmark toggle persists across sessions
-- [ ] Scroll to 50% of a long markdown → refresh → progress bar restores ~50%
-- [ ] Filters + sort work; `q` search matches title
-- [ ] Markdown renders: headings, code blocks with syntax highlighting, lists, links
+- [x] Create markdown + link resources; wrong shape (markdown without content) → 400
+- [x] Vote toggles: +1 → -1 → off; `upvoteCount` always correct after refresh
+- [x] Bookmark toggle persists across sessions
+- [x] Scroll to 50% of a long markdown → refresh → progress bar restores ~50%
+- [x] Filters + sort work; `q` search matches title
+- [x] Markdown renders: headings, code blocks with syntax highlighting, lists, links
 
 ## Stretch
 
