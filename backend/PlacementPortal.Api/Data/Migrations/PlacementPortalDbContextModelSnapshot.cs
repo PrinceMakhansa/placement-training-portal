@@ -344,6 +344,104 @@ namespace PlacementPortal.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Test", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("CreatedById")
+                        .HasColumnType("integer")
+                        .HasColumnName("created_by_id");
+
+                    b.Property<string>("Difficulty")
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasColumnName("difficulty");
+
+                    b.Property<string>("Mode")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("normal")
+                        .HasColumnName("mode");
+
+                    b.Property<int>("QuestionCount")
+                        .HasColumnType("integer")
+                        .HasColumnName("question_count");
+
+                    b.Property<int>("TimeLimitMinutes")
+                        .HasColumnType("integer")
+                        .HasColumnName("time_limit_minutes");
+
+                    b.Property<string>("Topics")
+                        .IsRequired()
+                        .HasColumnType("jsonb")
+                        .HasColumnName("topics");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_test");
+
+                    b.HasIndex("CreatedById")
+                        .HasDatabaseName("ix_test_created_by_id");
+
+                    b.ToTable("test", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_test_difficulty", "difficulty IS NULL OR difficulty IN ('easy', 'medium', 'hard')");
+
+                            t.HasCheckConstraint("ck_test_mode", "mode IN ('normal', 'strict')");
+
+                            t.HasCheckConstraint("ck_test_question_count", "question_count BETWEEN 5 AND 50");
+
+                            t.HasCheckConstraint("ck_test_time_limit_minutes", "time_limit_minutes BETWEEN 5 AND 120");
+
+                            t.HasCheckConstraint("ck_test_type", "type IN ('mcq', 'coding')");
+                        });
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestQuestion", b =>
+                {
+                    b.Property<int>("TestId")
+                        .HasColumnType("integer")
+                        .HasColumnName("test_id");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("question_id");
+
+                    b.Property<int>("OrderIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("order_index");
+
+                    b.HasKey("TestId", "QuestionId")
+                        .HasName("pk_test_question");
+
+                    b.HasIndex("QuestionId")
+                        .HasDatabaseName("ix_test_question_question_id");
+
+                    b.HasIndex("TestId", "OrderIndex")
+                        .IsUnique()
+                        .HasDatabaseName("ix_test_question_test_id_order_index");
+
+                    b.ToTable("test_question", (string)null);
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -464,6 +562,39 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Test", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.User", "CreatedBy")
+                        .WithMany()
+                        .HasForeignKey("CreatedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_test_user_created_by_id");
+
+                    b.Navigation("CreatedBy");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestQuestion", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_test_question_question_question_id");
+
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.Test", "Test")
+                        .WithMany("Questions")
+                        .HasForeignKey("TestId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_test_question_test_test_id");
+
+                    b.Navigation("Question");
+
+                    b.Navigation("Test");
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Resource", b =>
                 {
                     b.Navigation("Bookmarks");
@@ -471,6 +602,11 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.Navigation("ReadingProgresses");
 
                     b.Navigation("Votes");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Test", b =>
+                {
+                    b.Navigation("Questions");
                 });
 #pragma warning restore 612, 618
         }

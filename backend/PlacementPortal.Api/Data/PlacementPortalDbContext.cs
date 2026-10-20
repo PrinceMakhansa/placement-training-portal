@@ -13,6 +13,8 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
     public DbSet<ResourceVote> ResourceVotes => Set<ResourceVote>();
     public DbSet<Bookmark> Bookmarks => Set<Bookmark>();
     public DbSet<ReadingProgress> ReadingProgresses => Set<ReadingProgress>();
+    public DbSet<Test> Tests => Set<Test>();
+    public DbSet<TestQuestion> TestQuestions => Set<TestQuestion>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -181,6 +183,59 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
                 .WithMany()
                 .HasForeignKey(rp => rp.UserId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<Test>(entity =>
+        {
+            entity.ToTable("test", t =>
+            {
+                t.HasCheckConstraint("ck_test_type", "type IN ('mcq', 'coding')");
+                t.HasCheckConstraint(
+                    "ck_test_difficulty",
+                    "difficulty IS NULL OR difficulty IN ('easy', 'medium', 'hard')");
+                t.HasCheckConstraint("ck_test_mode", "mode IN ('normal', 'strict')");
+                t.HasCheckConstraint("ck_test_question_count", "question_count BETWEEN 5 AND 50");
+                t.HasCheckConstraint("ck_test_time_limit_minutes", "time_limit_minutes BETWEEN 5 AND 120");
+            });
+
+            entity.HasKey(t => t.Id);
+            entity.Property(t => t.Id).HasColumnName("id");
+            entity.Property(t => t.CreatedById).HasColumnName("created_by_id").IsRequired();
+            entity.Property(t => t.Topics).HasColumnName("topics").HasColumnType("jsonb").IsRequired();
+            entity.Property(t => t.Type).HasColumnName("type").HasMaxLength(30).IsRequired();
+            entity.Property(t => t.Difficulty).HasColumnName("difficulty").HasMaxLength(20);
+            entity.Property(t => t.QuestionCount).HasColumnName("question_count").IsRequired();
+            entity.Property(t => t.TimeLimitMinutes).HasColumnName("time_limit_minutes").IsRequired();
+            entity.Property(t => t.Mode).HasColumnName("mode").HasMaxLength(20).IsRequired().HasDefaultValue(TestMode.Normal);
+            entity.Property(t => t.CreatedAt).HasColumnName("created_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasOne(t => t.CreatedBy)
+                .WithMany()
+                .HasForeignKey(t => t.CreatedById)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<TestQuestion>(entity =>
+        {
+            entity.ToTable("test_question");
+            entity.HasKey(tq => new { tq.TestId, tq.QuestionId });
+            entity.Property(tq => tq.TestId).HasColumnName("test_id");
+            entity.Property(tq => tq.QuestionId).HasColumnName("question_id");
+            entity.Property(tq => tq.OrderIndex).HasColumnName("order_index").IsRequired();
+
+            entity.HasIndex(tq => new { tq.TestId, tq.OrderIndex })
+                .IsUnique()
+                .HasDatabaseName("ix_test_question_test_id_order_index");
+
+            entity.HasOne(tq => tq.Test)
+                .WithMany(t => t.Questions)
+                .HasForeignKey(tq => tq.TestId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(tq => tq.Question)
+                .WithMany()
+                .HasForeignKey(tq => tq.QuestionId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

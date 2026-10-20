@@ -36,12 +36,12 @@ Selection must be **random** (`ORDER BY random()` or GUID-based sort in SQL, `Ta
 
 ## Acceptance criteria
 
-- [ ] Created test contains exactly N approved questions matching every filter
-- [ ] Two identical configs produce different question sets (randomness verified)
-- [ ] Insufficient pool → 400 with available count; UI offers the smaller count
-- [ ] Invalid config values (count 2, time 200, bad topic) → 400 `VALIDATION_ERROR`
-- [ ] `GET /tests/{id}` by non-owner → 404
-- [ ] xUnit: selection returns right count, all match filters, pool-too-small path
+- [x] Created test contains exactly N approved questions matching every filter
+- [x] Two identical configs produce different question sets (randomness verified)
+- [x] Insufficient pool → 400 with available count; UI offers the smaller count
+- [x] Invalid config values (count 2, time 200, bad topic) → 400 `VALIDATION_ERROR`
+- [x] `GET /tests/{id}` by non-owner → 404
+- [x] xUnit: selection returns right count, all match filters, pool-too-small path
 
 ## Stretch
 

@@ -79,6 +79,19 @@ export function Navbar({ className }: NavbarProps) {
             Questions
           </NavLink>
           <NavLink
+            to="/tests/new"
+            className={({ isActive }) =>
+              cn(
+                "transition-colors hover:text-foreground",
+                isActive
+                  ? "font-semibold text-foreground"
+                  : "text-muted-foreground",
+              )
+            }
+          >
+            Tests
+          </NavLink>
+          <NavLink
             to="/resources"
             className={({ isActive }) =>
               cn(
