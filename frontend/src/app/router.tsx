@@ -21,12 +21,6 @@ type StubRoute = {
 
 const stubRoutes: StubRoute[] = [
   {
-    path: "tests",
-    kicker: "Practice",
-    title: "Tests",
-    body: "Timed aptitude and coding tests, scored as you go.",
-  },
-  {
     path: "tests/:id/run",
     kicker: "Practice",
     title: "Test runner",
@@ -76,6 +70,10 @@ export const router = createBrowserRouter([
       {
         path: "questions",
         element: <QuestionsBrowsePage />,
+      },
+      {
+        path: "tests",
+        element: <Navigate to="/tests/new" replace />,
       },
       {
         path: "tests/new",

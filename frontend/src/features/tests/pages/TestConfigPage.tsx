@@ -125,7 +125,8 @@ export function TestConfigPage() {
   const [topics, setTopics] = useState<Topic[]>([]);
   const [questionType, setQuestionType] = useState<TestQuestionType>("mcq");
   const [difficulty, setDifficulty] = useState<TestDifficulty | null>(null);
-  const [questionCount, setQuestionCount] = useState(10);
+  const [questionCountInput, setQuestionCountInput] = useState("10");
+  const questionCount = questionCountInput === "" ? Number.NaN : Number(questionCountInput);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(30);
   const [mode, setMode] = useState<TestMode>("normal");
 
@@ -135,9 +136,13 @@ export function TestConfigPage() {
 
   const { minQuestions, maxQuestions, minMinutes, maxMinutes } = TEST_CONFIG_BOUNDS;
 
-  function toggleTopic(topic: Topic) {
+  function resetFeedback() {
     setSubmitError(null);
     setAvailableCount(null);
+  }
+
+  function toggleTopic(topic: Topic) {
+    resetFeedback();
     setTopics((current) =>
       current.includes(topic)
         ? current.filter((t) => t !== topic)
@@ -146,17 +151,21 @@ export function TestConfigPage() {
   }
 
   function adjustQuestionCount(delta: number) {
-    setQuestionCount((current) =>
-      clamp((Number.isFinite(current) ? current : minQuestions) + delta, minQuestions, maxQuestions),
-    );
+    const base = Number.isInteger(questionCount) ? questionCount : minQuestions;
+    setQuestionCountInput(String(clamp(base + delta, minQuestions, maxQuestions)));
+    resetFeedback();
   }
 
   function validate(): string | null {
     if (topics.length === 0) {
       return "Pick at least one topic to build the test from.";
     }
-    if (!Number.isFinite(questionCount) || questionCount < minQuestions || questionCount > maxQuestions) {
-      return `Question count must be between ${minQuestions} and ${maxQuestions}.`;
+    if (
+      !Number.isInteger(questionCount) ||
+      questionCount < minQuestions ||
+      questionCount > maxQuestions
+    ) {
+      return `Question count must be a whole number between ${minQuestions} and ${maxQuestions}.`;
     }
     if (timeLimitMinutes < minMinutes || timeLimitMinutes > maxMinutes) {
       return `Time limit must be between ${minMinutes} and ${maxMinutes} minutes.`;
@@ -166,8 +175,7 @@ export function TestConfigPage() {
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    setSubmitError(null);
-    setAvailableCount(null);
+    resetFeedback();
 
     if (!token) {
       setSubmitError("Set a nickname before starting a test.");
@@ -291,7 +299,10 @@ export function TestConfigPage() {
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
-                      onClick={() => setQuestionType(option.value)}
+                      onClick={() => {
+                        resetFeedback();
+                        setQuestionType(option.value);
+                      }}
                       className={cn(
                         "rounded-lg border p-4 text-left transition-colors",
                         isSelected
@@ -326,7 +337,10 @@ export function TestConfigPage() {
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
-                      onClick={() => setDifficulty(option.value)}
+                      onClick={() => {
+                        resetFeedback();
+                        setDifficulty(option.value);
+                      }}
                       className={cn(
                         "h-8 rounded-md border px-3.5 text-xs font-medium transition-colors",
                         isSelected
@@ -365,25 +379,26 @@ export function TestConfigPage() {
                       id="question-count"
                       type="number"
                       inputMode="numeric"
+                      step={1}
                       min={minQuestions}
                       max={maxQuestions}
-                      value={Number.isFinite(questionCount) ? questionCount : ""}
-                      onChange={(event) =>
-                        setQuestionCount(
-                          event.target.value === ""
-                            ? minQuestions
-                            : Number(event.target.value),
-                        )
-                      }
-                      onBlur={() =>
-                        setQuestionCount((current) =>
-                          clamp(
-                            Number.isFinite(current) ? current : minQuestions,
-                            minQuestions,
-                            maxQuestions,
+                      value={questionCountInput}
+                      onChange={(event) => {
+                        setQuestionCountInput(
+                          event.target.value.replace(/\D/g, "").slice(0, 3),
+                        );
+                        resetFeedback();
+                      }}
+                      onBlur={() => {
+                        const parsed = Number.parseInt(questionCountInput, 10);
+                        setQuestionCountInput(
+                          String(
+                            Number.isFinite(parsed)
+                              ? clamp(parsed, minQuestions, maxQuestions)
+                              : minQuestions,
                           ),
-                        )
-                      }
+                        );
+                      }}
                       className="text-center font-mono"
                     />
                     <Button
@@ -421,7 +436,10 @@ export function TestConfigPage() {
                     max={maxMinutes}
                     step={5}
                     value={timeLimitMinutes}
-                    onChange={(event) => setTimeLimitMinutes(Number(event.target.value))}
+                    onChange={(event) => {
+                      setTimeLimitMinutes(Number(event.target.value));
+                      resetFeedback();
+                    }}
                     className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-foreground"
                   />
                   <p className="mt-2 text-xs text-muted-foreground">
@@ -446,7 +464,10 @@ export function TestConfigPage() {
                       type="button"
                       role="radio"
                       aria-checked={isSelected}
-                      onClick={() => setMode(option.value)}
+                      onClick={() => {
+                        resetFeedback();
+                        setMode(option.value);
+                      }}
                       className={cn(
                         "rounded-lg border p-4 text-left transition-colors",
                         isSelected
@@ -511,7 +532,9 @@ export function TestConfigPage() {
                 <SummaryRow label="Difficulty">
                   {difficulty ? DIFFICULTIES.find((d) => d.value === difficulty)?.label : "Any"}
                 </SummaryRow>
-                <SummaryRow label="Questions">{questionCount}</SummaryRow>
+                <SummaryRow label="Questions">
+                  {Number.isInteger(questionCount) ? questionCount : "—"}
+                </SummaryRow>
                 <SummaryRow label="Time">{timeLimitMinutes} min</SummaryRow>
                 <SummaryRow label="Mode">
                   <span
@@ -538,9 +561,8 @@ export function TestConfigPage() {
                       size="sm"
                       className="mt-2.5 w-full border-danger/30 bg-transparent text-danger hover:bg-danger/10 hover:text-danger"
                       onClick={() => {
-                        setQuestionCount(availableCount);
-                        setSubmitError(null);
-                        setAvailableCount(null);
+                        setQuestionCountInput(String(availableCount));
+                        resetFeedback();
                       }}
                     >
                       Start with {availableCount} questions

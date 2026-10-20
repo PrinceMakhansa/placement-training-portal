@@ -47,18 +47,20 @@ public class TestService(PlacementPortalDbContext db)
             poolQuery = poolQuery.Where(q => q.Difficulty == difficulty);
         }
 
-        var available = await poolQuery.CountAsync(cancellationToken);
-        if (available < request.QuestionCount)
-        {
-            throw new ApiException(
-                ErrorCodes.InsufficientQuestions,
-                $"Only {available} questions match this configuration. Available: {available}. Reduce the question count or adjust the filters.",
-                StatusCodes.Status400BadRequest);
-        }
+        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         var candidateIds = await poolQuery
             .Select(q => q.Id)
             .ToListAsync(cancellationToken);
+
+        if (candidateIds.Count < request.QuestionCount)
+        {
+            throw new ApiException(
+                ErrorCodes.InsufficientQuestions,
+                $"Only {candidateIds.Count} questions match this configuration. Reduce the question count or adjust the topics, type or difficulty.",
+                StatusCodes.Status400BadRequest);
+        }
+
         Shuffle(candidateIds);
         var selectedIds = candidateIds.Take(request.QuestionCount).ToList();
 
@@ -73,8 +75,6 @@ public class TestService(PlacementPortalDbContext db)
             Mode = mode,
             CreatedAt = DateTime.UtcNow
         };
-
-        await using var transaction = await db.Database.BeginTransactionAsync(cancellationToken);
 
         db.Tests.Add(test);
         await db.SaveChangesAsync(cancellationToken);
