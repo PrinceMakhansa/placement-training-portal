@@ -8,6 +8,7 @@ import { ResourceNewPage } from "@/features/resources/pages/ResourceNewPage";
 import { ResourceReaderPage } from "@/features/resources/pages/ResourceReaderPage";
 import { BookmarksPage } from "@/features/resources/pages/BookmarksPage";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
+import { TestConfigPage } from "@/features/tests/pages/TestConfigPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
 
@@ -26,13 +27,7 @@ const stubRoutes: StubRoute[] = [
     body: "Timed aptitude and coding tests, scored as you go.",
   },
   {
-    path: "tests/config",
-    kicker: "Practice",
-    title: "Test configuration",
-    body: "Choose topics, difficulty and duration before you begin.",
-  },
-  {
-    path: "tests/run/:attemptId",
+    path: "tests/:id/run",
     kicker: "Practice",
     title: "Test runner",
     body: "The focused test-taking view: one question at a time, with a timer.",
@@ -81,6 +76,10 @@ export const router = createBrowserRouter([
       {
         path: "questions",
         element: <QuestionsBrowsePage />,
+      },
+      {
+        path: "tests/new",
+        element: <TestConfigPage />,
       },
       {
         path: "resources",

@@ -48,7 +48,7 @@ Split pairing: one on backend, one on frontend skeleton + landing page — swap 
 
 ### Phase 2 — Test pipeline (weeks 4–5)
 
-- [ ] `test-config` (needs question-bank)
+- [x] `test-config` (needs question-bank)
 - [ ] `test-runner` (needs test-config — heaviest feature; Piston + autosave + timer)
 - [ ] `strict-mode` (needs test-runner; small — whoever finishes their phase-1 feature first)
 
