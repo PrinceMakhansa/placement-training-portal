@@ -415,6 +415,87 @@ namespace PlacementPortal.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestAttempt", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("ExpiresAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("expires_at");
+
+                    b.Property<bool>("IsAutoSubmitted")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_auto_submitted");
+
+                    b.Property<bool>("IsFlagged")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(false)
+                        .HasColumnName("is_flagged");
+
+                    b.Property<int?>("MaxScore")
+                        .HasColumnType("integer")
+                        .HasColumnName("max_score");
+
+                    b.Property<decimal?>("Score")
+                        .HasPrecision(5, 2)
+                        .HasColumnType("numeric(5,2)")
+                        .HasColumnName("score");
+
+                    b.Property<DateTime>("StartedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("started_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasDefaultValue("in-progress")
+                        .HasColumnName("status");
+
+                    b.Property<DateTime?>("SubmittedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("submitted_at");
+
+                    b.Property<int>("TestId")
+                        .HasColumnType("integer")
+                        .HasColumnName("test_id");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.Property<int>("ViolationCount")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasDefaultValue(0)
+                        .HasColumnName("violation_count");
+
+                    b.HasKey("Id")
+                        .HasName("pk_test_attempt");
+
+                    b.HasIndex("TestId", "Status")
+                        .HasDatabaseName("ix_test_attempt_test_id_status");
+
+                    b.HasIndex("UserId", "Status")
+                        .HasDatabaseName("ix_test_attempt_user_id_status");
+
+                    b.ToTable("test_attempt", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_test_attempt_status", "status IN ('in-progress', 'submitted', 'abandoned')");
+                        });
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestQuestion", b =>
                 {
                     b.Property<int>("TestId")
@@ -485,6 +566,74 @@ namespace PlacementPortal.Api.Data.Migrations
                         .HasDatabaseName("ix_user_session_token");
 
                     b.ToTable("user", (string)null);
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.UserAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AnsweredAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("answered_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("AttemptId")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_id");
+
+                    b.Property<string>("Code")
+                        .HasColumnType("text")
+                        .HasColumnName("code");
+
+                    b.Property<string>("ExecutionOutput")
+                        .HasColumnType("jsonb")
+                        .HasColumnName("execution_output");
+
+                    b.Property<bool?>("IsCorrect")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_correct");
+
+                    b.Property<string>("Language")
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("language");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("question_id");
+
+                    b.Property<decimal?>("ScoreAwarded")
+                        .HasPrecision(4, 2)
+                        .HasColumnType("numeric(4,2)")
+                        .HasColumnName("score_awarded");
+
+                    b.Property<int?>("SelectedOptionIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("selected_option_index");
+
+                    b.Property<DateTime>("UpdatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("updated_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.HasKey("Id")
+                        .HasName("pk_user_answer");
+
+                    b.HasIndex("QuestionId")
+                        .HasDatabaseName("ix_user_answer_question_id");
+
+                    b.HasIndex("AttemptId", "QuestionId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_answer_attempt_id_question_id");
+
+                    b.ToTable("user_answer", (string)null);
                 });
 
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Bookmark", b =>
@@ -574,6 +723,27 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.Navigation("CreatedBy");
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestAttempt", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.Test", "Test")
+                        .WithMany("Attempts")
+                        .HasForeignKey("TestId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_test_attempt_test_test_id");
+
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.User", "User")
+                        .WithMany("TestAttempts")
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_test_attempt_user_user_id");
+
+                    b.Navigation("Test");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestQuestion", b =>
                 {
                     b.HasOne("PlacementPortal.Api.Domain.Entities.Question", "Question")
@@ -595,6 +765,27 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.Navigation("Test");
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.UserAnswer", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.TestAttempt", "Attempt")
+                        .WithMany("Answers")
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_answer_test_attempt_attempt_id");
+
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_user_answer_question_question_id");
+
+                    b.Navigation("Attempt");
+
+                    b.Navigation("Question");
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Resource", b =>
                 {
                     b.Navigation("Bookmarks");
@@ -606,7 +797,19 @@ namespace PlacementPortal.Api.Data.Migrations
 
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Test", b =>
                 {
+                    b.Navigation("Attempts");
+
                     b.Navigation("Questions");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestAttempt", b =>
+                {
+                    b.Navigation("Answers");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.User", b =>
+                {
+                    b.Navigation("TestAttempts");
                 });
 #pragma warning restore 612, 618
         }
