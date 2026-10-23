@@ -8,4 +8,6 @@ public class User
     public int CurrentStreak { get; set; }
     public DateOnly? LastStreakDate { get; set; }
     public DateTime CreatedAt { get; set; }
+
+    public ICollection<TestAttempt> TestAttempts { get; set; } = new List<TestAttempt>();
 }

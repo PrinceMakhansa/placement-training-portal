@@ -15,6 +15,8 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
     public DbSet<ReadingProgress> ReadingProgresses => Set<ReadingProgress>();
     public DbSet<Test> Tests => Set<Test>();
     public DbSet<TestQuestion> TestQuestions => Set<TestQuestion>();
+    public DbSet<TestAttempt> TestAttempts => Set<TestAttempt>();
+    public DbSet<UserAnswer> UserAnswers => Set<UserAnswer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -235,6 +237,76 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
             entity.HasOne(tq => tq.Question)
                 .WithMany()
                 .HasForeignKey(tq => tq.QuestionId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<TestAttempt>(entity =>
+        {
+            entity.ToTable("test_attempt", t =>
+            {
+                var validStatuses = string.Join(", ", AttemptStatus.All.Select(v => $"'{v}'"));
+                t.HasCheckConstraint("ck_test_attempt_status", $"status IN ({validStatuses})");
+            });
+
+            entity.HasKey(ta => ta.Id);
+            entity.Property(ta => ta.Id).HasColumnName("id");
+            entity.Property(ta => ta.TestId).HasColumnName("test_id").IsRequired();
+            entity.Property(ta => ta.UserId).HasColumnName("user_id").IsRequired();
+            entity.Property(ta => ta.Status).HasColumnName("status").HasMaxLength(30).IsRequired().HasDefaultValue(AttemptStatus.InProgress);
+            entity.Property(ta => ta.Score).HasColumnName("score").HasPrecision(5, 2);
+            entity.Property(ta => ta.MaxScore).HasColumnName("max_score");
+            entity.Property(ta => ta.IsAutoSubmitted).HasColumnName("is_auto_submitted").IsRequired().HasDefaultValue(false);
+            entity.Property(ta => ta.IsFlagged).HasColumnName("is_flagged").IsRequired().HasDefaultValue(false);
+            entity.Property(ta => ta.ViolationCount).HasColumnName("violation_count").IsRequired().HasDefaultValue(0);
+            entity.Property(ta => ta.StartedAt).HasColumnName("started_at").IsRequired().HasDefaultValueSql("now()");
+            entity.Property(ta => ta.ExpiresAt).HasColumnName("expires_at").IsRequired();
+            entity.Property(ta => ta.SubmittedAt).HasColumnName("submitted_at");
+
+            entity.HasIndex(ta => new { ta.UserId, ta.Status })
+                .HasDatabaseName("ix_test_attempt_user_id_status");
+            entity.HasIndex(ta => new { ta.TestId, ta.Status })
+                .HasDatabaseName("ix_test_attempt_test_id_status");
+
+            entity.HasOne(ta => ta.Test)
+                .WithMany(t => t.Attempts)
+                .HasForeignKey(ta => ta.TestId)
+                .OnDelete(DeleteBehavior.Restrict);
+
+            entity.HasOne(ta => ta.User)
+                .WithMany(u => u.TestAttempts)
+                .HasForeignKey(ta => ta.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<UserAnswer>(entity =>
+        {
+            entity.ToTable("user_answer");
+
+            entity.HasKey(ua => ua.Id);
+            entity.Property(ua => ua.Id).HasColumnName("id");
+            entity.Property(ua => ua.AttemptId).HasColumnName("attempt_id").IsRequired();
+            entity.Property(ua => ua.QuestionId).HasColumnName("question_id").IsRequired();
+            entity.Property(ua => ua.SelectedOptionIndex).HasColumnName("selected_option_index");
+            entity.Property(ua => ua.Code).HasColumnName("code").HasColumnType("text");
+            entity.Property(ua => ua.Language).HasColumnName("language").HasMaxLength(30);
+            entity.Property(ua => ua.IsCorrect).HasColumnName("is_correct");
+            entity.Property(ua => ua.ScoreAwarded).HasColumnName("score_awarded").HasPrecision(4, 2);
+            entity.Property(ua => ua.ExecutionOutput).HasColumnName("execution_output").HasColumnType("jsonb");
+            entity.Property(ua => ua.AnsweredAt).HasColumnName("answered_at").IsRequired().HasDefaultValueSql("now()");
+            entity.Property(ua => ua.UpdatedAt).HasColumnName("updated_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasIndex(ua => new { ua.AttemptId, ua.QuestionId })
+                .IsUnique()
+                .HasDatabaseName("ix_user_answer_attempt_id_question_id");
+
+            entity.HasOne(ua => ua.Attempt)
+                .WithMany(ta => ta.Answers)
+                .HasForeignKey(ua => ua.AttemptId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(ua => ua.Question)
+                .WithMany()
+                .HasForeignKey(ua => ua.QuestionId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

@@ -65,6 +65,14 @@ builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<QuestionService>();
 builder.Services.AddScoped<TestService>();
 builder.Services.AddScoped<IResourceService, ResourceService>();
+builder.Services.AddHttpClient<IPistonService, PistonService>((sp, client) =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+    var baseUrl = config["Piston:BaseUrl"] ?? "https://emkc.org/api/v2/piston";
+    if (!baseUrl.EndsWith('/')) baseUrl += "/";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = TimeSpan.FromSeconds(10);
+});
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 

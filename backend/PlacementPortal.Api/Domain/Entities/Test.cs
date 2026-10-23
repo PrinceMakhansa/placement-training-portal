@@ -16,4 +16,5 @@ public class Test
     public DateTime CreatedAt { get; set; }
 
     public ICollection<TestQuestion> Questions { get; set; } = new List<TestQuestion>();
+    public ICollection<TestAttempt> Attempts { get; set; } = new List<TestAttempt>();
 }
