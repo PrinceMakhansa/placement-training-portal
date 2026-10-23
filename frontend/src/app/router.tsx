@@ -9,6 +9,7 @@ import { ResourceReaderPage } from "@/features/resources/pages/ResourceReaderPag
 import { BookmarksPage } from "@/features/resources/pages/BookmarksPage";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { TestConfigPage } from "@/features/tests/pages/TestConfigPage";
+import { TestRunnerPage } from "@/features/tests/pages/TestRunnerPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
 
@@ -20,12 +21,6 @@ type StubRoute = {
 };
 
 const stubRoutes: StubRoute[] = [
-  {
-    path: "tests/:id/run",
-    kicker: "Practice",
-    title: "Test runner",
-    body: "The focused test-taking view: one question at a time, with a timer.",
-  },
   {
     path: "results/:attemptId",
     kicker: "Practice",
@@ -80,6 +75,10 @@ export const router = createBrowserRouter([
         element: <TestConfigPage />,
       },
       {
+        path: "tests/:id/run",
+        element: <TestRunnerPage />,
+      },
+      {
         path: "resources",
         element: <ResourcesBrowsePage />,
       },
@@ -124,4 +123,3 @@ export const router = createBrowserRouter([
     ],
   },
 ]);
-

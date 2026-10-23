@@ -10,6 +10,7 @@ export function AppRoot() {
   const hasRehydrated = useRef(false);
   const { pathname } = useLocation();
   const isLanding = pathname === "/";
+  const isRunner = pathname.includes("/run");
 
   useEffect(() => {
     if (hasRehydrated.current) {
@@ -22,7 +23,7 @@ export function AppRoot() {
   return (
     <div className="relative flex min-h-svh flex-col">
       <Ambient />
-      {!isLanding && <Navbar />}
+      {!isLanding && !isRunner && <Navbar />}
       <main className="flex-1">
         <Outlet />
       </main>
