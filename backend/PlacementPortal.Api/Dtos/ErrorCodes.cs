@@ -14,4 +14,9 @@ public static class ErrorCodes
     public const string AlreadyAnswered = "ALREADY_ANSWERED";
     public const string InsufficientQuestions = "INSUFFICIENT_QUESTIONS";
     public const string InternalError = "INTERNAL_ERROR";
+    public const string TestNotFound = "TEST_NOT_FOUND";
+    public const string AttemptNotFound = "ATTEMPT_NOT_FOUND";
+    public const string AttemptInProgress = "ATTEMPT_IN_PROGRESS";
+    public const string AttemptNotActive = "ATTEMPT_NOT_ACTIVE";
+    public const string QuestionNotFound = "QUESTION_NOT_FOUND";
 }

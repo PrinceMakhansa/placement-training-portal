@@ -66,6 +66,7 @@ builder.Services.AddScoped<QuestionService>();
 builder.Services.AddScoped<TestService>();
 builder.Services.AddScoped<IResourceService, ResourceService>();
 builder.Services.AddScoped<IScoringService, ScoringService>();
+builder.Services.AddScoped<TestAttemptService>();
 builder.Services.AddHttpClient<IPistonService, PistonService>((sp, client) =>
 {
     var config = sp.GetRequiredService<IConfiguration>();
