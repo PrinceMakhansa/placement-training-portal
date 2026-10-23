@@ -186,6 +186,7 @@ App rule: only ONE `in-progress` attempt per `(user_id, test_id)`.
 | question_id | integer | FK → question, NOT NULL |
 | selected_option_index | integer | NULL — MCQ |
 | code | text | NULL — coding |
+| language | varchar(30) | NULL — coding, student-selected language (e.g. python, javascript, cpp, java) |
 | is_correct | boolean | NULL — set on submit |
 | score_awarded | decimal(4,2) | NULL — MCQ 0/1, coding `passed/total` |
 | execution_output | jsonb | NULL — coding, per-test-case results |
