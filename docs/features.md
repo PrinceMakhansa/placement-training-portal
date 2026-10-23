@@ -11,7 +11,7 @@ Status legend: `not-started` / `in-progress` / `done` / `blocked` (dependency no
 | Resource Library | [resource-library.md](features/resource-library.md) | session | M | done |
 | Test Config & Creation | [test-config.md](features/test-config.md) | question-bank | S | done |
 | Test Runner + Scoring | [test-runner.md](features/test-runner.md) | test-config | XL | done |
-| Strict Mode | [strict-mode.md](features/strict-mode.md) | test-runner | S | in-progress |
+| Strict Mode | [strict-mode.md](features/strict-mode.md) | test-runner | S | done |
 | Results & Dashboard | [results-dashboard.md](features/results-dashboard.md) | test-runner | M | not-started |
 | Live Leaderboard | [leaderboard.md](features/leaderboard.md) | test-runner | M | not-started |
 | Daily Challenge | [daily-challenge.md](features/daily-challenge.md) | question-bank | S | not-started |

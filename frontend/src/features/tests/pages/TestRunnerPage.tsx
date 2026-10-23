@@ -19,6 +19,8 @@ import { QuestionPalette } from "../components/QuestionPalette";
 import { McqWorkspace } from "../components/McqWorkspace";
 import { CodingWorkspace } from "../components/CodingWorkspace";
 import { SubmitDialog } from "../components/SubmitDialog";
+import { StrictEnforcer } from "../components/StrictEnforcer";
+import { ViolationWarningDialog } from "../components/ViolationWarningDialog";
 
 export function TestRunnerPage() {
   const { id } = useParams<{ id: string }>();
@@ -162,6 +164,12 @@ export function TestRunnerPage() {
               : "Your test attempt has been submitted and graded successfully."}
           </p>
 
+          {submitResult.isFlagged && (
+            <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs font-semibold text-red-600">
+              🚩 Flagged Attempt — 3 or more proctoring violations recorded. Result is excluded from public leaderboards.
+            </div>
+          )}
+
           <div className="mt-6 rounded-lg border border-border bg-muted/20 p-4">
             <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
               Final Score
@@ -274,6 +282,12 @@ export function TestRunnerPage() {
           </div>
         )}
       </div>
+
+      {/* Strict Anti-Cheat Enforcer */}
+      <StrictEnforcer />
+
+      {/* Proctoring Violation Warning Dialog */}
+      <ViolationWarningDialog />
 
       {/* Submit Confirmation Dialog */}
       <SubmitDialog

@@ -41,7 +41,10 @@ public record AttemptProgressResponse(
     DateTime ExpiresAt,
     int RemainingSeconds,
     IReadOnlyList<SanitizedQuestionDto> Questions,
-    IReadOnlyList<UserAnswerProgressDto> Answers
+    IReadOnlyList<UserAnswerProgressDto> Answers,
+    string Mode = "normal",
+    int ViolationCount = 0,
+    bool IsFlagged = false
 );
 
 public record SaveAnswerRequest(

@@ -1,10 +1,12 @@
 import { apiClient } from "@/shared/api/client";
 import type {
   AttemptProgressResponse,
+  RecordViolationResponse,
   SaveAnswerInput,
   StartAttemptResponse,
   SubmitAttemptResponse,
   TestCaseExecution,
+  ViolationType,
 } from "./runner-types";
 
 type ApiResponseWrapper<T> = {
@@ -54,6 +56,17 @@ export async function submitAttempt(
   const response = await apiClient.post<ApiResponseWrapper<SubmitAttemptResponse>>(
     `/attempts/${attemptId}/submit`,
     { autoSubmitted },
+  );
+  return response.data.data;
+}
+
+export async function recordViolation(
+  attemptId: number,
+  type: ViolationType,
+): Promise<RecordViolationResponse> {
+  const response = await apiClient.post<ApiResponseWrapper<RecordViolationResponse>>(
+    `/attempts/${attemptId}/violations`,
+    { type },
   );
   return response.data.data;
 }

@@ -46,6 +46,23 @@ export type AttemptProgressResponse = {
   remainingSeconds: number;
   questions: SanitizedQuestion[];
   answers: UserAnswerProgress[];
+  mode?: string;
+  violationCount?: number;
+  isFlagged?: boolean;
+};
+
+export type ViolationType =
+  | "tab-switch"
+  | "fullscreen-exit"
+  | "copy-attempt"
+  | "paste-attempt"
+  | "context-menu"
+  | "devtools"
+  | "other";
+
+export type RecordViolationResponse = {
+  violationCount: number;
+  isFlagged: boolean;
 };
 
 export type SaveAnswerInput = {

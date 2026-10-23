@@ -136,7 +136,10 @@ public class TestAttemptService(
             ExpiresAt: attempt.ExpiresAt,
             RemainingSeconds: remainingSeconds,
             Questions: questions,
-            Answers: answers
+            Answers: answers,
+            Mode: attempt.Test?.Mode ?? "normal",
+            ViolationCount: attempt.ViolationCount,
+            IsFlagged: attempt.IsFlagged
         );
     }
 

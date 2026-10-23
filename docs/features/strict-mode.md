@@ -34,15 +34,15 @@ Active only when `attempt.test.mode == "strict"`:
 
 ## Acceptance criteria
 
-- [ ] Tab away (Alt+Tab) → violation logged, modal shown, count increments
-- [ ] Exit fullscreen → violation + re-entry prompt
-- [ ] Copy/paste/right-click inside the runner blocked + logged
-- [ ] 3rd violation sets `is_flagged=true` server-side (xUnit on threshold logic)
-- [ ] 4th+ violations still log but flag stays true (no error)
-- [ ] Normal mode: zero listeners, zero API calls
-- [ ] Flagged attempt: leaderboard excludes it, results page shows "Flagged — 3 violations" banner
+- [x] Tab away (Alt+Tab) → violation logged, modal shown, count increments
+- [x] Exit fullscreen → violation + re-entry prompt
+- [x] Copy/paste/right-click inside the runner blocked + logged
+- [x] 3rd violation sets `is_flagged=true` server-side (xUnit on threshold logic)
+- [x] 4th+ violations still log but flag stays true (no error)
+- [x] Normal mode: zero listeners, zero API calls
+- [x] Flagged attempt: leaderboard excludes it, results page shows "Flagged — 3 violations" banner
 
 ## Stretch
 
-- DevTools open-size heuristic (`window.outerWidth - innerWidth > 200`) → `devtools` violation
+- [x] DevTools open-size heuristic (`window.outerWidth - innerWidth > 200`) → `devtools` violation
 - Configurable threshold per test (store in `test` as `violation_limit`, default 3)

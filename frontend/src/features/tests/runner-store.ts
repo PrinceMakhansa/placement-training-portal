@@ -5,13 +5,23 @@ import type {
   StartAttemptResponse,
   SubmitAttemptResponse,
   TestCaseExecution,
+  ViolationType,
 } from "./runner-types";
-import { runSampleCases, saveAnswer, submitAttempt } from "./runner-api";
+import { recordViolation, runSampleCases, saveAnswer, submitAttempt } from "./runner-api";
+import { toApiError } from "@/shared/api/errors";
 
 type AnswerState = {
   selectedOptionIndex?: number | null;
   code?: string | null;
   language?: string | null;
+};
+
+export type ViolationWarningState = {
+  count: number;
+  isFlagged: boolean;
+  message: string;
+  type: ViolationType;
+  requiresFullscreen?: boolean;
 };
 
 type TestRunnerState = {
@@ -31,6 +41,10 @@ type TestRunnerState = {
   isTimeUp: boolean;
   submitResult: SubmitAttemptResponse | null;
   errorMessage: string | null;
+  violationCount: number;
+  isFlagged: boolean;
+  activeViolationWarning: ViolationWarningState | null;
+  stopViolations: boolean;
 
   initFromStart: (data: StartAttemptResponse) => void;
   initFromProgress: (data: AttemptProgressResponse) => void;
@@ -41,6 +55,8 @@ type TestRunnerState = {
   changeLanguage: (questionId: number, language: string) => void;
   executeSampleCases: (questionId: number) => Promise<void>;
   submitTestAttempt: (autoSubmitted?: boolean) => Promise<SubmitAttemptResponse>;
+  reportViolation: (type: ViolationType, requiresFullscreen?: boolean) => Promise<void>;
+  dismissViolationWarning: () => void;
 };
 
 let debounceTimer: ReturnType<typeof setTimeout> | null = null;
@@ -62,6 +78,10 @@ export const useTestRunnerStore = create<TestRunnerState>((set, get) => ({
   isTimeUp: false,
   submitResult: null,
   errorMessage: null,
+  violationCount: 0,
+  isFlagged: false,
+  activeViolationWarning: null,
+  stopViolations: false,
 
   initFromStart: (data: StartAttemptResponse) => {
     const serverTimeMs = new Date(data.serverTime).getTime();
@@ -94,6 +114,10 @@ export const useTestRunnerStore = create<TestRunnerState>((set, get) => ({
       isTimeUp: false,
       submitResult: null,
       errorMessage: null,
+      violationCount: 0,
+      isFlagged: false,
+      activeViolationWarning: null,
+      stopViolations: false,
     });
   },
 
@@ -123,7 +147,7 @@ export const useTestRunnerStore = create<TestRunnerState>((set, get) => ({
     set({
       attemptId: data.attemptId,
       testId: data.testId,
-      mode: "normal",
+      mode: data.mode ?? "normal",
       expiresAt: data.expiresAt,
       clockSkewMs,
       questions: data.questions,
@@ -136,6 +160,10 @@ export const useTestRunnerStore = create<TestRunnerState>((set, get) => ({
       isTimeUp: false,
       submitResult: null,
       errorMessage: null,
+      violationCount: data.violationCount ?? 0,
+      isFlagged: data.isFlagged ?? false,
+      activeViolationWarning: null,
+      stopViolations: false,
     });
   },
 
@@ -278,5 +306,52 @@ export const useTestRunnerStore = create<TestRunnerState>((set, get) => ({
       set({ isSubmitting: false });
       throw err;
     }
+  },
+
+  reportViolation: async (type: ViolationType, requiresFullscreen = false) => {
+    const { attemptId, mode, stopViolations, submitResult, isSubmitting, isTimeUp } = get();
+
+    if (mode !== "strict" || stopViolations || !attemptId || submitResult || isSubmitting || isTimeUp) {
+      return;
+    }
+
+    try {
+      const response = await recordViolation(attemptId, type);
+      const count = response.violationCount;
+      const flagged = response.isFlagged;
+
+      let message = "";
+      if (count === 1) {
+        message =
+          "Warning: 1 violation logged. Tab switches, exiting fullscreen, and copying or pasting are not allowed in Strict Mode.";
+      } else if (count === 2) {
+        message =
+          "Warning: 2 violations logged. One more violation will permanently flag your attempt and disqualify you from the leaderboard.";
+      } else {
+        message =
+          "Attempt Flagged: 3 violations recorded. Your attempt has been disqualified from the public leaderboard. You may still finish and submit your test.";
+      }
+
+      set({
+        violationCount: count,
+        isFlagged: flagged,
+        activeViolationWarning: {
+          count,
+          isFlagged: flagged,
+          message,
+          type,
+          requiresFullscreen,
+        },
+      });
+    } catch (err: unknown) {
+      const apiErr = toApiError(err);
+      if (apiErr.status === 409) {
+        set({ stopViolations: true });
+      }
+    }
+  },
+
+  dismissViolationWarning: () => {
+    set({ activeViolationWarning: null });
   },
 }));
