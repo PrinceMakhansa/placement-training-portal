@@ -43,12 +43,12 @@ The actual test-taking experience: start attempt, timer, question navigation, au
 
 - [ ] Timer hits 0 → auto-submit fires, `is_auto_submitted=true`, results page reachable
 - [ ] Refresh mid-test → answers + remaining time restored from server
-- [ ] MCQ scoring exact; unanswered = 0 points (xUnit)
-- [ ] Coding partial credit: 2/5 test cases passing → 0.40 (xUnit with mocked Piston)
-- [ ] `stdout` compared trimmed; stderr shown in results
-- [ ] Answers PUT after `expires_at` → 409, client auto-submits
-- [ ] Sanitized start payload: no `correctOptionIndex`/`explanation`/hidden cases (assert in test)
-- [ ] Only one in-progress attempt per (user, test) — 409 on second start
+- [x] MCQ scoring exact; unanswered = 0 points (xUnit)
+- [x] Coding partial credit: 2/5 test cases passing → 0.40 (xUnit with mocked Piston)
+- [x] `stdout` compared trimmed; stderr shown in results
+- [x] Answers PUT after `expires_at` → 409, client auto-submits
+- [x] Sanitized start payload: no `correctOptionIndex`/`explanation`/hidden cases (assert in test)
+- [x] Only one in-progress attempt per (user, test) — 409 on second start
 
 ## Stretch
 
