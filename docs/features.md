@@ -10,7 +10,7 @@ Status legend: `not-started` / `in-progress` / `done` / `blocked` (dependency no
 | Question Bank + Admin | [question-bank.md](features/question-bank.md) | session | L | done |
 | Resource Library | [resource-library.md](features/resource-library.md) | session | M | done |
 | Test Config & Creation | [test-config.md](features/test-config.md) | question-bank | S | done |
-| Test Runner + Scoring | [test-runner.md](features/test-runner.md) | test-config | XL | in-progress (backend complete) |
+| Test Runner + Scoring | [test-runner.md](features/test-runner.md) | test-config | XL | done |
 | Strict Mode | [strict-mode.md](features/strict-mode.md) | test-runner | S | not-started |
 | Results & Dashboard | [results-dashboard.md](features/results-dashboard.md) | test-runner | M | not-started |
 | Live Leaderboard | [leaderboard.md](features/leaderboard.md) | test-runner | M | not-started |
