@@ -501,6 +501,58 @@ public class TestAttemptService(
         );
     }
 
+    public async Task<RecordViolationResponse> RecordViolationAsync(
+        int attemptId,
+        int userId,
+        RecordViolationRequest request,
+        CancellationToken ct = default)
+    {
+        var attempt = await db.TestAttempts.FirstOrDefaultAsync(a => a.Id == attemptId, ct);
+        if (attempt == null)
+        {
+            throw new ApiException(StatusCodes.Status404NotFound, ErrorCodes.AttemptNotFound, "Attempt not found.");
+        }
+
+        if (attempt.UserId != userId)
+        {
+            throw new ApiException(StatusCodes.Status403Forbidden, ErrorCodes.Forbidden, "You do not have permission to record violations for this attempt.");
+        }
+
+        if (attempt.Status != AttemptStatus.InProgress)
+        {
+            throw new ApiException(StatusCodes.Status409Conflict, ErrorCodes.AttemptNotActive, "This attempt is not active.");
+        }
+
+        if (DateTime.UtcNow > attempt.ExpiresAt)
+        {
+            throw new ApiException(StatusCodes.Status409Conflict, ErrorCodes.TestExpired, "The time limit for this test has expired.");
+        }
+
+        var normalizedType = (request.Type ?? "").Trim().ToLowerInvariant();
+        if (!ViolationType.IsValid(normalizedType))
+        {
+            normalizedType = ViolationType.Other;
+        }
+
+        var violation = new TestViolation
+        {
+            AttemptId = attempt.Id,
+            Type = normalizedType,
+            OccurredAt = DateTime.UtcNow
+        };
+
+        db.TestViolations.Add(violation);
+        attempt.ViolationCount++;
+        if (attempt.ViolationCount >= 3)
+        {
+            attempt.IsFlagged = true;
+        }
+
+        await db.SaveChangesAsync(ct);
+
+        return new RecordViolationResponse(attempt.ViolationCount, attempt.IsFlagged);
+    }
+
     private static SanitizedQuestionDto SanitizeQuestion(Question question)
     {
         IReadOnlyList<string>? options = null;

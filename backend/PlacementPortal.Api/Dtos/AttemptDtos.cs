@@ -101,3 +101,10 @@ public record FullAttemptResultResponse(
     DateTime? SubmittedAt,
     IReadOnlyList<FullUserAnswerDto> Answers
 );
+
+public record RecordViolationRequest(string Type);
+
+public record RecordViolationResponse(
+    int ViolationCount,
+    bool IsFlagged
+);

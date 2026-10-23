@@ -17,6 +17,7 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
     public DbSet<TestQuestion> TestQuestions => Set<TestQuestion>();
     public DbSet<TestAttempt> TestAttempts => Set<TestAttempt>();
     public DbSet<UserAnswer> UserAnswers => Set<UserAnswer>();
+    public DbSet<TestViolation> TestViolations => Set<TestViolation>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -308,6 +309,25 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
                 .WithMany()
                 .HasForeignKey(ua => ua.QuestionId)
                 .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<TestViolation>(entity =>
+        {
+            entity.ToTable("test_violation");
+
+            entity.HasKey(tv => tv.Id);
+            entity.Property(tv => tv.Id).HasColumnName("id");
+            entity.Property(tv => tv.AttemptId).HasColumnName("attempt_id").IsRequired();
+            entity.Property(tv => tv.Type).HasColumnName("type").HasMaxLength(30).IsRequired();
+            entity.Property(tv => tv.OccurredAt).HasColumnName("occurred_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasIndex(tv => tv.AttemptId)
+                .HasDatabaseName("ix_test_violation_attempt_id");
+
+            entity.HasOne(tv => tv.Attempt)
+                .WithMany(ta => ta.Violations)
+                .HasForeignKey(tv => tv.AttemptId)
+                .OnDelete(DeleteBehavior.Cascade);
         });
     }
 }

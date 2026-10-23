@@ -523,6 +523,40 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.ToTable("test_question", (string)null);
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestViolation", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<int>("AttemptId")
+                        .HasColumnType("integer")
+                        .HasColumnName("attempt_id");
+
+                    b.Property<DateTime>("OccurredAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("occurred_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Type")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("type");
+
+                    b.HasKey("Id")
+                        .HasName("pk_test_violation");
+
+                    b.HasIndex("AttemptId")
+                        .HasDatabaseName("ix_test_violation_attempt_id");
+
+                    b.ToTable("test_violation", (string)null);
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.User", b =>
                 {
                     b.Property<int>("Id")
@@ -765,6 +799,18 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.Navigation("Test");
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestViolation", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.TestAttempt", "Attempt")
+                        .WithMany("Violations")
+                        .HasForeignKey("AttemptId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_test_violation_test_attempt_attempt_id");
+
+                    b.Navigation("Attempt");
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.UserAnswer", b =>
                 {
                     b.HasOne("PlacementPortal.Api.Domain.Entities.TestAttempt", "Attempt")
@@ -805,6 +851,8 @@ namespace PlacementPortal.Api.Data.Migrations
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.TestAttempt", b =>
                 {
                     b.Navigation("Answers");
+
+                    b.Navigation("Violations");
                 });
 
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.User", b =>

@@ -40,6 +40,17 @@ public class AttemptsController(TestAttemptService attemptService) : ControllerB
         return Ok(new ApiResponse<IReadOnlyList<TestCaseExecutionDto>>(result));
     }
 
+    [HttpPost("{id:int}/violations")]
+    public async Task<IActionResult> RecordViolation(
+        int id,
+        [FromBody] RecordViolationRequest request,
+        CancellationToken cancellationToken)
+    {
+        var user = HttpContext.GetCurrentUser();
+        var result = await attemptService.RecordViolationAsync(id, user.Id, request, cancellationToken);
+        return Ok(new ApiResponse<RecordViolationResponse>(result));
+    }
+
     [HttpPost("{id:int}/submit")]
     public async Task<IActionResult> Submit(
         int id,

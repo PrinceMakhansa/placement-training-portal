@@ -20,4 +20,5 @@ public class TestAttempt
     public DateTime? SubmittedAt { get; set; }
 
     public ICollection<UserAnswer> Answers { get; set; } = new List<UserAnswer>();
+    public ICollection<TestViolation> Violations { get; set; } = new List<TestViolation>();
 }

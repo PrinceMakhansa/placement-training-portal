@@ -468,4 +468,59 @@ public class TestRunnerApiTests
         Assert.Equal(2, mcqAnswer.CorrectOptionIndex);
         Assert.Equal(mcq.Explanation, mcqAnswer.Explanation);
     }
+    [Fact]
+    public async Task RecordViolation_IncrementsCount_And_FlagsAt3rdViolation()
+    {
+        using var factory = new TestRunnerTestWebApplicationFactory();
+        var (user, token) = await factory.SeedUserAsync("strict-student");
+        var (test, _, _) = await factory.SeedTestWithQuestionsAsync(user.Id);
+
+        using var client = CreateClient(factory, token);
+        var startResponse = await client.PostAsync($"/api/v1/tests/{test.Id}/attempts", null);
+        var startBody = await startResponse.Content.ReadFromJsonAsync<ApiResponse<StartAttemptResponse>>(JsonOptions);
+        var attemptId = startBody!.Data.AttemptId;
+
+        // 1st violation: tab-switch
+        var v1Res = await client.PostAsJsonAsync($"/api/v1/attempts/{attemptId}/violations", new RecordViolationRequest("tab-switch"));
+        Assert.Equal(HttpStatusCode.OK, v1Res.StatusCode);
+        var v1Body = await v1Res.Content.ReadFromJsonAsync<ApiResponse<RecordViolationResponse>>(JsonOptions);
+        Assert.Equal(1, v1Body!.Data.ViolationCount);
+        Assert.False(v1Body.Data.IsFlagged);
+
+        // 2nd violation: fullscreen-exit
+        var v2Res = await client.PostAsJsonAsync($"/api/v1/attempts/{attemptId}/violations", new RecordViolationRequest("fullscreen-exit"));
+        var v2Body = await v2Res.Content.ReadFromJsonAsync<ApiResponse<RecordViolationResponse>>(JsonOptions);
+        Assert.Equal(2, v2Body!.Data.ViolationCount);
+        Assert.False(v2Body.Data.IsFlagged);
+
+        // 3rd violation: copy-attempt -> should flag attempt!
+        var v3Res = await client.PostAsJsonAsync($"/api/v1/attempts/{attemptId}/violations", new RecordViolationRequest("copy-attempt"));
+        var v3Body = await v3Res.Content.ReadFromJsonAsync<ApiResponse<RecordViolationResponse>>(JsonOptions);
+        Assert.Equal(3, v3Body!.Data.ViolationCount);
+        Assert.True(v3Body.Data.IsFlagged);
+
+        // 4th violation: still logs and stays flagged
+        var v4Res = await client.PostAsJsonAsync($"/api/v1/attempts/{attemptId}/violations", new RecordViolationRequest("paste-attempt"));
+        var v4Body = await v4Res.Content.ReadFromJsonAsync<ApiResponse<RecordViolationResponse>>(JsonOptions);
+        Assert.Equal(4, v4Body!.Data.ViolationCount);
+        Assert.True(v4Body.Data.IsFlagged);
+    }
+
+    [Fact]
+    public async Task RecordViolation_DifferentUser_Returns403Forbidden()
+    {
+        using var factory = new TestRunnerTestWebApplicationFactory();
+        var (owner, ownerToken) = await factory.SeedUserAsync("owner");
+        var (other, otherToken) = await factory.SeedUserAsync("other");
+        var (test, _, _) = await factory.SeedTestWithQuestionsAsync(owner.Id);
+
+        using var ownerClient = CreateClient(factory, ownerToken);
+        var startResponse = await ownerClient.PostAsync($"/api/v1/tests/{test.Id}/attempts", null);
+        var startBody = await startResponse.Content.ReadFromJsonAsync<ApiResponse<StartAttemptResponse>>(JsonOptions);
+        var attemptId = startBody!.Data.AttemptId;
+
+        using var otherClient = CreateClient(factory, otherToken);
+        var vRes = await otherClient.PostAsJsonAsync($"/api/v1/attempts/{attemptId}/violations", new RecordViolationRequest("tab-switch"));
+        Assert.Equal(HttpStatusCode.Forbidden, vRes.StatusCode);
+    }
 }
