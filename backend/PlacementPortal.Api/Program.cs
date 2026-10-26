@@ -14,6 +14,8 @@ using PlacementPortal.Api.Middleware;
 using PlacementPortal.Api.Options;
 using PlacementPortal.Api.Services;
 
+LoadDotEnvFile();
+
 var builder = WebApplication.CreateBuilder(args);
 
 var connectionString = builder.Configuration.GetConnectionString("Default");
@@ -58,10 +60,14 @@ builder.Services.AddOptions<CorsOptions>()
 builder.Services.AddOptions<JwtOptions>()
     .Bind(builder.Configuration.GetSection(JwtOptions.SectionName));
 
+builder.Services.AddOptions<CodeExecutionOptions>()
+    .Bind(builder.Configuration.GetSection(CodeExecutionOptions.SectionName));
+
 builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddScoped<QuestionSeeder>();
 builder.Services.AddScoped<ResourceSeeder>();
 builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<UserAuthService>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<QuestionService>();
 builder.Services.AddScoped<TestService>();
@@ -74,14 +80,25 @@ builder.Services.AddScoped<ILeaderboardNotifier, LeaderboardNotifier>();
 builder.Services.AddScoped<DailyChallengeService>();
 builder.Services.AddScoped<QuestionReportService>();
 builder.Services.AddSignalR();
-builder.Services.AddHttpClient<IPistonService, PistonService>((sp, client) =>
+builder.Services.AddHttpClient<PistonService>((sp, client) =>
 {
     var config = sp.GetRequiredService<IConfiguration>();
-    var baseUrl = config["Piston:BaseUrl"] ?? "https://emkc.org/api/v2/piston";
+    var baseUrl = config["Piston:BaseUrl"] ?? "https://api.onlinecompiler.io/api/v2/piston";
     if (!baseUrl.EndsWith('/')) baseUrl += "/";
     client.BaseAddress = new Uri(baseUrl);
-    client.Timeout = TimeSpan.FromSeconds(10);
+    client.Timeout = Timeout.InfiniteTimeSpan;
 });
+
+builder.Services.AddHttpClient<WandboxService>((sp, client) =>
+{
+    var config = sp.GetRequiredService<IConfiguration>();
+    var baseUrl = config["Wandbox:BaseUrl"] ?? "https://wandbox.org/api/";
+    if (!baseUrl.EndsWith('/')) baseUrl += "/";
+    client.BaseAddress = new Uri(baseUrl);
+    client.Timeout = Timeout.InfiniteTimeSpan;
+});
+
+builder.Services.AddScoped<IPistonService, CodeExecutionService>();
 
 var jwtOptions = builder.Configuration.GetSection(JwtOptions.SectionName).Get<JwtOptions>() ?? new JwtOptions();
 
@@ -217,5 +234,43 @@ if (!app.Environment.IsEnvironment("Testing"))
 }
 
 app.Run();
+
+static void LoadDotEnvFile()
+{
+    var directory = new DirectoryInfo(Directory.GetCurrentDirectory());
+
+    for (var depth = 0; directory != null && depth < 4; depth++, directory = directory.Parent)
+    {
+        var path = Path.Combine(directory.FullName, ".env");
+        if (!File.Exists(path))
+        {
+            continue;
+        }
+
+        foreach (var line in File.ReadAllLines(path))
+        {
+            var trimmed = line.Trim();
+            if (trimmed.Length == 0 || trimmed.StartsWith('#'))
+            {
+                continue;
+            }
+
+            var separator = trimmed.IndexOf('=');
+            if (separator <= 0)
+            {
+                continue;
+            }
+
+            var key = trimmed[..separator].Trim();
+            var value = trimmed[(separator + 1)..].Trim().Trim('"', '\'');
+            if (string.IsNullOrEmpty(Environment.GetEnvironmentVariable(key)))
+            {
+                Environment.SetEnvironmentVariable(key, value);
+            }
+        }
+
+        return;
+    }
+}
 
 public partial class Program { }

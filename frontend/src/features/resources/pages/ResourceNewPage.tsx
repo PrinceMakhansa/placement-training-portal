@@ -9,9 +9,9 @@ import {
   SpinnerGap,
   CheckCircle,
   WarningCircle,
-  Books,
 } from "@phosphor-icons/react";
 import { AppShell } from "@/shared/layout/AppShell";
+import { PageHeader } from "@/shared/layout/PageHeader";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
@@ -54,7 +54,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="rounded-md border border-border/60 bg-muted px-1.5 py-0.5 font-mono text-xs font-medium text-primary"
+          className="rounded-md border border-border/60 bg-secondary px-1.5 py-0.5 font-mono text-xs font-medium text-primary"
         >
           {part.slice(1, -1)}
         </code>
@@ -96,7 +96,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
 function MarkdownPreview({ content }: { content: string }) {
   if (!content.trim()) {
     return (
-      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-card/40 py-20 text-center text-muted-foreground">
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border/80 bg-transparent py-20 text-center text-muted-foreground">
         <Eye weight="bold" className="size-8 mb-2 opacity-50 text-muted-foreground" />
         <p className="text-sm font-medium text-foreground">Nothing to preview yet</p>
         <p className="mt-1 max-w-xs text-xs text-muted-foreground">
@@ -126,10 +126,10 @@ function MarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <div
           key={`code-${i}`}
-          className="my-3 overflow-hidden rounded-lg border border-border bg-muted/60 text-foreground"
+          className="my-3 overflow-hidden rounded-lg border border-border bg-secondary/60 text-foreground"
         >
           {lang && (
-            <div className="border-b border-border/60 bg-muted/90 px-3 py-1 font-mono text-[11px] uppercase tracking-wider text-muted-foreground">
+            <div className="border-b border-border/60 bg-secondary px-3 py-1 font-mono text-[11px] text-muted-foreground">
               {lang}
             </div>
           )}
@@ -157,48 +157,48 @@ function MarkdownPreview({ content }: { content: string }) {
     // Headings
     if (line.startsWith("#### ")) {
       blocks.push(
-        <h4
-          key={`h4-${i}`}
+        <h5
+          key={`h5-${i}`}
           className="font-serif text-base font-semibold text-foreground mt-4 mb-2"
         >
           {renderInlineMarkdown(line.slice(5))}
-        </h4>
+        </h5>
       );
       i++;
       continue;
     }
     if (line.startsWith("### ")) {
       blocks.push(
-        <h3
-          key={`h3-${i}`}
+        <h4
+          key={`h4-${i}`}
           className="font-serif text-lg font-semibold text-foreground mt-5 mb-2"
         >
           {renderInlineMarkdown(line.slice(4))}
-        </h3>
+        </h4>
       );
       i++;
       continue;
     }
     if (line.startsWith("## ")) {
       blocks.push(
-        <h2
-          key={`h2-${i}`}
+        <h3
+          key={`h3-${i}`}
           className="font-serif text-xl font-semibold text-foreground mt-6 mb-2 border-b border-border/60 pb-1"
         >
           {renderInlineMarkdown(line.slice(3))}
-        </h2>
+        </h3>
       );
       i++;
       continue;
     }
     if (line.startsWith("# ")) {
       blocks.push(
-        <h1
-          key={`h1-${i}`}
+        <h2
+          key={`h2-${i}`}
           className="font-serif text-2xl font-bold text-foreground mt-6 mb-3 border-b border-border pb-1.5"
         >
           {renderInlineMarkdown(line.slice(2))}
-        </h1>
+        </h2>
       );
       i++;
       continue;
@@ -214,7 +214,7 @@ function MarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <blockquote
           key={`quote-${i}`}
-          className="my-3 border-l-4 border-primary/60 bg-muted/30 px-4 py-2 italic text-muted-foreground rounded-r-md text-sm"
+          className="my-3 border-l-4 border-primary/60 bg-secondary/30 px-4 py-2 italic text-muted-foreground rounded-r-md text-sm"
         >
           {quoteLines.map((ql, qIdx) => (
             <p key={qIdx}>{renderInlineMarkdown(ql)}</p>
@@ -234,7 +234,7 @@ function MarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <ul
           key={`ul-${i}`}
-          className="my-2.5 list-disc space-y-1.5 pl-5 text-sm text-foreground/90"
+          className="my-2.5 list-disc space-y-1.5 pl-5 text-sm text-body"
         >
           {listItems.map((item, idx) => (
             <li key={idx} className="leading-relaxed">
@@ -256,7 +256,7 @@ function MarkdownPreview({ content }: { content: string }) {
       blocks.push(
         <ol
           key={`ol-${i}`}
-          className="my-2.5 list-decimal space-y-1.5 pl-5 text-sm text-foreground/90"
+          className="my-2.5 list-decimal space-y-1.5 pl-5 text-sm text-body"
         >
           {listItems.map((item, idx) => (
             <li key={idx} className="leading-relaxed">
@@ -284,7 +284,7 @@ function MarkdownPreview({ content }: { content: string }) {
       i++;
     }
     blocks.push(
-      <p key={`p-${i}`} className="my-2 text-sm leading-relaxed text-foreground/90">
+      <p key={`p-${i}`} className="my-2 text-sm leading-relaxed text-body">
         {renderInlineMarkdown(paraLines.join(" "))}
       </p>
     );
@@ -417,37 +417,31 @@ export function ResourceNewPage() {
   }
 
   return (
-    <AppShell className="max-w-4xl py-10 space-y-8">
-      {/* Top Navigation & Header */}
-      <div className="space-y-4">
-        <div>
-          <Button variant="ghost" size="sm" asChild className="-ml-2.5 mb-2 gap-1.5 text-muted-foreground hover:text-foreground">
+    <AppShell className="max-w-[900px] py-14 space-y-9">
+      <PageHeader
+        kicker="Resource library"
+        title="Share study material"
+        description="Contribute high-quality notes, cheat sheets, or external guides to help students ace their placements."
+        leading={
+          <Button
+            variant="ghost"
+            size="sm"
+            asChild
+            className="-ml-2.5 mb-4 gap-1.5 text-muted-foreground hover:text-foreground"
+          >
             <Link to="/resources">
               <ArrowLeft weight="bold" className="size-4" />
-              <span>Back to Resources</span>
+              <span>Back to resources</span>
             </Link>
           </Button>
-        </div>
-
-        <div className="space-y-1.5">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
-            <Books weight="bold" className="size-4 text-primary" />
-            <span>Resource Library</span>
-          </div>
-          <h1 className="font-serif text-3xl md:text-4xl font-normal tracking-tight text-foreground">
-            Share Study Material
-          </h1>
-          <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
-            Contribute high-quality notes, cheat sheets, or external guides to help students ace their placements.
-          </p>
-        </div>
-      </div>
+        }
+      />
 
       {/* Anonymous Session Warning */}
       {!token && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-amber-500/20 bg-amber-500/10 p-4 text-amber-900 dark:text-amber-200">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 rounded-xl border border-primary/20 bg-primary/8 p-4 text-primary">
           <div className="flex items-start sm:items-center gap-2.5">
-            <WarningCircle weight="fill" className="size-5 shrink-0 text-amber-500" />
+            <WarningCircle weight="fill" className="size-5 shrink-0 text-primary" />
             <p className="text-xs sm:text-sm">
               You are browsing anonymously. Set your nickname so your contribution is credited to you.
             </p>
@@ -457,16 +451,16 @@ export function ResourceNewPage() {
             variant="outline"
             size="sm"
             onClick={openModal}
-            className="shrink-0 text-xs border-amber-500/30 bg-background/50 hover:bg-background cursor-pointer"
+            className="shrink-0 text-xs border-primary/30 bg-transparent hover:bg-card cursor-pointer"
           >
-            Set Nickname
+            Set nickname
           </Button>
         </div>
       )}
 
       {/* Global Error Banner */}
       {submitError && (
-        <div className="flex items-start gap-2.5 rounded-xl border border-destructive/20 bg-destructive/10 p-4 text-destructive">
+        <div className="flex items-start gap-2.5 rounded-xl border border-danger/20 bg-destructive/10 p-4 text-destructive">
           <WarningCircle weight="bold" className="size-5 shrink-0 mt-0.5" />
           <div className="space-y-0.5 text-sm">
             <p className="font-medium">Failed to publish resource</p>
@@ -479,7 +473,7 @@ export function ResourceNewPage() {
       <form onSubmit={handleSubmit} className="space-y-8">
         {/* Format Selector Cards */}
         <div className="space-y-3">
-          <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+          <Label className="font-mono text-[11.5px] text-muted-foreground">
             Choose Resource Format
           </Label>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
@@ -490,10 +484,10 @@ export function ResourceNewPage() {
                 setFieldErrors((prev) => ({ ...prev, url: undefined }));
               }}
               className={cn(
-                "flex items-start gap-3.5 rounded-xl border p-4 text-left transition-all cursor-pointer",
+                "flex items-start gap-3.5 rounded-xl border p-4 text-left transition-[border-color,background-color,color,box-shadow] cursor-pointer",
                 format === "markdown"
-                  ? "border-primary bg-primary/5 ring-1 ring-primary shadow-xs"
-                  : "border-border bg-card/60 hover:bg-muted/40 hover:border-border/80"
+                  ? "border-primary bg-primary/8 ring-1 ring-primary/30 "
+                  : "border-border bg-transparent hover:bg-secondary hover:border-border/80"
               )}
             >
               <div
@@ -501,7 +495,7 @@ export function ResourceNewPage() {
                   "flex size-10 items-center justify-center rounded-lg shrink-0",
                   format === "markdown"
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
+                    : "bg-secondary text-muted-foreground"
                 )}
               >
                 <FileText weight="bold" className="size-5" />
@@ -526,10 +520,10 @@ export function ResourceNewPage() {
                 setFieldErrors((prev) => ({ ...prev, content: undefined }));
               }}
               className={cn(
-                "flex items-start gap-3.5 rounded-xl border p-4 text-left transition-all cursor-pointer",
+                "flex items-start gap-3.5 rounded-xl border p-4 text-left transition-[border-color,background-color,color,box-shadow] cursor-pointer",
                 format === "link"
-                  ? "border-primary bg-primary/5 ring-1 ring-primary shadow-xs"
-                  : "border-border bg-card/60 hover:bg-muted/40 hover:border-border/80"
+                  ? "border-primary bg-primary/8 ring-1 ring-primary/30 "
+                  : "border-border bg-transparent hover:bg-secondary hover:border-border/80"
               )}
             >
               <div
@@ -537,7 +531,7 @@ export function ResourceNewPage() {
                   "flex size-10 items-center justify-center rounded-lg shrink-0",
                   format === "link"
                     ? "bg-primary text-primary-foreground"
-                    : "bg-muted text-muted-foreground"
+                    : "bg-secondary text-muted-foreground"
                 )}
               >
                 <ArrowSquareOut weight="bold" className="size-5" />
@@ -560,7 +554,7 @@ export function ResourceNewPage() {
         {/* Common Field: Topic Selector */}
         <div className="space-y-2.5">
           <div className="flex items-center justify-between">
-            <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <Label className="font-mono text-[11.5px] text-muted-foreground">
               Topic Category *
             </Label>
             {fieldErrors.topic && (
@@ -580,15 +574,15 @@ export function ResourceNewPage() {
                     setFieldErrors((prev) => ({ ...prev, topic: undefined }));
                   }}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-medium transition-all cursor-pointer border",
+                    "flex items-center gap-1.5 rounded-lg px-3.5 py-1.5 text-xs font-medium transition-[border-color,background-color,color,box-shadow] cursor-pointer border",
                     isSelected
                       ? cn(
                           color.bg,
                           color.text,
                           color.border,
-                          "ring-2 ring-primary/40 shadow-xs"
+                          "ring-2 ring-primary/40 "
                         )
-                      : "border-border bg-card/50 text-muted-foreground hover:bg-muted hover:text-foreground"
+                      : "border-border bg-transparent text-muted-foreground hover:bg-secondary hover:text-foreground"
                   )}
                 >
                   {isSelected && (
@@ -605,7 +599,7 @@ export function ResourceNewPage() {
         {/* Common Field: Title */}
         <div className="space-y-2">
           <div className="flex items-center justify-between">
-            <Label htmlFor="resource-title" className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+            <Label htmlFor="resource-title" className="font-mono text-[11.5px] text-muted-foreground">
               Title *
             </Label>
             <span
@@ -634,7 +628,7 @@ export function ResourceNewPage() {
               }
             }}
             className={cn(
-              "bg-background text-base md:text-sm",
+              "bg-card text-base md:text-sm",
               fieldErrors.title && "border-destructive focus-visible:ring-destructive/30"
             )}
           />
@@ -647,18 +641,18 @@ export function ResourceNewPage() {
         {format === "markdown" ? (
           <div className="space-y-3">
             <div className="flex items-center justify-between">
-              <Label className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              <Label className="font-mono text-[11.5px] text-muted-foreground">
                 Study Note Content (Markdown) *
               </Label>
               {/* Tab Switcher */}
-              <div className="flex items-center rounded-lg border border-border bg-muted/50 p-0.5">
+              <div className="flex items-center rounded-lg border border-border bg-secondary p-0.5">
                 <button
                   type="button"
                   onClick={() => setMarkdownTab("write")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+                    "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-[border-color,background-color,color,box-shadow] cursor-pointer",
                     markdownTab === "write"
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "bg-card text-foreground "
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -669,9 +663,9 @@ export function ResourceNewPage() {
                   type="button"
                   onClick={() => setMarkdownTab("preview")}
                   className={cn(
-                    "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-all cursor-pointer",
+                    "flex items-center gap-1.5 rounded-md px-2.5 py-1 text-xs font-medium transition-[border-color,background-color,color,box-shadow] cursor-pointer",
                     markdownTab === "preview"
-                      ? "bg-background text-foreground shadow-xs"
+                      ? "bg-card text-foreground "
                       : "text-muted-foreground hover:text-foreground"
                   )}
                 >
@@ -695,20 +689,20 @@ export function ResourceNewPage() {
                   }}
                   placeholder={`# Overview\nBrief description of the topic...\n\n## Core Concepts\n- Concept 1 with **bold** text\n- Concept 2 with \`inline_code\`\n\n### Code Snippet\n\`\`\`python\ndef example():\n    return "Ready for placements"\n\`\`\`\n\n> Pro Tip: Keep complexity within optimal bounds!`}
                   className={cn(
-                    "w-full rounded-xl border border-input bg-background p-4 font-mono text-sm leading-relaxed shadow-xs outline-none transition-[border-color,box-shadow]",
-                    "focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50",
+                    "w-full rounded-xl border border-input bg-card p-4 font-mono text-sm leading-relaxed  outline-none transition-[border-color,box-shadow]",
+                    "focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/20",
                     fieldErrors.content && "border-destructive focus-visible:ring-destructive/30"
                   )}
                 />
                 <div className="flex items-center justify-between text-xs text-muted-foreground font-mono">
                   <span>Supports headings, lists, code blocks, blockquotes, and links</span>
-                  <span className={cn(content.trim().length < 10 && content.length > 0 && "text-amber-500 font-medium")}>
+                  <span className={cn(content.trim().length < 10 && content.length > 0 && "text-primary font-medium")}>
                     {content.length} characters (min 10)
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="rounded-xl border border-border bg-card/40 p-6 min-h-[360px]">
+              <div className="rounded-xl border border-border bg-transparent p-6 min-h-[360px]">
                 <MarkdownPreview content={content} />
               </div>
             )}
@@ -720,7 +714,7 @@ export function ResourceNewPage() {
         ) : (
           <div className="space-y-3">
             <div className="space-y-2">
-              <Label htmlFor="resource-url" className="text-xs font-mono uppercase tracking-wider text-muted-foreground">
+              <Label htmlFor="resource-url" className="font-mono text-[11.5px] text-muted-foreground">
                 Resource URL *
               </Label>
               <Input
@@ -735,7 +729,7 @@ export function ResourceNewPage() {
                   }
                 }}
                 className={cn(
-                  "bg-background font-mono text-sm",
+                  "bg-card font-mono text-sm",
                   fieldErrors.url && "border-destructive focus-visible:ring-destructive/30"
                 )}
               />
@@ -746,7 +740,7 @@ export function ResourceNewPage() {
 
             {/* Live Domain Badge Preview */}
             {detectedDomain ? (
-              <div className="flex items-center justify-between rounded-xl border border-border bg-card/60 p-3.5 shadow-xs">
+              <div className="flex items-center justify-between rounded-xl border border-border bg-transparent p-3.5 ">
                 <div className="flex items-center gap-2.5 min-w-0">
                   <Badge variant="secondary" className="gap-1 font-mono text-xs px-2 py-0.5">
                     <ArrowSquareOut weight="bold" className="size-3" />

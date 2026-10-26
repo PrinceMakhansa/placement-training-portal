@@ -1,0 +1,914 @@
+[
+  {
+    "key": "cs-os-0001",
+    "title": "Deadlocks: Which of the following is NOT one of the four necessary (Coffman) conditions for deadlock?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Which of the following is NOT one of the four necessary (Coffman) conditions for deadlock?",
+    "options": [
+      "Circular wait",
+      "Mutual exclusion",
+      "Preemption",
+      "Hold and wait"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "The four conditions are mutual exclusion, hold and wait, no preemption, and circular wait. If resources can be preempted, the 'no preemption' condition fails, so preemption is not a necessary condition.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0002",
+    "title": "CPU Scheduling: Which CPU scheduling algorithm can starve long processes if short processes keep arriving?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Which CPU scheduling algorithm can starve long processes if short processes keep arriving?",
+    "options": [
+      "Round Robin",
+      "First Come First Served (FCFS)",
+      "Multilevel feedback queue with aging",
+      "Shortest Job First (SJF)"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "SJF always picks the process with the shortest burst, so a long process may wait indefinitely. Round Robin and FCFS serve every process eventually, and aging is specifically designed to prevent starvation.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0003",
+    "title": "Threads: Which of the following is shared by all threads of the same process?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Which of the following is shared by all threads of the same process?",
+    "options": [
+      "Stack",
+      "Heap memory and global data",
+      "Program counter",
+      "CPU registers"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Threads in a process share code, global data, heap and open files. Each thread has its own stack, registers and program counter.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0004",
+    "title": "Memory Management: Which problem does paging with fixed-size frames eliminate?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Which problem does paging with fixed-size frames eliminate?",
+    "options": [
+      "Context switching",
+      "Page faults",
+      "External fragmentation",
+      "Internal fragmentation"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "Because every frame has the same size, any free frame can hold any page, so external fragmentation does not occur. Internal fragmentation can still happen in a process's last page.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0005",
+    "title": "Page Replacement: Belady's anomaly (more frames causing more page faults) can occur with which page repla...",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "hard",
+    "statement": "Belady's anomaly (more frames causing more page faults) can occur with which page replacement algorithm?",
+    "options": [
+      "Optimal",
+      "FIFO",
+      "LRU",
+      "Both LRU and Optimal"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "FIFO can show Belady's anomaly. LRU and Optimal are stack algorithms, so adding frames never increases their page faults.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0006",
+    "title": "Synchronization: On a counting semaphore, which operation can block the calling process?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "On a counting semaphore, which operation can block the calling process?",
+    "options": [
+      "Both wait and signal",
+      "Neither; semaphore operations never block",
+      "wait (P)",
+      "signal (V)"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "wait decrements the semaphore and blocks the caller if the resource is unavailable. signal increments it and may wake a waiting process, but it does not block.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0007",
+    "title": "Virtual Memory: Thrashing occurs when:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Thrashing occurs when:",
+    "options": [
+      "The CPU is idle because no process is ready",
+      "The page table becomes larger than main memory",
+      "Two processes wait on each other forever",
+      "A process spends more time swapping pages than executing"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "Thrashing happens when there are too few frames for the working set, causing constant page faults so that paging dominates execution time.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0008",
+    "title": "Processes: During a context switch, what must the OS save for the outgoing process?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "During a context switch, what must the OS save for the outgoing process?",
+    "options": [
+      "Nothing, because registers are shared between processes",
+      "Its CPU register values and program counter, in its PCB",
+      "Its entire memory image to disk",
+      "Only its program counter"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "The OS stores the CPU state (registers, program counter, etc.) in the process control block so the process can resume exactly where it stopped.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0009",
+    "title": "Deadlocks: The Banker's algorithm is used for:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "The Banker's algorithm is used for:",
+    "options": [
+      "Detecting a deadlock after it has happened",
+      "Page replacement",
+      "Deadlock avoidance",
+      "Disk scheduling"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "The Banker's algorithm grants a request only if the resulting state is safe, which avoids deadlock rather than detecting or fixing it afterwards.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0010",
+    "title": "CPU Scheduling: In Round Robin scheduling, if the time quantum is made very large, the algorithm behave...",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "In Round Robin scheduling, if the time quantum is made very large, the algorithm behaves like:",
+    "options": [
+      "SJF",
+      "Multilevel queue scheduling",
+      "Priority scheduling",
+      "FCFS"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "With a quantum larger than any burst, each process finishes in its first turn, so processes run to completion in arrival order, which is FCFS.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0011",
+    "title": "Virtual Memory: What does the TLB (Translation Lookaside Buffer) cache?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "What does the TLB (Translation Lookaside Buffer) cache?",
+    "options": [
+      "Process control blocks of ready processes",
+      "Recent page-table entries (virtual-to-physical translations)",
+      "Recently used disk blocks",
+      "Recently executed instructions"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "The TLB is a small, fast cache of recent address translations that avoids a full page-table lookup on most memory accesses.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-os-0012",
+    "title": "Processes: What is a zombie process?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "What is a zombie process?",
+    "options": [
+      "A process running with no memory allocated",
+      "A process blocked forever waiting for I/O",
+      "A process whose parent has died and which was adopted by init",
+      "A terminated process whose entry stays in the process table until its parent reads its exit status"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "A zombie has finished executing but remains in the process table until the parent calls wait() to collect its exit status.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0001",
+    "title": "Normalization: A relation is in Second Normal Form (2NF) if it is in 1NF and:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "A relation is in Second Normal Form (2NF) if it is in 1NF and:",
+    "options": [
+      "It has no multivalued attributes",
+      "Every determinant is a candidate key",
+      "No non-prime attribute is partially dependent on a candidate key",
+      "No non-prime attribute is transitively dependent on a key"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "2NF removes partial dependencies of non-prime attributes on part of a candidate key. Transitive dependencies are handled in 3NF, and determinants being candidate keys is BCNF.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0002",
+    "title": "Transactions: In ACID, which property guarantees that once a transaction commits, its changes survive...",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "In ACID, which property guarantees that once a transaction commits, its changes survive a system crash?",
+    "options": [
+      "Atomicity",
+      "Isolation",
+      "Durability",
+      "Consistency"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "Durability means committed data is persisted (typically via logging) and is not lost after a crash.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0003",
+    "title": "Keys: Which statement about a primary key is correct?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "Which statement about a primary key is correct?",
+    "options": [
+      "It uniquely identifies each row but may contain one NULL",
+      "It must always be an integer column",
+      "A table may have several primary keys",
+      "It uniquely identifies each row and cannot contain NULL"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "A table has exactly one primary key, its values must be unique and non-NULL, and it can be of any type and may span several columns.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0004",
+    "title": "SQL: Which SQL clause is used to filter groups after aggregation?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "Which SQL clause is used to filter groups after aggregation?",
+    "options": [
+      "HAVING",
+      "WHERE",
+      "GROUP BY",
+      "ORDER BY"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "WHERE filters rows before grouping, while HAVING filters the groups produced by GROUP BY using aggregate conditions.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0005",
+    "title": "SQL: What does a LEFT JOIN return?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "What does a LEFT JOIN return?",
+    "options": [
+      "All rows from the left table plus matching rows from the right (NULLs where there is no match)",
+      "The Cartesian product of both tables",
+      "Only rows that have matches in both tables",
+      "All rows from the right table plus matching rows from the left"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "A LEFT (OUTER) JOIN keeps every left-table row and fills right-table columns with NULL when no match exists.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0006",
+    "title": "Indexing: Why is a B+ tree commonly used for database indexes?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Why is a B+ tree commonly used for database indexes?",
+    "options": [
+      "It removes the need for primary keys",
+      "It stays balanced and sorted, supporting fast point lookups and range scans",
+      "It guarantees O(1) lookups for any key",
+      "It stores rows in insertion order"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "B+ trees have low, uniform height and linked sorted leaves, which makes both equality lookups and range queries efficient on disk.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0007",
+    "title": "Transactions: Under the SQL standard, which is the lowest isolation level that prevents dirty reads?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Under the SQL standard, which is the lowest isolation level that prevents dirty reads?",
+    "options": [
+      "Serializable",
+      "Read Committed",
+      "Repeatable Read",
+      "Read Uncommitted"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "Read Uncommitted allows dirty reads. Read Committed is the next level up and prevents them; Repeatable Read and Serializable also prevent them but are stricter.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0008",
+    "title": "SQL: Which SQL command removes a table's structure as well as all of its data?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "Which SQL command removes a table's structure as well as all of its data?",
+    "options": [
+      "SELECT INTO",
+      "DELETE FROM",
+      "UPDATE",
+      "DROP TABLE"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "DROP TABLE deletes the table definition and its data. DELETE removes rows but keeps the table.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0009",
+    "title": "Keys: What is the main purpose of a foreign key?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "What is the main purpose of a foreign key?",
+    "options": [
+      "Enforce referential integrity between two tables",
+      "Ensure values in a column are unique",
+      "Speed up all queries on the table",
+      "Encrypt sensitive columns"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "A foreign key ensures a value in the child table matches an existing key in the parent table, preventing orphan rows.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0010",
+    "title": "Normalization: A relation is in BCNF if, for every non-trivial functional dependency X → Y:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "hard",
+    "statement": "A relation is in BCNF if, for every non-trivial functional dependency X → Y:",
+    "options": [
+      "Y is a prime attribute",
+      "X is a superkey",
+      "Y is a subset of X",
+      "X is a proper subset of a candidate key"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "BCNF requires the determinant of every non-trivial FD to be a superkey. 'Y is prime' is the extra escape clause allowed by 3NF but not by BCNF.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0011",
+    "title": "SQL: How does COUNT(column_name) differ from COUNT(*) in SQL?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "How does COUNT(column_name) differ from COUNT(*) in SQL?",
+    "options": [
+      "COUNT(column_name) counts only distinct values",
+      "COUNT(*) skips rows containing any NULL; COUNT(column_name) counts all rows",
+      "They always return the same result",
+      "COUNT(column_name) skips NULLs in that column; COUNT(*) counts all rows"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "COUNT(*) counts every row, while COUNT(column) counts only rows where that column is not NULL.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-dbms-0012",
+    "title": "Keys: A minimal set of attributes that uniquely identifies every row is called a:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "A minimal set of attributes that uniquely identifies every row is called a:",
+    "options": [
+      "Foreign key",
+      "Candidate key",
+      "Surrogate key",
+      "Super key"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "A candidate key is a minimal super key: no attribute can be removed without losing uniqueness. A super key need not be minimal.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0001",
+    "title": "OSI Model: Which OSI layer is responsible for routing packets between networks?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "Which OSI layer is responsible for routing packets between networks?",
+    "options": [
+      "Transport layer",
+      "Network layer",
+      "Data Link layer",
+      "Session layer"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "The Network layer (Layer 3) handles logical addressing (IP) and routing between networks.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0002",
+    "title": "Transport Layer: Which transport protocol is connectionless and does not guarantee delivery?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "Which transport protocol is connectionless and does not guarantee delivery?",
+    "options": [
+      "HTTP",
+      "TCP",
+      "SCTP",
+      "UDP"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "UDP sends datagrams without a handshake, acknowledgements or retransmission. TCP and SCTP are connection-oriented, and HTTP is an application-layer protocol.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0003",
+    "title": "Application Layer: What is the default port number for HTTPS?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "What is the default port number for HTTPS?",
+    "options": [
+      "443",
+      "80",
+      "21",
+      "8080"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "HTTPS uses TCP port 443. Port 80 is HTTP and 21 is FTP control.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0004",
+    "title": "Application Layer: What is the main function of DNS?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "What is the main function of DNS?",
+    "options": [
+      "Translate domain names into IP addresses",
+      "Assign IP addresses to hosts automatically",
+      "Translate IP addresses into MAC addresses",
+      "Encrypt web traffic"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "DNS resolves human-readable names like example.com to IP addresses. Automatic IP assignment is DHCP and IP-to-MAC mapping is ARP.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0005",
+    "title": "Transport Layer: What is the correct sequence of the TCP three-way handshake?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "What is the correct sequence of the TCP three-way handshake?",
+    "options": [
+      "ACK, SYN, SYN-ACK",
+      "SYN, ACK, SYN-ACK",
+      "SYN-ACK, SYN, ACK",
+      "SYN, SYN-ACK, ACK"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "The client sends SYN, the server replies SYN-ACK, and the client completes with ACK.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0006",
+    "title": "IP Addressing: How many bits are there in an IPv4 address?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "How many bits are there in an IPv4 address?",
+    "options": [
+      "64",
+      "32",
+      "128",
+      "48"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "IPv4 addresses are 32 bits (four octets). IPv6 uses 128 bits and MAC addresses use 48 bits.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0007",
+    "title": "IP Addressing: How many usable host addresses are available in a /24 IPv4 subnet?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "How many usable host addresses are available in a /24 IPv4 subnet?",
+    "options": [
+      "252",
+      "256",
+      "255",
+      "254"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "A /24 leaves 8 host bits, giving 2^8 = 256 addresses. Subtracting the network and broadcast addresses leaves 254 usable hosts.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0008",
+    "title": "Data Link Layer: What does ARP (Address Resolution Protocol) do?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "What does ARP (Address Resolution Protocol) do?",
+    "options": [
+      "Maps an IP address to a MAC address",
+      "Assigns IP addresses dynamically",
+      "Maps a MAC address to a domain name",
+      "Routes packets between subnets"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "ARP finds the MAC address that corresponds to a known IP address on the local network.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0009",
+    "title": "Application Layer: Which protocol is primarily used to send email from a client to a mail server?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "Which protocol is primarily used to send email from a client to a mail server?",
+    "options": [
+      "FTP",
+      "POP3",
+      "SMTP",
+      "IMAP"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "SMTP is for sending (and relaying) mail. POP3 and IMAP are used to retrieve mail.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0010",
+    "title": "Data Link Layer: A network switch forwards Ethernet frames primarily using which information?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "A network switch forwards Ethernet frames primarily using which information?",
+    "options": [
+      "Destination IP address",
+      "Source domain name",
+      "Destination MAC address",
+      "Destination port number"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "A Layer 2 switch learns which MAC address is on which port and forwards frames based on the destination MAC.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0011",
+    "title": "Transport Layer: During TCP slow start, how does the congestion window (cwnd) typically grow each round-...",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "During TCP slow start, how does the congestion window (cwnd) typically grow each round-trip time?",
+    "options": [
+      "It increases by one segment",
+      "It stays constant",
+      "It roughly doubles",
+      "It halves"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "Slow start increases cwnd by one segment per ACK, which roughly doubles it every RTT until the threshold is reached.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-cn-0012",
+    "title": "Application Layer: What does the HTTP status code 404 mean?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "What does the HTTP status code 404 mean?",
+    "options": [
+      "Forbidden",
+      "Moved Permanently",
+      "Not Found",
+      "Internal Server Error"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "404 means the server could not find the requested resource. 403 is Forbidden, 500 is Internal Server Error and 301 is Moved Permanently.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0001",
+    "title": "Polymorphism: Method overloading is an example of which type of polymorphism?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "Method overloading is an example of which type of polymorphism?",
+    "options": [
+      "Compile-time (static) polymorphism",
+      "Inheritance",
+      "Runtime (dynamic) polymorphism",
+      "Encapsulation"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "Overloaded methods are resolved by the compiler based on the argument list, so it is compile-time polymorphism.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0002",
+    "title": "Polymorphism: Method overriding (virtual / override in C#) enables:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Method overriding (virtual / override in C#) enables:",
+    "options": [
+      "Data hiding",
+      "Compile-time polymorphism",
+      "Operator overloading",
+      "Runtime polymorphism"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "With overriding, the method that runs is chosen at runtime from the object's actual type, which is dynamic polymorphism.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0003",
+    "title": "Abstraction: Which statement about an abstract class is true?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "Which statement about an abstract class is true?",
+    "options": [
+      "It cannot be instantiated directly",
+      "It must contain only abstract methods",
+      "It cannot have constructors",
+      "It cannot be inherited"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "An abstract class is meant to be inherited and cannot be instantiated. It may contain concrete members and constructors.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0004",
+    "title": "Inheritance: In C#, which statement is true?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "In C#, which statement is true?",
+    "options": [
+      "A class can implement multiple interfaces but inherit from only one base class",
+      "A class cannot implement any interface",
+      "An interface can inherit from only one class",
+      "A class can inherit from multiple base classes"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "C# supports single class inheritance and multiple interface implementation, which avoids the diamond problem for classes.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0005",
+    "title": "Encapsulation: Encapsulation is best described as:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "Encapsulation is best described as:",
+    "options": [
+      "Bundling data with the methods that operate on it and restricting direct access to it",
+      "Giving one interface many implementations",
+      "Creating new classes from existing ones",
+      "Hiding an entire class from other assemblies"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "Encapsulation keeps state and behaviour together and exposes only a controlled interface, usually via access modifiers.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0006",
+    "title": "Constructors: What is the return type of a constructor?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "What is the return type of a constructor?",
+    "options": [
+      "The class type, declared explicitly",
+      "int",
+      "It has none (not even void)",
+      "void"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "A constructor is declared without any return type; it simply initialises the new object.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0007",
+    "title": "Inheritance: The 'diamond problem' arises when:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "The 'diamond problem' arises when:",
+    "options": [
+      "A class has two constructors",
+      "A method is overloaded with identical parameters",
+      "A class inherits from two classes that share a common base class",
+      "A class implements the same interface twice"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "With multiple class inheritance, the shared base class's members can be inherited through two paths, making them ambiguous.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0008",
+    "title": "Static Members: A static member of a class belongs to:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "A static member of a class belongs to:",
+    "options": [
+      "Only derived classes",
+      "The garbage collector",
+      "The class itself, shared by all instances",
+      "Each object separately"
+    ],
+    "correctOptionIndex": 2,
+    "explanation": "Static members exist once per class (not per object) and are accessed through the class name.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0009",
+    "title": "Abstraction: Which of these can declare instance fields (per-object state)?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Which of these can declare instance fields (per-object state)?",
+    "options": [
+      "An abstract class",
+      "Both abstract classes and interfaces",
+      "Neither",
+      "An interface"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "Abstract classes can hold instance fields. Interfaces cannot declare instance state.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0010",
+    "title": "Design Principles: In the SOLID principles, what does the 'L' stand for?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "In the SOLID principles, what does the 'L' stand for?",
+    "options": [
+      "Lazy Loading Principle",
+      "Law of Demeter",
+      "Layered Architecture Principle",
+      "Liskov Substitution Principle"
+    ],
+    "correctOptionIndex": 3,
+    "explanation": "L is the Liskov Substitution Principle: subtypes must be usable wherever their base type is expected without breaking correctness.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0011",
+    "title": "Design Principles: Which statement correctly contrasts inheritance and composition?",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "medium",
+    "statement": "Which statement correctly contrasts inheritance and composition?",
+    "options": [
+      "Inheritance models 'is-a'; composition models 'has-a'",
+      "Inheritance models 'has-a'; composition models 'is-a'",
+      "Both model 'has-a'",
+      "Both model 'is-a'"
+    ],
+    "correctOptionIndex": 0,
+    "explanation": "A Dog 'is an' Animal (inheritance), while a Car 'has an' Engine (composition).",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  },
+  {
+    "key": "cs-oop-0012",
+    "title": "Access Modifiers: A member declared private in C# is accessible:",
+    "type": "mcq",
+    "topic": "cs-fundamentals",
+    "difficulty": "easy",
+    "statement": "A member declared private in C# is accessible:",
+    "options": [
+      "From anywhere",
+      "Only within the class that declares it",
+      "In derived classes only",
+      "Within the same assembly only"
+    ],
+    "correctOptionIndex": 1,
+    "explanation": "private restricts access to the declaring type. protected adds derived classes and internal adds the same assembly.",
+    "status": "approved",
+    "source": "admin",
+    "reviewedBy": null
+  }
+]

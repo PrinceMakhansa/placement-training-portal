@@ -1,4 +1,4 @@
-import { Plus } from "@phosphor-icons/react";
+import { Minus, Plus } from "@phosphor-icons/react";
 import {
   Accordion,
   AccordionContent,
@@ -6,69 +6,84 @@ import {
   AccordionTrigger,
 } from "@/shared/ui/accordion";
 import { Reveal } from "@/shared/motion/Reveal";
-import { SectionHead } from "@/features/landing/components/SectionHead";
 
 const FAQ_ITEMS = [
   {
     question: "Do I need an account?",
     answer:
-      "No. Pick a nickname and your session lives in your browser. No email, no password, nothing to forget before the interview.",
+      "No. Pick a nickname and you are in. A session token is stored in your browser, so there is no email, no password and nothing to verify.",
   },
   {
     question: "How are coding questions scored?",
     answer:
-      "Your code runs on a sandboxed public judge against the question's test cases. You get partial credit for every case that passes, with the expected output shown afterwards.",
+      "Your code runs in a sandbox against every test case, including hidden ones. You get partial credit: pass 4 of 5 and you score 0.80. MCQs are simply 0 or 1.",
   },
   {
     question: "What happens in strict mode?",
     answer:
-      "The test locks to fullscreen, tab switches get logged and copy-paste is blocked inside the runner. Three violations flag the attempt, which keeps it off the leaderboard. It's deterrence, not surveillance — logs stay attached to your attempt only.",
+      "The test goes fullscreen. Tab switches, copying and pasting are detected and logged. Three violations flag the attempt and it is excluded from the leaderboard.",
   },
   {
     question: "Who writes the questions?",
     answer:
-      "We seed the bank, and anyone can submit questions through the contribute page. A reviewer checks each one before it enters the pool. Spot a wrong answer? Flag it and a reviewer gets it.",
+      "A seeded bank to start, plus the community. Anyone can submit a question; it is reviewed before it enters the bank, and any question can be flagged if it is wrong.",
   },
   {
     question: "Can I see my past attempts?",
     answer:
-      "Yes. Every attempt is saved to your session. Open the history tab to see your score, time taken, question-level breakdown and the correct answers for everything you got wrong.",
+      "Yes. Attempts are tied to your session, so they are there when you come back on the same browser.",
   },
   {
     question: "Is this really free?",
     answer:
-      "Completely. This is a semester project, not a SaaS. No premium tier, no ads, no tracking beyond what's needed to keep your session alive.",
+      "Yes. It is a semester project built by two students. No pricing, no ads, nothing to pay for.",
   },
 ];
 
 export function FaqAccordion() {
   return (
-    <section id="faq" className="mx-auto w-full max-w-[1120px] px-6 py-10">
-      <SectionHead title="Questions, answered." />
-      <Reveal index={1} className="max-w-[720px]">
-        <Accordion type="single" collapsible>
-          {FAQ_ITEMS.map((item) => (
-            <AccordionItem
-              key={item.question}
-              value={item.question}
-              className="border-b border-border first:border-t last:border-b"
-            >
-              <AccordionTrigger className="group items-center gap-5 rounded-none px-1 py-[22px] text-base font-medium leading-[1.4] hover:no-underline [&>svg]:hidden">
-                {item.question}
-                <span className="text-muted-foreground">
-                  <Plus
-                    weight="bold"
-                    className="size-[18px] transition-transform duration-200 group-data-[state=open]:rotate-45"
-                  />
-                </span>
-              </AccordionTrigger>
-              <AccordionContent className="max-w-[60ch] px-1 pb-[22px] text-[14.5px] leading-[1.7] text-muted-foreground">
-                <p>{item.answer}</p>
-              </AccordionContent>
-            </AccordionItem>
-          ))}
-        </Accordion>
-      </Reveal>
+    <section id="faq" className="border-t border-border">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-5 py-16 sm:px-8 lg:flex-row lg:items-start lg:gap-[72px] lg:py-24">
+        <div className="max-w-[400px] flex-1">
+          <Reveal>
+            <p className="font-mono text-[13px] text-primary">FAQ</p>
+          </Reveal>
+          <Reveal index={1}>
+            <h2 className="mt-3 font-serif text-[clamp(38px,4.8vw,64px)] leading-none tracking-[-0.02em]">
+              Questions, answered.
+            </h2>
+          </Reveal>
+        </div>
+
+        <Reveal index={1} className="min-w-0 flex-[2] border-t border-foreground">
+          <Accordion type="single" collapsible defaultValue={FAQ_ITEMS[0].question}>
+            {FAQ_ITEMS.map((item) => (
+              <AccordionItem
+                key={item.question}
+                value={item.question}
+                className="border-b border-border"
+              >
+                <AccordionTrigger className="group min-h-11 items-center gap-5 rounded-none py-[22px] font-serif text-[clamp(22px,2.4vw,27px)] font-normal leading-[1.2] hover:text-foreground [&>svg]:hidden">
+                  <span className="flex-1 text-left">{item.question}</span>
+                  <span className="text-primary" aria-hidden>
+                    <Plus
+                      weight="bold"
+                      className="size-5 group-data-[state=open]:hidden"
+                    />
+                    <Minus
+                      weight="bold"
+                      className="hidden size-5 group-data-[state=open]:block"
+                    />
+                  </span>
+                </AccordionTrigger>
+                <AccordionContent className="max-w-[600px] pb-6 pr-12 text-[16.5px] leading-[1.65] text-body">
+                  <p>{item.answer}</p>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        </Reveal>
+      </div>
     </section>
   );
 }

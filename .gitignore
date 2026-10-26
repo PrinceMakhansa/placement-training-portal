@@ -31,3 +31,5 @@ Thumbs.db
 .superpowers/
 docs/superpowers/
 mocks/*-preview*.html
+screenshots/
+*.png

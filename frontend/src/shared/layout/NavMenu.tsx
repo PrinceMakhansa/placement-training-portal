@@ -60,7 +60,7 @@ function PanelItem({
         <Icon
           weight="bold"
           aria-hidden
-          className="mt-[3px] size-4 shrink-0 text-muted-foreground transition-colors group-hover/item:text-foreground"
+          className="mt-[3px] size-4 shrink-0 text-muted-foreground transition-colors group-hover/item:text-primary"
         />
         <span className="min-w-0">
           <span className="flex flex-wrap items-baseline gap-x-2 gap-y-0.5">
@@ -257,6 +257,7 @@ export function NavMenu({
         onKeyDown={handleTriggerKeyDown}
         className={cn(
           navTriggerClass,
+          "group/nav relative",
           isActive || isOpen
             ? "text-foreground"
             : "text-muted-foreground hover:text-foreground",
@@ -271,6 +272,15 @@ export function NavMenu({
             isOpen && "-rotate-180",
           )}
         />
+        <span
+          aria-hidden
+          className={cn(
+            "pointer-events-none absolute inset-x-3 bottom-0.5 h-[2px] origin-left rounded-full bg-primary transition-transform duration-200",
+            isActive || isOpen
+              ? "scale-x-100"
+              : "scale-x-0 group-hover/nav:scale-x-100",
+          )}
+        />
       </button>
 
       {isOpen ? (
@@ -279,7 +289,7 @@ export function NavMenu({
           className={cn(
             "nav-panel-in absolute left-0 top-full z-50 pt-2",
             multi
-              ? "w-[min(860px,calc(100vw-2.5rem))]"
+              ? "w-[min(940px,calc(100vw-2.5rem))]"
               : hasAside
                 ? "w-[min(660px,calc(100vw-2.5rem))]"
                 : "w-[min(400px,calc(100vw-2.5rem))]",
@@ -287,11 +297,36 @@ export function NavMenu({
         >
           <div className={navOverlayClass}>
             {multi ? (
-              <div className="grid grid-cols-3 gap-x-6 p-5">
-                {groups.map((entry) => (
-                  <PanelColumn key={entry.id} group={entry} compact onNavigate={onClose} />
-                ))}
-              </div>
+              <>
+                <div className="flex flex-wrap items-end justify-between gap-4 border-b border-inner-line px-6 py-4">
+                  <div>
+                    <p className="font-serif text-[25px] leading-none text-foreground">
+                      Inside PlacePrep
+                    </p>
+                    <p className="mt-1.5 text-[13px] leading-[1.5] text-muted-foreground">
+                      Everything you need for the placement season, in one place.
+                    </p>
+                  </div>
+                  <span className="font-mono text-[11.5px] text-muted-foreground">
+                    8 topics · 3 difficulty levels
+                  </span>
+                </div>
+                <div className="grid grid-cols-3 gap-x-8 p-6">
+                  {groups.map((entry) => (
+                    <PanelColumn
+                      key={entry.id}
+                      group={entry}
+                      onNavigate={onClose}
+                    />
+                  ))}
+                </div>
+                <div className="flex flex-wrap items-center justify-between gap-x-6 gap-y-1 border-t border-inner-line px-6 py-3 font-mono text-[11.5px] text-muted-foreground">
+                  <span>No sign-up · free · works on any device</span>
+                  <span className="text-primary">
+                    One question a day keeps the streak
+                  </span>
+                </div>
+              </>
             ) : (
               <div
                 className={cn(

@@ -41,7 +41,7 @@ export function QuestionFilters({
     Boolean(searchQuery);
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-card/60 p-4 shadow-sm">
+    <div className="space-y-4 border-y border-border py-4">
       <div className="relative">
         <MagnifyingGlass
           weight="bold"
@@ -49,23 +49,24 @@ export function QuestionFilters({
         />
         <Input
           type="text"
+          aria-label="Search questions"
           placeholder="Search by title or description..."
           value={searchQuery}
           onChange={(e) => onSearchChange(e.target.value)}
-          className="pl-9 bg-background"
+          className="pl-9"
         />
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
-        <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground mr-1">
-          Topic:
+        <span className="mr-1 font-mono text-[12px] text-muted-foreground">
+          Topic
         </span>
         <Button
           type="button"
           size="sm"
           variant={!selectedTopic ? "default" : "outline"}
           onClick={() => onSelectTopic(undefined)}
-          className="h-7 text-xs rounded-full"
+          className="h-8 rounded-lg text-xs"
         >
           All
         </Button>
@@ -78,17 +79,17 @@ export function QuestionFilters({
             onClick={() =>
               onSelectTopic(selectedTopic === topic ? undefined : topic)
             }
-            className="h-7 text-xs rounded-full"
+            className="h-8 rounded-lg text-xs"
           >
             {TOPIC_LABEL[topic]}
           </Button>
         ))}
       </div>
 
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-1">
+      <div className="flex flex-wrap items-center justify-between gap-4">
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground mr-1">
-            Difficulty:
+          <span className="mr-1 font-mono text-[12px] text-muted-foreground">
+            Difficulty
           </span>
           {DIFFICULTIES.map((diff) => (
             <Button
@@ -99,7 +100,7 @@ export function QuestionFilters({
               onClick={() =>
                 onSelectDifficulty(selectedDifficulty === diff ? undefined : diff)
               }
-              className="h-7 text-xs capitalize"
+              className="h-8 rounded-lg text-xs capitalize"
             >
               {diff}
             </Button>
@@ -107,8 +108,8 @@ export function QuestionFilters({
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground mr-1">
-            Type:
+          <span className="mr-1 font-mono text-[12px] text-muted-foreground">
+            Type
           </span>
           {TYPES.map((t) => (
             <Button
@@ -119,7 +120,7 @@ export function QuestionFilters({
               onClick={() =>
                 onSelectType(selectedType === t.value ? undefined : t.value)
               }
-              className="h-7 text-xs"
+              className="h-8 rounded-lg text-xs"
             >
               {t.label}
             </Button>
@@ -132,9 +133,9 @@ export function QuestionFilters({
             variant="ghost"
             size="sm"
             onClick={onClearFilters}
-            className="h-7 text-xs text-muted-foreground hover:text-foreground ml-auto"
+            className="ml-auto h-8 gap-1 text-xs text-muted-foreground hover:text-foreground"
           >
-            <X weight="bold" className="mr-1 size-3.5" />
+            <X weight="bold" className="size-3.5" />
             Reset filters
           </Button>
         )}

@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
 import { AppShell } from "@/shared/layout/AppShell";
+import { PageHeader } from "@/shared/layout/PageHeader";
+import { Reveal } from "@/shared/motion/Reveal";
 import { Button } from "@/shared/ui/button";
 import { fetchPublicQuestions } from "../api";
 import type { PublicQuestion, QuestionDifficulty, QuestionType } from "../types";
@@ -90,21 +92,15 @@ export function QuestionsBrowsePage() {
   }
 
   return (
-    <AppShell className="max-w-[1120px] py-10 space-y-8">
-      <div className="space-y-2">
-        <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
-          Question Bank
-        </p>
-        <h1 className="font-serif text-3xl md:text-4xl font-normal tracking-tight text-foreground">
-          Practice & Revision Questions
-        </h1>
-        <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
-          Browse sanitized placement questions across quantitative aptitude, logical
-          reasoning, verbal, CS fundamentals, and coding problems.
-        </p>
-      </div>
+    <AppShell className="max-w-[1200px] py-14 space-y-10">
+      <PageHeader
+        kicker="Question bank"
+        title="Practice & revision questions"
+        description="Browse sanitized placement questions across quantitative aptitude, logical reasoning, verbal, CS fundamentals, and coding problems."
+      />
 
-      <QuestionFilters
+      <Reveal index={1}>
+        <QuestionFilters
         selectedTopic={topic}
         onSelectTopic={(t) => {
           setTopic(t);
@@ -123,9 +119,10 @@ export function QuestionsBrowsePage() {
         searchQuery={search}
         onSearchChange={setSearch}
         onClearFilters={handleResetFilters}
-      />
+        />
+      </Reveal>
 
-      <div className="flex items-center justify-between text-xs font-mono text-muted-foreground pt-1">
+      <div className="flex items-center justify-between font-mono text-[12.5px] text-muted-foreground">
         <span>
           Showing {questions.length} of {total} questions
         </span>
@@ -142,7 +139,7 @@ export function QuestionsBrowsePage() {
           <p className="text-sm">Loading questions...</p>
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+        <div className="border-y border-danger/25 bg-danger-bg/40 px-6 py-8 text-center text-sm text-danger">
           <p className="font-medium">Failed to load questions</p>
           <p className="mt-1 text-xs">{error}</p>
           {error.toLowerCase().includes("session token") ? (
@@ -166,8 +163,8 @@ export function QuestionsBrowsePage() {
           )}
         </div>
       ) : questions.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border py-20 text-center space-y-3">
-          <p className="font-serif text-xl text-foreground">No questions found</p>
+        <div className="border-y border-border py-20 text-center space-y-3">
+          <p className="font-serif text-[26px] text-foreground">No questions found</p>
           <p className="text-sm text-muted-foreground max-w-sm mx-auto">
             Try adjusting your search criteria or clearing topic and difficulty filters.
           </p>
@@ -176,7 +173,7 @@ export function QuestionsBrowsePage() {
           </Button>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <div className="grid grid-cols-1 gap-x-12 md:grid-cols-2">
           {questions.map((q) => (
             <QuestionCard
               key={q.id}

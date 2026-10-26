@@ -20,7 +20,7 @@ export function QuestionPalette() {
   return (
     <aside className="flex w-64 shrink-0 flex-col border-r border-border bg-card">
       <div className="border-b border-border p-4">
-        <h3 className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+        <h3 className="font-mono text-xs font-semibold tracking-wider text-muted-foreground">
           Questions
         </h3>
         <p className="mt-1 font-mono text-xs text-foreground">
@@ -38,9 +38,9 @@ export function QuestionPalette() {
           const isMarked = markedForReview.includes(q.id);
           const isActive = currentIndex === idx;
 
-          let btnClass = "border-border bg-muted/20 text-foreground hover:border-foreground/40";
+          let btnClass = "border-border bg-card text-foreground hover:border-primary/40";
           if (isAnswered) {
-            btnClass = "border-foreground bg-foreground text-background";
+            btnClass = "border-primary bg-primary text-primary-foreground";
           }
 
           return (
@@ -49,14 +49,14 @@ export function QuestionPalette() {
               type="button"
               onClick={() => setCurrentIndex(idx)}
               className={`relative flex aspect-square items-center justify-center rounded border font-mono text-xs font-medium transition-all ${btnClass} ${
-                isActive ? "ring-2 ring-foreground ring-offset-2 ring-offset-background" : ""
+                isActive ? "ring-2 ring-primary ring-offset-2 ring-offset-background" : ""
               }`}
             >
               {idx + 1}
               {isMarked && (
                 <span
                   title="Marked for review"
-                  className="absolute right-1 top-1 size-1.5 rounded-full bg-yellow-500"
+                  className="absolute right-1 top-1 size-1.5 rounded-full bg-[#9AA3B8]"
                 />
               )}
             </button>
@@ -66,15 +66,15 @@ export function QuestionPalette() {
 
       <div className="space-y-1.5 border-t border-border p-4 font-mono text-[11px] text-muted-foreground">
         <div className="flex items-center gap-2">
-          <span className="size-2.5 rounded-sm bg-foreground" />
+          <span className="size-2.5 rounded-sm bg-primary" />
           <span>Answered</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="size-2.5 rounded-sm border border-border bg-muted/20" />
+          <span className="size-2.5 rounded-sm border border-border bg-card" />
           <span>Unanswered</span>
         </div>
         <div className="flex items-center gap-2">
-          <span className="size-2 rounded-full bg-yellow-500" />
+          <span className="size-2 rounded-full bg-primary" />
           <span>Marked for review</span>
         </div>
       </div>

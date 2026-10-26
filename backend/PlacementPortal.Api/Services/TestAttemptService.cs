@@ -285,18 +285,18 @@ public class TestAttemptService(
             return Array.Empty<TestCaseExecutionDto>();
         }
 
+        var executableCode = CodingHarness.Wrap(request.Language, request.Code);
+
         var tasks = sampleCases.Select(async (testCase, index) =>
         {
             var result = await pistonService.ExecuteCodeAsync(
                 request.Language,
-                request.Code,
+                executableCode,
                 testCase.Input ?? string.Empty,
                 ct
             );
 
-            var normalizedActual = (result.Stdout ?? string.Empty).Trim().Replace("\r\n", "\n");
-            var normalizedExpected = (testCase.ExpectedOutput ?? string.Empty).Trim().Replace("\r\n", "\n");
-            var passed = result.Success && normalizedActual == normalizedExpected;
+            var passed = result.Success && OutputComparer.Matches(result.Stdout, testCase.ExpectedOutput);
             var error = result.CompileError ?? (!result.Success ? result.Stderr : null);
 
             return new TestCaseExecutionDto(

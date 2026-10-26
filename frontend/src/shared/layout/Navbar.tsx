@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { Check, List, X } from "@phosphor-icons/react";
+import { List, X } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { NavMenu } from "@/shared/layout/NavMenu";
 import { AccountMenu } from "@/shared/layout/AccountMenu";
@@ -21,18 +21,13 @@ type NavbarProps = {
 
 function Brand({ marketing }: { marketing: boolean }) {
   const content = (
-    <>
-      <span className="grid size-[26px] place-items-center rounded-md bg-foreground text-background">
-        <Check weight="bold" aria-hidden className="size-[15px]" />
-      </span>
-      <span className="text-[17px] font-semibold tracking-[-0.01em] text-foreground">
-        PlacePrep
-      </span>
-    </>
+    <span className="font-serif text-[27px] leading-none tracking-[-0.01em] text-foreground">
+      PlacePrep
+    </span>
   );
 
   const className =
-    "mr-2 flex shrink-0 items-center gap-2.5 rounded-[5px] outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-4 focus-visible:ring-offset-background";
+    "mr-2 flex shrink-0 items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring/40 focus-visible:ring-offset-4 focus-visible:ring-offset-background";
 
   if (marketing) {
     return (
@@ -51,17 +46,59 @@ function Brand({ marketing }: { marketing: boolean }) {
 
 function SessionArea() {
   const user = useSessionStore((state) => state.user);
-  const openModal = useSessionStore((state) => state.openModal);
+  const openAuthDialog = useSessionStore((state) => state.openAuthDialog);
+  const logout = useSessionStore((state) => state.logout);
 
   if (!user) {
     return (
-      <button
-        type="button"
-        onClick={openModal}
-        className="h-8 rounded-[5px] bg-foreground px-3.5 text-[13px] font-medium text-background transition-[background-color,transform] outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]"
-      >
-        Set nickname
-      </button>
+      <div className="flex items-center gap-2">
+        <button
+          type="button"
+          onClick={() => openAuthDialog("guest")}
+          className="h-9 rounded-lg bg-primary px-3.5 text-[13.5px] font-medium text-primary-foreground transition-[background-color,transform] outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]"
+        >
+          Guest Practice
+        </button>
+        <button
+          type="button"
+          onClick={() => openAuthDialog("login")}
+          className="h-9 rounded-lg border border-border px-3.5 text-[13.5px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background"
+        >
+          Sign In
+        </button>
+      </div>
+    );
+  }
+
+  if (user.isGuest) {
+    return (
+      <div className="flex items-center gap-2">
+        <Link
+          to="/tests/new"
+          className="flex h-9 items-center rounded-lg bg-primary px-3.5 text-[13.5px] font-medium text-primary-foreground transition-[background-color,transform] outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]"
+        >
+          Start a test
+        </Link>
+        <div className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-secondary/60 px-2.5 text-[13px] font-medium text-foreground">
+          <span className="text-muted-foreground font-normal">Guest:</span>
+          <span className="max-w-[120px] truncate font-mono">{user.nickname}</span>
+        </div>
+        <button
+          type="button"
+          onClick={() => openAuthDialog("register")}
+          className="h-9 rounded-lg border border-primary/30 bg-primary/10 px-3 text-[13px] font-medium text-primary transition-colors hover:bg-primary/15 outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+        >
+          Save Account
+        </button>
+        <button
+          type="button"
+          onClick={logout}
+          title="Exit guest session"
+          className="h-9 rounded-lg px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+        >
+          Exit
+        </button>
+      </div>
     );
   }
 
@@ -69,7 +106,7 @@ function SessionArea() {
     <div className="flex items-center gap-2">
       <Link
         to="/tests/new"
-        className="flex h-8 items-center rounded-[5px] bg-foreground px-3.5 text-[13px] font-medium text-background transition-[background-color,transform] outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]"
+        className="flex h-9 items-center rounded-lg bg-primary px-4 text-[13.5px] font-medium text-primary-foreground transition-[background-color,transform] outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]"
       >
         Start a test
       </Link>
@@ -79,26 +116,69 @@ function SessionArea() {
 }
 
 function MarketingAction() {
-  const status = useSessionStore((state) => state.status);
-  const openModal = useSessionStore((state) => state.openModal);
+  const user = useSessionStore((state) => state.user);
+  const openAuthDialog = useSessionStore((state) => state.openAuthDialog);
+  const logout = useSessionStore((state) => state.logout);
   const navigate = useNavigate();
 
   function handleStartPracticing() {
-    if (status === "authenticated") {
+    if (user) {
       navigate("/tests");
     } else {
-      openModal();
+      openAuthDialog("guest");
     }
   }
 
   return (
-    <button
-      type="button"
-      onClick={handleStartPracticing}
-      className="h-9 shrink-0 rounded-[5px] bg-primary px-4 text-[13.5px] font-medium text-primary-foreground transition-[background-color,transform] outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.98]"
-    >
-      Start practicing
-    </button>
+    <div className="flex items-center gap-2.5">
+      <button
+        type="button"
+        onClick={handleStartPracticing}
+        className="h-10 shrink-0 rounded-lg bg-primary px-5 text-[14px] font-medium text-primary-foreground transition-[background-color,transform] outline-none hover:bg-primary-hover focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background active:scale-[0.99]"
+      >
+        Start practicing
+      </button>
+
+      {!user && (
+        <button
+          type="button"
+          onClick={() => openAuthDialog("login")}
+          className="hidden h-10 rounded-lg border border-border px-4 text-[13.5px] font-medium text-foreground transition-colors hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background sm:inline-flex sm:items-center"
+        >
+          Sign in
+        </button>
+      )}
+
+      {user && (
+        <div className="hidden items-center gap-2.5 lg:flex">
+          {user.isGuest ? (
+            <>
+              <div className="flex h-9 items-center gap-1.5 rounded-lg border border-border bg-secondary/60 px-2.5 text-[13px] font-medium text-foreground">
+                <span className="text-muted-foreground font-normal">Guest:</span>
+                <span className="max-w-[120px] truncate font-mono">{user.nickname}</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => openAuthDialog("register")}
+                className="h-9 rounded-lg border border-primary/30 bg-primary/10 px-3 text-[13px] font-medium text-primary transition-colors hover:bg-primary/15 outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+              >
+                Save account
+              </button>
+              <button
+                type="button"
+                onClick={logout}
+                title="Exit guest session"
+                className="h-9 rounded-lg px-2 text-[13px] font-medium text-muted-foreground transition-colors hover:bg-secondary hover:text-foreground outline-none focus-visible:ring-2 focus-visible:ring-ring/30"
+              >
+                Exit
+              </button>
+            </>
+          ) : (
+            <AccountMenu />
+          )}
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -107,7 +187,6 @@ export function Navbar({ variant = "app", className }: NavbarProps) {
   const { pathname } = useLocation();
   const [openId, setOpenId] = useState<string | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [elevated, setElevated] = useState(false);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   const closeMenu = useCallback(() => setOpenId(null), []);
@@ -144,16 +223,6 @@ export function Navbar({ variant = "app", className }: NavbarProps) {
   }, [mobileOpen]);
 
   useEffect(() => {
-    function handleScroll() {
-      setElevated(window.scrollY > 8);
-    }
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
-
-  useEffect(() => {
     const media = window.matchMedia("(min-width: 1024px)");
 
     function handleChange(event: MediaQueryListEvent) {
@@ -169,16 +238,15 @@ export function Navbar({ variant = "app", className }: NavbarProps) {
   return (
     <header
       className={cn(
-        "sticky top-0 z-50 bg-card transition-shadow duration-200",
-        elevated && "shadow-[0_10px_28px_-24px_rgba(17,17,17,0.5)]", // taste-skill-ignore — the sticky bar only, once content is under it
+        "sticky top-0 z-50 border-b border-border bg-background",
         className,
       )}
     >
-      <div className="mx-auto flex h-[68px] w-full max-w-[1120px] items-center px-5 sm:px-6">
+      <div className="mx-auto flex h-[72px] w-full max-w-[1200px] items-center px-5 sm:px-8">
         <Brand marketing={marketing} />
 
         {marketing ? (
-          <nav aria-label="Main" className="ml-3 hidden items-center gap-0.5 lg:flex">
+          <nav aria-label="Main" className="ml-7 hidden items-center gap-0.5 lg:flex">
             <NavMenu
               label="Features"
               groups={NAV_GROUPS}
@@ -187,21 +255,15 @@ export function Navbar({ variant = "app", className }: NavbarProps) {
               onOpen={() => setOpenId("features")}
               onClose={closeMenu}
             />
-            <a
-              href="#how"
-              className={cn(navLinkClass, "text-muted-foreground hover:text-foreground")}
-            >
+            <a href="#how" className={cn(navLinkClass, "text-body")}>
               How it works
             </a>
-            <a
-              href="#faq"
-              className={cn(navLinkClass, "text-muted-foreground hover:text-foreground")}
-            >
+            <a href="#faq" className={cn(navLinkClass, "text-body")}>
               FAQ
             </a>
           </nav>
         ) : (
-          <nav aria-label="Main" className="ml-3 hidden items-center gap-0.5 lg:flex">
+          <nav aria-label="Main" className="ml-6 hidden items-center gap-0.5 lg:flex">
             {NAV_GROUPS.map((group) => (
               <NavMenu
                 key={group.id}
@@ -216,7 +278,7 @@ export function Navbar({ variant = "app", className }: NavbarProps) {
           </nav>
         )}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2.5">
           {marketing ? (
             <MarketingAction />
           ) : (
@@ -232,7 +294,7 @@ export function Navbar({ variant = "app", className }: NavbarProps) {
             aria-controls="site-menu"
             onClick={() => setMobileOpen((open) => !open)}
             className={cn(
-              "grid size-9 place-items-center rounded-[5px] text-foreground transition-colors outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:hidden",
+              "grid size-10 place-items-center rounded-lg text-foreground transition-colors outline-none hover:bg-secondary focus-visible:ring-2 focus-visible:ring-ring/30 focus-visible:ring-offset-2 focus-visible:ring-offset-background lg:hidden",
               mobileOpen && "bg-secondary",
             )}
           >

@@ -107,7 +107,7 @@ public class ScoringService : IScoringService
             ? answer.Language
             : (!string.IsNullOrWhiteSpace(question.Language) ? question.Language : "python");
 
-        var code = answer.Code;
+        var code = CodingHarness.Wrap(language, answer.Code);
 
         var executionTasks = testCases.Select(async (testCase, index) =>
         {
@@ -118,9 +118,7 @@ public class ScoringService : IScoringService
                 cancellationToken
             );
 
-            var normalizedActual = (result.Stdout ?? string.Empty).Trim().Replace("\r\n", "\n");
-            var normalizedExpected = (testCase.ExpectedOutput ?? string.Empty).Trim().Replace("\r\n", "\n");
-            var passed = result.Success && normalizedActual == normalizedExpected;
+            var passed = result.Success && OutputComparer.Matches(result.Stdout, testCase.ExpectedOutput);
             var error = result.CompileError ?? (!result.Success ? result.Stderr : null);
 
             return new TestCaseExecutionDto(

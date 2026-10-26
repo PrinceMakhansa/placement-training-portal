@@ -8,6 +8,7 @@ import {
   WarningCircle,
   SpinnerGap,
   ArrowRight,
+  Flag,
 } from "@phosphor-icons/react";
 import { Button } from "@/shared/ui/button";
 import { Badge } from "@/shared/ui/badge";
@@ -21,9 +22,44 @@ import { CodingWorkspace } from "../components/CodingWorkspace";
 import { SubmitDialog } from "../components/SubmitDialog";
 import { StrictEnforcer } from "../components/StrictEnforcer";
 import { ViolationWarningDialog } from "../components/ViolationWarningDialog";
+import { useSessionStore } from "@/features/session/stores/useSessionStore";
+
+const ATTEMPT_KEY_PREFIX = "placeprep_attempt_";
+
+function attemptStorageKey(testId: number) {
+  return `${ATTEMPT_KEY_PREFIX}${testId}`;
+}
+
+function getStoredAttemptId(testId: number): number | null {
+  try {
+    const raw = window.localStorage.getItem(attemptStorageKey(testId));
+    const parsed = raw ? Number.parseInt(raw, 10) : Number.NaN;
+    return Number.isFinite(parsed) ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function setStoredAttemptId(testId: number, attemptId: number) {
+  try {
+    window.localStorage.setItem(attemptStorageKey(testId), String(attemptId));
+  } catch {
+    // Non-critical: a refresh will fall back to a new attempt.
+  }
+}
+
+function clearStoredAttemptId(testId: number) {
+  try {
+    window.localStorage.removeItem(attemptStorageKey(testId));
+  } catch {
+    // Ignore storage failures.
+  }
+}
 
 export function TestRunnerPage() {
   const { id } = useParams<{ id: string }>();
+  const user = useSessionStore((state) => state.user);
+  const openAuthDialog = useSessionStore((state) => state.openAuthDialog);
   const testId = id ? parseInt(id, 10) : null;
   const isInvalidId = !testId || isNaN(testId);
 
@@ -52,8 +88,24 @@ export function TestRunnerPage() {
     let isMounted = true;
 
     async function loadAttempt() {
+      const storedAttemptId = getStoredAttemptId(testId!);
+
+      if (storedAttemptId) {
+        try {
+          const progressData = await fetchAttemptProgress(storedAttemptId);
+          if (isMounted) {
+            initFromProgress(progressData);
+            setIsLoading(false);
+          }
+          return;
+        } catch {
+          clearStoredAttemptId(testId!);
+        }
+      }
+
       try {
         const startData = await startTestAttempt(testId!);
+        setStoredAttemptId(testId!, startData.attemptId);
         if (isMounted) {
           initFromStart(startData);
           setIsLoading(false);
@@ -61,18 +113,14 @@ export function TestRunnerPage() {
       } catch (err: unknown) {
         const apiErr = toApiError(err);
 
-        // If attempt is already in-progress, resume from progress
         if (apiErr.code === "ATTEMPT_IN_PROGRESS" || apiErr.status === 409) {
-          try {
-            const progressData = await fetchAttemptProgress(testId!);
-            if (isMounted) {
-              initFromProgress(progressData);
-              setIsLoading(false);
-            }
-            return;
-          } catch {
-            // Fall through to error
+          if (isMounted) {
+            setLoadError(
+              "This test is already in progress in another tab. Return to that tab to keep answering.",
+            );
+            setIsLoading(false);
           }
+          return;
         }
 
         if (isMounted) {
@@ -92,14 +140,16 @@ export function TestRunnerPage() {
   const handleTimeUp = useCallback(async () => {
     try {
       await submitTestAttempt(true);
+      clearStoredAttemptId(testId!);
     } catch {
       // Handled in store
     }
-  }, [submitTestAttempt]);
+  }, [submitTestAttempt, testId]);
 
   const handleConfirmSubmit = async () => {
     try {
       await submitTestAttempt(false);
+      clearStoredAttemptId(testId!);
       setIsSubmitOpen(false);
     } catch (err: unknown) {
       const apiErr = toApiError(err);
@@ -109,8 +159,8 @@ export function TestRunnerPage() {
 
   if (isInvalidId) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-background p-6">
-        <div className="mx-auto max-w-md rounded-xl border border-danger/20 bg-danger-bg p-6 text-center text-danger">
+      <div className="flex h-dvh flex-col items-center justify-center bg-background p-6">
+        <div className="mx-auto max-w-md rounded-xl border border-danger/25 bg-danger-bg p-8 text-center text-danger">
           <WarningCircle weight="bold" className="mx-auto size-10" />
           <h2 className="mt-3 font-serif text-lg font-semibold">Invalid Test Identifier</h2>
           <p className="mt-2 text-sm leading-relaxed">The test identifier provided in the URL is invalid.</p>
@@ -126,7 +176,7 @@ export function TestRunnerPage() {
 
   if (isLoading) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-background p-6">
+      <div className="flex h-dvh flex-col items-center justify-center bg-background p-6">
         <SpinnerGap className="size-8 animate-spin text-muted-foreground" />
         <p className="mt-4 font-mono text-sm text-muted-foreground">Preparing your test paper...</p>
       </div>
@@ -135,8 +185,8 @@ export function TestRunnerPage() {
 
   if (loadError) {
     return (
-      <div className="flex h-screen flex-col items-center justify-center bg-background p-6">
-        <div className="mx-auto max-w-md rounded-xl border border-danger/20 bg-danger-bg p-6 text-center text-danger">
+      <div className="flex h-dvh flex-col items-center justify-center bg-background p-6">
+        <div className="mx-auto max-w-md rounded-xl border border-danger/25 bg-danger-bg p-8 text-center text-danger">
           <WarningCircle weight="bold" className="mx-auto size-10" />
           <h2 className="mt-3 font-serif text-lg font-semibold">Unable to Start Test</h2>
           <p className="mt-2 text-sm leading-relaxed">{loadError}</p>
@@ -154,9 +204,9 @@ export function TestRunnerPage() {
   // Submission Complete View
   if (submitResult) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-background p-6">
-        <div className="mx-auto max-w-md rounded-xl border border-border bg-card p-8 text-center shadow-sm">
-          <CheckCircle weight="fill" className="mx-auto size-12 text-green-600" />
+      <div className="flex min-h-dvh flex-col items-center justify-center bg-background p-6">
+        <div className="mx-auto max-w-md rounded-xl border border-border bg-card p-8 text-center">
+          <CheckCircle weight="fill" className="mx-auto size-12 text-primary" />
           <h2 className="mt-4 font-serif text-2xl text-foreground">Test Completed</h2>
           <p className="mt-2 text-sm text-muted-foreground">
             {submitResult.isAutoSubmitted
@@ -165,19 +215,36 @@ export function TestRunnerPage() {
           </p>
 
           {submitResult.isFlagged && (
-            <div className="mt-4 rounded-lg border border-red-500/30 bg-red-500/10 p-3 text-xs font-semibold text-red-600">
-              🚩 Flagged Attempt — 3 or more proctoring violations recorded. Result is excluded from public leaderboards.
+            <div className="mt-4 flex items-start gap-2 rounded-lg border border-danger/25 bg-danger-bg p-3 text-xs font-semibold text-danger">
+              <Flag weight="fill" className="mt-0.5 size-4 shrink-0" aria-hidden />
+              <span>Flagged attempt — 3 or more proctoring violations recorded. Result is excluded from public leaderboards.</span>
             </div>
           )}
 
           <div className="mt-6 rounded-lg border border-border bg-muted/20 p-4">
-            <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+            <span className="font-mono text-xs tracking-wider text-muted-foreground">
               Final Score
             </span>
             <div className="mt-1 font-mono text-3xl font-bold text-foreground">
               {submitResult.score} <span className="text-sm font-normal text-muted-foreground">/ {submitResult.maxScore}</span>
             </div>
           </div>
+
+          {user?.isGuest && (
+            <div className="mt-6 rounded-xl border border-primary/30 bg-primary/5 p-4 text-left">
+              <p className="font-semibold text-sm text-foreground">Save your score to a permanent account</p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                You completed this test as guest <strong className="text-foreground">{user.nickname}</strong>. Create an account to preserve this attempt on your permanent record and appear on the leaderboard!
+              </p>
+              <Button
+                size="sm"
+                className="mt-3 w-full"
+                onClick={() => openAuthDialog("register")}
+              >
+                Save to Permanent Account
+              </Button>
+            </div>
+          )}
 
           <div className="mt-8 flex flex-col gap-3">
             <Button asChild className="gap-2">
@@ -201,7 +268,7 @@ export function TestRunnerPage() {
   const isMarked = activeQuestion ? markedForReview.includes(activeQuestion.id) : false;
 
   return (
-    <div className="flex h-screen flex-col overflow-hidden bg-background">
+    <div className="flex h-dvh flex-col overflow-hidden bg-background">
       {/* Top Runner Header */}
       <RunnerHeader onSubmitClick={() => setIsSubmitOpen(true)} onTimeUp={handleTimeUp} />
 
@@ -213,10 +280,10 @@ export function TestRunnerPage() {
           </span>
           {activeQuestion && (
             <>
-              <Badge variant="outline" className="text-[10px] uppercase">
+              <Badge variant="outline" className="text-[10px]">
                 {activeQuestion.type}
               </Badge>
-              <Badge variant="secondary" className="text-[10px] uppercase">
+              <Badge variant="secondary" className="text-[10px]">
                 {activeQuestion.topic}
               </Badge>
               <span className="hidden font-mono text-xs text-muted-foreground sm:inline">
@@ -234,7 +301,7 @@ export function TestRunnerPage() {
               onClick={() => toggleMarkForReview(activeQuestion.id)}
               className={`h-7 gap-1 px-2.5 font-mono text-xs ${
                 isMarked
-                  ? "text-yellow-600 hover:text-yellow-700 bg-yellow-50"
+                  ? "bg-primary/8 text-primary hover:bg-primary/10"
                   : "text-muted-foreground hover:text-foreground"
               }`}
             >

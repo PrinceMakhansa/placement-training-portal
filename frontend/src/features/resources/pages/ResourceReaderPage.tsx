@@ -73,7 +73,7 @@ function renderInlineMarkdown(text: string): React.ReactNode {
       return (
         <code
           key={idx}
-          className="rounded-md border border-border/70 bg-muted/80 px-1.5 py-0.5 font-mono text-xs font-medium text-primary"
+          className="rounded-md border border-inner-line bg-secondary px-1.5 py-0.5 font-mono text-xs font-medium text-primary"
         >
           {part.slice(1, -1)}
         </code>
@@ -125,9 +125,9 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
   };
 
   return (
-    <div className="my-5 overflow-hidden rounded-xl border border-border bg-card shadow-xs">
-      <div className="flex items-center justify-between border-b border-border/70 bg-muted/60 px-4 py-2">
-        <span className="font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+    <div className="my-5 overflow-hidden rounded-xl border border-border bg-card ">
+      <div className="flex items-center justify-between border-b border-inner-line bg-secondary px-4 py-2">
+        <span className="font-mono text-xs font-semibold tracking-wider text-muted-foreground">
           {lang || "code"}
         </span>
         <button
@@ -138,8 +138,8 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
         >
           {copied ? (
             <>
-              <Check weight="bold" className="size-3.5 text-emerald-500" />
-              <span className="text-emerald-600 dark:text-emerald-400">
+              <Check weight="bold" className="size-3.5 text-primary" />
+              <span className="text-primary">
                 Copied!
               </span>
             </>
@@ -151,7 +151,7 @@ function CodeBlock({ lang, code }: { lang: string; code: string }) {
           )}
         </button>
       </div>
-      <pre className="overflow-x-auto p-4 font-mono text-xs md:text-sm leading-relaxed bg-muted/30 text-foreground">
+      <pre className="overflow-x-auto p-4 font-mono text-xs md:text-sm leading-relaxed bg-secondary text-foreground">
         <code>{code}</code>
       </pre>
     </div>
@@ -174,35 +174,35 @@ function CalloutCard({
 }) {
   const config = {
     note: {
-      border: "border-sky-500/30",
-      bg: "bg-sky-500/10",
-      text: "text-sky-700 dark:text-sky-300",
-      icon: <Info weight="bold" className="size-4 shrink-0 text-sky-500" />,
+      border: "border-primary/20",
+      bg: "bg-primary/8",
+      text: "text-primary",
+      icon: <Info weight="bold" className="size-4 shrink-0 text-primary" />,
     },
     tip: {
-      border: "border-emerald-500/30",
-      bg: "bg-emerald-500/10",
-      text: "text-emerald-700 dark:text-emerald-300",
+      border: "border-primary/20",
+      bg: "bg-primary/8",
+      text: "text-primary",
       icon: (
-        <Lightbulb weight="bold" className="size-4 shrink-0 text-emerald-500" />
+        <Lightbulb weight="bold" className="size-4 shrink-0 text-primary" />
       ),
     },
     warning: {
-      border: "border-amber-500/30",
-      bg: "bg-amber-500/10",
-      text: "text-amber-800 dark:text-amber-300",
+      border: "border-border",
+      bg: "bg-secondary",
+      text: "text-muted-foreground",
       icon: (
-        <Warning weight="bold" className="size-4 shrink-0 text-amber-500" />
+        <Warning weight="bold" className="size-4 shrink-0 text-muted-foreground" />
       ),
     },
     important: {
-      border: "border-purple-500/30",
-      bg: "bg-purple-500/10",
-      text: "text-purple-700 dark:text-purple-300",
+      border: "border-border",
+      bg: "bg-secondary",
+      text: "text-primary",
       icon: (
         <BookmarkSimple
           weight="bold"
-          className="size-4 shrink-0 text-purple-500"
+          className="size-4 shrink-0 text-primary"
         />
       ),
     },
@@ -216,11 +216,11 @@ function CalloutCard({
         config.bg
       )}
     >
-      <div className="flex items-center gap-2 font-mono text-xs font-semibold uppercase tracking-wider">
+      <div className="flex items-center gap-2 font-mono text-xs font-semibold tracking-wider">
         {config.icon}
         <span className={config.text}>{title}</span>
       </div>
-      <div className="space-y-1.5 text-foreground/90 text-sm leading-relaxed pl-6">
+      <div className="space-y-1.5 text-body text-sm leading-relaxed pl-6">
         {lines.map((line, idx) => (
           <p key={idx}>{renderInlineMarkdown(line)}</p>
         ))}
@@ -277,7 +277,7 @@ function MarkdownRenderer({ content }: { content: string }) {
     // Horizontal rules
     if (/^(---|___|\*\*\*)$/.test(rawLine.trim())) {
       elements.push(
-        <hr key={`hr-${i}`} className="my-6 border-border/80" />
+        <hr key={`hr-${i}`} className="my-6 border-border" />
       );
       i++;
       continue;
@@ -286,48 +286,48 @@ function MarkdownRenderer({ content }: { content: string }) {
     // Headings
     if (rawLine.startsWith("#### ")) {
       elements.push(
-        <h4
-          key={`h4-${i}`}
+        <h5
+          key={`h5-${i}`}
           className="font-serif text-base font-semibold text-foreground mt-5 mb-2"
         >
           {renderInlineMarkdown(rawLine.slice(5))}
-        </h4>
+        </h5>
       );
       i++;
       continue;
     }
     if (rawLine.startsWith("### ")) {
       elements.push(
-        <h3
-          key={`h3-${i}`}
+        <h4
+          key={`h4-${i}`}
           className="font-serif text-lg md:text-xl font-semibold text-foreground mt-6 mb-2"
         >
           {renderInlineMarkdown(rawLine.slice(4))}
-        </h3>
+        </h4>
       );
       i++;
       continue;
     }
     if (rawLine.startsWith("## ")) {
       elements.push(
-        <h2
-          key={`h2-${i}`}
+        <h3
+          key={`h3-${i}`}
           className="font-serif text-xl md:text-2xl font-semibold text-foreground mt-8 mb-3 border-b border-border/60 pb-1.5"
         >
           {renderInlineMarkdown(rawLine.slice(3))}
-        </h2>
+        </h3>
       );
       i++;
       continue;
     }
     if (rawLine.startsWith("# ")) {
       elements.push(
-        <h1
-          key={`h1-${i}`}
+        <h2
+          key={`h2-${i}`}
           className="font-serif text-2xl md:text-3xl font-bold text-foreground mt-9 mb-4 border-b border-border pb-2"
         >
           {renderInlineMarkdown(rawLine.slice(2))}
-        </h1>
+        </h2>
       );
       i++;
       continue;
@@ -405,7 +405,7 @@ function MarkdownRenderer({ content }: { content: string }) {
       elements.push(
         <blockquote
           key={`quote-${i}`}
-          className="my-4 border-l-4 border-primary/60 bg-muted/30 px-4 py-2.5 italic text-muted-foreground rounded-r-md text-sm leading-relaxed"
+          className="my-4 border-l-4 border-primary/60 bg-secondary px-4 py-2.5 italic text-muted-foreground rounded-r-md text-sm leading-relaxed"
         >
           {quoteLines.map((ql, qIdx) => (
             <p key={qIdx}>{renderInlineMarkdown(ql)}</p>
@@ -445,10 +445,10 @@ function MarkdownRenderer({ content }: { content: string }) {
       elements.push(
         <div
           key={`table-${i}`}
-          className="my-5 overflow-x-auto rounded-xl border border-border shadow-xs"
+          className="my-5 overflow-x-auto rounded-xl border border-border "
         >
           <table className="w-full border-collapse text-left text-xs md:text-sm">
-            <thead className="bg-muted/70 text-foreground font-mono text-xs uppercase tracking-wider">
+            <thead className="bg-secondary text-foreground font-mono text-xs tracking-wider">
               <tr>
                 {headerCells.map((h, hIdx) => (
                   <th
@@ -462,7 +462,7 @@ function MarkdownRenderer({ content }: { content: string }) {
             </thead>
             <tbody className="divide-y divide-border/60">
               {rows.map((row, rIdx) => (
-                <tr key={rIdx} className="hover:bg-muted/30 transition-colors">
+                <tr key={rIdx} className="hover:bg-secondary transition-colors">
                   {row.map((cell, cIdx) => (
                     <td key={cIdx} className="px-4 py-2.5">
                       {renderInlineMarkdown(cell)}
@@ -487,7 +487,7 @@ function MarkdownRenderer({ content }: { content: string }) {
       elements.push(
         <ul
           key={`ul-${i}`}
-          className="my-3 list-disc space-y-1.5 pl-6 text-sm text-foreground/90 leading-relaxed"
+          className="my-3 list-disc space-y-1.5 pl-6 text-sm text-body leading-relaxed"
         >
           {listItems.map((item, idx) => (
             <li key={idx}>{renderInlineMarkdown(item)}</li>
@@ -507,7 +507,7 @@ function MarkdownRenderer({ content }: { content: string }) {
       elements.push(
         <ol
           key={`ol-${i}`}
-          className="my-3 list-decimal space-y-1.5 pl-6 text-sm text-foreground/90 leading-relaxed"
+          className="my-3 list-decimal space-y-1.5 pl-6 text-sm text-body leading-relaxed"
         >
           {listItems.map((item, idx) => (
             <li key={idx}>{renderInlineMarkdown(item)}</li>
@@ -537,7 +537,7 @@ function MarkdownRenderer({ content }: { content: string }) {
     elements.push(
       <p
         key={`p-${i}`}
-        className="my-3 text-sm md:text-base leading-relaxed text-foreground/90"
+        className="my-3 text-sm md:text-base leading-relaxed text-body"
       >
         {renderInlineMarkdown(paraLines.join(" "))}
       </p>
@@ -735,12 +735,12 @@ export function ResourceReaderPage() {
         aria-hidden="true"
       >
         <div
-          className="h-full bg-primary transition-all duration-150 ease-out"
+          className="h-full bg-primary transition-[border-color,background-color,color,box-shadow] duration-150 ease-out"
           style={{ width: `${progressPercent}%` }}
         />
       </div>
 
-      <AppShell className="max-w-4xl py-10 space-y-8">
+      <AppShell className="max-w-[900px] py-14 space-y-9">
         {/* Top Navigation & Back Link */}
         <div className="flex items-center justify-between">
           <Button
@@ -751,7 +751,7 @@ export function ResourceReaderPage() {
           >
             <Link to="/resources">
               <ArrowLeft weight="bold" className="size-4" />
-              <span>Back to Resources</span>
+              <span>Back to resources</span>
             </Link>
           </Button>
 
@@ -761,7 +761,7 @@ export function ResourceReaderPage() {
               variant="outline"
               size="sm"
               onClick={() => setIsDeleteDialogOpen(true)}
-              className="text-destructive border-destructive/30 hover:bg-destructive/10 hover:border-destructive/60 cursor-pointer gap-1.5"
+              className="gap-1.5 border-danger/25 text-danger hover:bg-danger-bg"
             >
               <Trash weight="bold" className="size-4" />
               <span>Delete Resource</span>
@@ -780,8 +780,8 @@ export function ResourceReaderPage() {
           </div>
         ) : isInvalidId || error || !resource ? (
           /* Error or 404 State */
-          <div className="rounded-2xl border border-destructive/20 bg-destructive/10 p-8 text-center space-y-4">
-            <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-destructive/15 text-destructive">
+          <div className="border-y border-danger/25 bg-danger-bg/40 px-6 py-12 text-center space-y-4">
+            <div className="mx-auto flex size-12 items-center justify-center rounded-lg bg-danger/10 text-danger">
               <WarningCircle weight="bold" className="size-6" />
             </div>
             <div className="space-y-1">
@@ -799,7 +799,7 @@ export function ResourceReaderPage() {
               <Button asChild>
                 <Link to="/resources" className="gap-2">
                   <ArrowLeft weight="bold" className="size-4" />
-                  <span>Back to Resources</span>
+                  <span>Back to resources</span>
                 </Link>
               </Button>
             </div>
@@ -808,7 +808,7 @@ export function ResourceReaderPage() {
           /* Resource Detail Body */
           <div className="space-y-8">
             {/* Metadata Header */}
-            <div className="space-y-4 border-b border-border/70 pb-6">
+            <div className="space-y-4 border-b border-inner-line pb-6">
               {/* Badges row */}
               <div className="flex flex-wrap items-center gap-2">
                 {topicColor && (
@@ -825,12 +825,12 @@ export function ResourceReaderPage() {
                 )}
 
                 {resource.format === "markdown" ? (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/50 px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-inner-line bg-secondary px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
                     <FileText weight="bold" className="size-3.5" />
                     <span>Study Notes</span>
                   </span>
                 ) : (
-                  <span className="inline-flex items-center gap-1 rounded-full border border-border/70 bg-muted/50 px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
+                  <span className="inline-flex items-center gap-1 rounded-full border border-inner-line bg-secondary px-2.5 py-0.5 font-mono text-xs text-muted-foreground">
                     <ArrowSquareOut weight="bold" className="size-3.5" />
                     <span>External Link</span>
                   </span>
@@ -848,7 +848,7 @@ export function ResourceReaderPage() {
               </div>
 
               {/* Title */}
-              <h1 className="font-serif text-3xl md:text-4xl lg:text-5xl font-normal tracking-tight text-foreground leading-tight">
+              <h1 className="font-serif text-[clamp(38px,5vw,62px)] font-normal leading-[1.02] tracking-[-0.025em] text-foreground">
                 {resource.title}
               </h1>
 
@@ -883,8 +883,8 @@ export function ResourceReaderPage() {
 
             {/* Resumed Progress Banner */}
             {resource.format === "markdown" && initialProgress > 0 && (
-              <div className="flex items-center gap-2.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-4 py-2.5 text-xs text-emerald-800 dark:text-emerald-300">
-                <CheckCircle weight="fill" className="size-4 shrink-0 text-emerald-500" />
+              <div className="flex items-center gap-2.5 rounded-xl border border-primary/20 bg-primary/8 px-4 py-2.5 text-xs text-primary">
+                <CheckCircle weight="fill" className="size-4 shrink-0 text-primary" />
                 <span>
                   Resumed at <strong className="font-semibold">{initialProgress}% read</strong> from your last session.
                 </span>
@@ -898,7 +898,7 @@ export function ResourceReaderPage() {
               </div>
             ) : (
               /* External Link Launch Card */
-              <div className="rounded-2xl border border-border/80 bg-card p-6 md:p-8 shadow-xs space-y-6">
+              <div className="rounded-xl border border-border bg-card p-6 md:p-8  space-y-6">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                   <div className="flex items-center gap-3">
                     {domain ? (
@@ -917,7 +917,7 @@ export function ResourceReaderPage() {
                       </div>
                     )}
                     <div>
-                      <p className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+                      <p className="font-mono text-xs tracking-wider text-muted-foreground">
                         External Reference Guide
                       </p>
                       <p className="font-serif text-lg font-medium text-foreground">
@@ -938,8 +938,8 @@ export function ResourceReaderPage() {
                 </div>
 
                 {/* Full URL Bar */}
-                <div className="flex items-center justify-between gap-3 rounded-xl border border-border/70 bg-muted/40 p-3.5">
-                  <span className="font-mono text-xs text-foreground/90 truncate select-all">
+                <div className="flex items-center justify-between gap-3 rounded-xl border border-inner-line bg-secondary p-3.5">
+                  <span className="font-mono text-xs text-body truncate select-all">
                     {resource.url}
                   </span>
                   <button
@@ -952,9 +952,9 @@ export function ResourceReaderPage() {
                       <>
                         <Check
                           weight="bold"
-                          className="size-3.5 text-emerald-500"
+                          className="size-3.5 text-primary"
                         />
-                        <span className="text-emerald-600 dark:text-emerald-400">
+                        <span className="text-primary">
                           Copied!
                         </span>
                       </>
@@ -990,7 +990,7 @@ export function ResourceReaderPage() {
                       <>
                         <Check
                           weight="bold"
-                          className="size-4 text-emerald-500"
+                          className="size-4 text-primary"
                         />
                         <span>Link Copied</span>
                       </>

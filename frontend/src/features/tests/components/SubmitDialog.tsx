@@ -7,6 +7,7 @@ import {
   DialogFooter,
 } from "@/shared/ui/dialog";
 import { Button } from "@/shared/ui/button";
+import { WarningCircle } from "@phosphor-icons/react";
 import { useTestRunnerStore } from "../runner-store";
 
 export function SubmitDialog({
@@ -44,8 +45,9 @@ export function SubmitDialog({
               <strong className="text-foreground">{questions.length}</strong> questions.
             </p>
             {unansweredCount > 0 && (
-              <p className="text-amber-700 bg-amber-50 rounded p-2 text-xs">
-                ⚠️ You still have <strong>{unansweredCount} unanswered</strong> questions. Unanswered questions receive 0 points.
+              <p className="flex items-start gap-2 rounded bg-primary/8 p-2 text-xs text-primary">
+                <WarningCircle weight="bold" className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                <span>You still have <strong>{unansweredCount} unanswered</strong> questions. Unanswered questions receive 0 points.</span>
               </p>
             )}
             {reviewCount > 0 && (

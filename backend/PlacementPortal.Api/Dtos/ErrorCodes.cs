@@ -8,6 +8,8 @@ public static class ErrorCodes
     public const string Unauthorized = "UNAUTHORIZED";
     public const string Forbidden = "FORBIDDEN";
     public const string NicknameTaken = "NICKNAME_TAKEN";
+    public const string UsernameTaken = "USERNAME_TAKEN";
+    public const string GuestAccessRestricted = "GUEST_ACCESS_RESTRICTED";
     public const string Conflict = "CONFLICT";
     public const string TestExpired = "TEST_EXPIRED";
     public const string DuplicateReport = "DUPLICATE_REPORT";

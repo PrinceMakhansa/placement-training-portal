@@ -38,7 +38,7 @@ export function ResourceFilters({
   );
 
   return (
-    <div className="space-y-4 rounded-xl border border-border bg-card/60 p-4 shadow-sm">
+    <div className="space-y-4 border-y border-border py-4">
       {/* Search Bar & Sort Dropdown */}
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div className="relative flex-1">
@@ -51,7 +51,7 @@ export function ResourceFilters({
             placeholder="Search resources by title or keyword..."
             value={q}
             onChange={(e) => onSearchChange(e.target.value)}
-            className="pl-9 pr-8 bg-background"
+            className="pl-9 pr-8"
           />
           {q && (
             <button
@@ -68,7 +68,7 @@ export function ResourceFilters({
 
         {/* Sort Select */}
         <div className="flex items-center gap-2">
-          <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground shrink-0">
+          <span className="font-mono text-[12px] text-muted-foreground shrink-0">
             Sort by:
           </span>
           <div className="relative">
@@ -78,7 +78,7 @@ export function ResourceFilters({
                 onSortChange(e.target.value as "upvotes" | "newest")
               }
               aria-label="Sort resources"
-              className="appearance-none rounded-md border border-border bg-background py-1.5 pl-3 pr-8 text-xs font-medium text-foreground shadow-xs focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
+              className="appearance-none rounded-md border border-border bg-card py-1.5 pl-3 pr-8 text-xs font-medium text-foreground focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary cursor-pointer"
             >
               <option value="upvotes">Most Upvoted</option>
               <option value="newest">Newest</option>
@@ -93,7 +93,7 @@ export function ResourceFilters({
 
       {/* Topic Chips */}
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground mr-1 shrink-0">
+        <span className="font-mono text-[12px] text-muted-foreground mr-1 shrink-0">
           Topic:
         </span>
         <Button
@@ -101,7 +101,7 @@ export function ResourceFilters({
           size="sm"
           variant={!topic ? "default" : "outline"}
           onClick={() => onTopicChange(undefined)}
-          className={cn("h-7 text-xs rounded-full cursor-pointer", !topic && "shadow-xs")}
+          className={cn("h-8 text-xs rounded-lg cursor-pointer")}
         >
           All
         </Button>
@@ -115,8 +115,7 @@ export function ResourceFilters({
               variant={isSelected ? "default" : "outline"}
               onClick={() => onTopicChange(isSelected ? undefined : t.value)}
               className={cn(
-                "h-7 text-xs rounded-full cursor-pointer",
-                isSelected && "shadow-xs"
+                "h-8 text-xs rounded-lg cursor-pointer"
               )}
             >
               {t.label}
@@ -126,9 +125,9 @@ export function ResourceFilters({
       </div>
 
       {/* Format Toggle & Reset Action */}
-      <div className="flex flex-wrap items-center justify-between gap-3 pt-1 border-t border-border/50">
+      <div className="flex flex-wrap items-center justify-between gap-3 pt-4 border-t border-inner-line">
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground mr-1 shrink-0">
+          <span className="font-mono text-[12px] text-muted-foreground mr-1 shrink-0">
             Format:
           </span>
           {FORMAT_OPTIONS.map((opt) => {
@@ -149,7 +148,7 @@ export function ResourceFilters({
                       : opt.value
                   )
                 }
-                className={cn("h-7 text-xs rounded-full cursor-pointer")}
+                className={cn("h-8 text-xs rounded-lg cursor-pointer")}
               >
                 {opt.label}
               </Button>
@@ -163,7 +162,7 @@ export function ResourceFilters({
             variant="ghost"
             size="sm"
             onClick={onReset}
-            className="h-7 text-xs text-muted-foreground hover:text-foreground cursor-pointer gap-1"
+            className="h-8 text-xs text-muted-foreground hover:text-foreground cursor-pointer gap-1"
           >
             <X weight="bold" className="size-3" />
             Reset Filters

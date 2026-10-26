@@ -61,7 +61,7 @@ export function RunnerHeader({
   const isLowTime = secondsRemaining > 0 && secondsRemaining < 300;
 
   return (
-    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-card px-4 md:px-6">
+    <header className="flex h-14 shrink-0 items-center justify-between border-b border-border bg-background px-4 md:px-6">
       <div className="flex items-center gap-3">
         <Button
           variant="ghost"
@@ -82,28 +82,28 @@ export function RunnerHeader({
 
         <span className="text-border">/</span>
 
-        <span className="font-serif text-sm font-medium text-foreground">Practice Test</span>
-        <Badge variant={mode === "strict" ? "destructive" : "secondary"} className="uppercase font-mono text-[11px]">
+        <span className="font-serif text-[19px] text-foreground">Practice test</span>
+        <Badge variant={mode === "strict" ? "destructive" : "secondary"} className="font-mono text-[10.5px]">
           {mode}
         </Badge>
         {mode === "strict" && (
           <div
             className={`flex items-center gap-1 rounded-md border px-2 py-0.5 font-mono text-xs font-semibold ${
               isFlagged || violationCount >= 3
-                ? "border-red-500/40 bg-red-500/10 text-red-600 animate-pulse"
+                ? "border-danger/25 bg-danger-bg text-danger"
                 : violationCount > 0
-                ? "border-amber-500/40 bg-amber-500/10 text-amber-600"
+                ? "border-primary/20 bg-primary/8 text-primary"
                 : "border-border bg-muted/30 text-muted-foreground"
             }`}
           >
             {isFlagged || violationCount >= 3 ? (
               <>
-                <Flag weight="fill" className="size-3.5 text-red-600" />
+                <Flag weight="fill" className="size-3.5" />
                 <span>Flagged ({violationCount} violations)</span>
               </>
             ) : violationCount > 0 ? (
               <>
-                <ShieldWarning weight="fill" className="size-3.5 text-amber-600" />
+                <ShieldWarning weight="fill" className="size-3.5" />
                 <span>{violationCount}/3 violations</span>
               </>
             ) : (
@@ -127,7 +127,7 @@ export function RunnerHeader({
           )}
           {autosaveStatus === "saved" && (
             <>
-              <CheckCircle weight="fill" className="size-3.5 text-green-600" />
+              <CheckCircle weight="fill" className="size-3.5 text-primary" />
               <span>Saved</span>
             </>
           )}
@@ -143,8 +143,8 @@ export function RunnerHeader({
         <div
           className={`flex items-center gap-1.5 rounded-md border px-3 py-1 font-mono text-xs font-semibold ${
             isLowTime
-              ? "border-red-300 bg-red-50 text-red-700 animate-pulse"
-              : "border-border bg-muted/30 text-foreground"
+              ? "border-danger/30 bg-danger-bg text-danger"
+              : "border-border bg-card text-foreground"
           }`}
         >
           <Clock weight="bold" className="size-3.5" />

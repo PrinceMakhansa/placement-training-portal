@@ -4,15 +4,9 @@ import { loginAdmin } from "@/features/admin/api";
 import { useAdminStore } from "@/features/admin/stores/useAdminStore";
 import { toApiError } from "@/shared/api/errors";
 import { Button } from "@/shared/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/shared/ui/card";
 import { Input } from "@/shared/ui/input";
 import { Label } from "@/shared/ui/label";
+import { Reveal } from "@/shared/motion/Reveal";
 
 export function AdminLoginPage() {
   const navigate = useNavigate();
@@ -59,26 +53,38 @@ export function AdminLoginPage() {
   }
 
   return (
-    <div className="flex min-h-[calc(100vh-68px)] items-center justify-center px-4 py-12">
-      <Card className="w-full max-w-[420px] border-border bg-card shadow-xs">
-        <CardHeader className="space-y-1.5 pb-2">
-          <p className="font-mono text-xs uppercase tracking-[0.12em] text-muted-foreground">
-            Administration
+    <div className="mx-auto grid min-h-[calc(100svh-72px)] w-full max-w-[1200px] items-center gap-12 px-5 py-16 sm:px-8 lg:grid-cols-[1fr_420px] lg:gap-24">
+      <div>
+        <Reveal className="border-t border-foreground pt-6">
+          <p className="font-mono text-[13px] text-primary">Administration</p>
+        </Reveal>
+        <Reveal index={1}>
+          <h1 className="mt-4 max-w-[9ch] font-serif text-[clamp(56px,8vw,100px)] leading-[0.92] tracking-[-0.03em]">
+            Admin <em className="italic">portal.</em>
+          </h1>
+        </Reveal>
+        <Reveal index={2}>
+          <p className="mt-6 max-w-[40ch] text-[17px] leading-[1.6] text-body">
+            Sign in to manage the question bank and the resource library.
           </p>
-          <CardTitle className="font-serif text-3xl font-medium tracking-[-0.02em] text-foreground">
-            Admin Portal
-          </CardTitle>
-          <CardDescription className="text-sm text-muted-foreground">
-            Sign in to manage the question bank and portal resources.
-          </CardDescription>
-        </CardHeader>
+        </Reveal>
+        <Reveal index={3}>
+          <p className="mt-10 font-mono text-[12.5px] text-muted-foreground">
+            Restricted area · activity is tied to the admin session
+          </p>
+        </Reveal>
+      </div>
 
-        <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+      <Reveal index={2}>
+        <div className="rounded-xl border border-border bg-card p-7 sm:p-8">
+          <p className="font-mono text-[12.5px] text-muted-foreground">
+            Sign in
+          </p>
+          <form onSubmit={handleSubmit} className="mt-5 space-y-5">
             {error && (
               <div
                 role="alert"
-                className="rounded-md border border-danger/20 bg-danger-bg px-3.5 py-2.5 text-sm text-danger"
+                className="border-l-2 border-danger bg-danger-bg px-3.5 py-2.5 text-sm text-danger"
               >
                 {error}
               </div>
@@ -87,7 +93,7 @@ export function AdminLoginPage() {
             <div className="space-y-2">
               <Label
                 htmlFor="admin-username"
-                className="font-mono text-xs uppercase tracking-[0.08em] text-foreground"
+                className="font-mono text-[11.5px] text-muted-foreground"
               >
                 Username
               </Label>
@@ -107,7 +113,7 @@ export function AdminLoginPage() {
             <div className="space-y-2">
               <Label
                 htmlFor="admin-password"
-                className="font-mono text-xs uppercase tracking-[0.08em] text-foreground"
+                className="font-mono text-[11.5px] text-muted-foreground"
               >
                 Password
               </Label>
@@ -123,16 +129,12 @@ export function AdminLoginPage() {
               />
             </div>
 
-            <Button
-              type="submit"
-              disabled={isLoading}
-              className="mt-2 w-full font-sans font-medium"
-            >
+            <Button type="submit" disabled={isLoading} className="w-full">
               {isLoading ? "Signing in..." : "Sign in"}
             </Button>
           </form>
-        </CardContent>
-      </Card>
+        </div>
+      </Reveal>
     </div>
   );
 }

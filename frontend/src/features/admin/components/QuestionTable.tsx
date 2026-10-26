@@ -50,9 +50,9 @@ export function QuestionTable({
 
   return (
     <div className="space-y-4">
-      <div className="rounded-xl border border-border bg-card overflow-x-auto shadow-sm">
+      <div className="rounded-xl border border-border bg-card overflow-x-auto">
         <table className="w-full text-left text-sm">
-          <thead className="border-b border-border bg-muted/40 font-mono text-xs uppercase text-muted-foreground">
+          <thead className="border-b border-border bg-secondary font-mono text-[11.5px] text-muted-foreground">
             <tr>
               <th className="py-3 px-4">Title</th>
               <th className="py-3 px-4">Topic</th>
@@ -84,7 +84,7 @@ export function QuestionTable({
                   <td className="py-3 px-4">
                     <span
                       className={cn(
-                        "rounded-full px-2 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.04em]",
+                        "rounded-full px-2 py-0.5 font-mono text-[11px] font-medium text-muted-foreground",
                         pastel.bg,
                         pastel.fg
                       )}
@@ -106,10 +106,10 @@ export function QuestionTable({
                       className={cn(
                         "text-[11px] capitalize",
                         q.status === "approved"
-                          ? "border-success/30 text-success bg-success-bg"
+                          ? "border-primary/20 text-primary bg-primary/8"
                           : q.status === "rejected"
-                          ? "border-destructive/30 text-destructive bg-destructive/10"
-                          : "border-warning/30 text-warning bg-warning-bg"
+                          ? "border-danger/25 text-danger bg-danger-bg"
+                          : "border-border text-muted-foreground bg-secondary"
                       )}
                     >
                       {q.status}
@@ -130,7 +130,7 @@ export function QuestionTable({
                         variant="ghost"
                         size="sm"
                         onClick={() => setDeletingId(q.id)}
-                        className="h-8 w-8 p-0 text-destructive hover:bg-destructive/10"
+                        className="h-8 w-8 p-0 text-destructive hover:bg-danger-bg"
                         title="Delete question"
                       >
                         <Trash weight="bold" className="size-4" />
@@ -161,7 +161,7 @@ export function QuestionTable({
           </DialogHeader>
 
           {deleteError && (
-            <div className="flex items-start gap-2 rounded-md bg-destructive/10 p-3 text-xs text-destructive">
+            <div className="flex items-start gap-2 rounded-md bg-danger-bg p-3 text-xs text-destructive">
               <WarningCircle weight="bold" className="size-4 shrink-0 mt-0.5" />
               <span>{deleteError}</span>
             </div>

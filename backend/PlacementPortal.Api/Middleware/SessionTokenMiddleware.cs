@@ -16,6 +16,7 @@ public sealed class SessionTokenMiddleware(RequestDelegate next, ILogger<Session
     private static readonly (string Method, string Path)[] AnonymousRoutes =
     [
         ("POST", "/api/v1/session"),
+        ("POST", "/api/v1/session/guest"),
         ("GET", "/api/v1/health")
     ];
 
@@ -64,14 +65,20 @@ public sealed class SessionTokenMiddleware(RequestDelegate next, ILogger<Session
     private static bool IsAnonymous(HttpContext context)
     {
         var path = context.Request.Path;
+        var pathValue = path.Value ?? string.Empty;
+
+        // Upgrade requires a valid session token, so it is NOT anonymous
+        if (string.Equals(context.Request.Method, "POST", StringComparison.OrdinalIgnoreCase) &&
+            string.Equals(pathValue, "/api/v1/auth/user/upgrade", StringComparison.OrdinalIgnoreCase))
+        {
+            return false;
+        }
 
         if (path.StartsWithSegments("/api/v1/auth", StringComparison.OrdinalIgnoreCase) ||
             path.StartsWithSegments("/api/v1/admin", StringComparison.OrdinalIgnoreCase))
         {
             return true;
         }
-
-        var pathValue = path.Value ?? string.Empty;
 
         foreach (var route in AnonymousRoutes)
         {

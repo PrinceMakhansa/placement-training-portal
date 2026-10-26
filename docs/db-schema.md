@@ -22,6 +22,7 @@ Allows adding topics later without a migration. Validated against this list in a
 | `coding` | Technical |
 | `interview-prep` | Technical |
 | `system-design` | Technical |
+| `cs-fundamentals` | Technical |
 
 Mock interviews use the subset: `interview-prep`, `system-design`, `dsa`.
 

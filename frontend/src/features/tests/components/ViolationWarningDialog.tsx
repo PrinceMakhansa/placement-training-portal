@@ -33,7 +33,7 @@ export function ViolationWarningDialog() {
   return (
     <Dialog open={true} onOpenChange={() => {}}>
       <DialogContent
-        className="max-w-md border-border bg-card shadow-xl"
+        className="max-w-md border-border bg-card"
         onPointerDownOutside={(e) => e.preventDefault()}
         onEscapeKeyDown={(e) => e.preventDefault()}
       >
@@ -42,10 +42,10 @@ export function ViolationWarningDialog() {
             <div
               className={`flex size-10 items-center justify-center rounded-full ${
                 isFinalStrike
-                  ? "bg-red-500/10 text-red-600"
+                  ? "bg-danger-bg text-danger"
                   : isSecondStrike
-                  ? "bg-amber-500/10 text-amber-600"
-                  : "bg-yellow-500/10 text-yellow-600"
+                  ? "bg-primary/8 text-primary"
+                  : "bg-primary/8 text-primary"
               }`}
             >
               {isFinalStrike ? (
@@ -64,7 +64,7 @@ export function ViolationWarningDialog() {
                   ? `Urgent Warning (${count}/3 Violations)`
                   : `Proctoring Warning (${count}/3 Violations)`}
               </DialogTitle>
-              <span className="font-mono text-xs uppercase tracking-wider text-muted-foreground">
+              <span className="font-mono text-xs tracking-wider text-muted-foreground">
                 Trigger: {type}
               </span>
             </div>
@@ -72,18 +72,18 @@ export function ViolationWarningDialog() {
 
           <DialogDescription className="space-y-3 pt-3 text-sm leading-relaxed text-muted-foreground">
             {isFinalStrike ? (
-              <p className="rounded-lg border border-red-500/20 bg-red-500/5 p-3 text-red-700 dark:text-red-400">
+              <p className="rounded-lg border border-danger/25 bg-danger-bg p-3 text-danger">
                 You have reached <strong>3 violations</strong>. This attempt has been permanently
                 flagged and disqualified from the public leaderboard. You may still finish and submit
                 your test for practice.
               </p>
             ) : isSecondStrike ? (
-              <p className="rounded-lg border border-amber-500/20 bg-amber-500/5 p-3 text-amber-800 dark:text-amber-300">
+              <p className="rounded-lg border border-primary/20 bg-primary/8 p-3 text-primary">
                 This is your <strong>second strike</strong>. One more violation will immediately flag
                 your attempt and disqualify you from all placement leaderboards.
               </p>
             ) : (
-              <p className="rounded-lg border border-yellow-500/20 bg-yellow-500/5 p-3 text-yellow-800 dark:text-yellow-300">
+              <p className="rounded-lg border border-primary/20 bg-primary/8 p-3 text-primary">
                 A proctoring violation was recorded. Switching browser tabs, leaving fullscreen,
                 and copy/pasting are strictly prohibited in Strict Mode.
               </p>

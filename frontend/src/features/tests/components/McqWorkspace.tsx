@@ -32,7 +32,7 @@ export function McqWorkspace({ question }: { question: SanitizedQuestion }) {
   return (
     <div className="flex-1 overflow-y-auto bg-background p-6 md:p-10">
       <div className="mx-auto max-w-2xl rounded-xl border border-border bg-card p-6 md:p-8">
-        <h2 className="font-serif text-xl leading-relaxed text-foreground md:text-2xl">
+        <h2 className="text-[22px] font-medium leading-[1.45] text-foreground md:text-[24px]">
           {question.statement}
         </h2>
 
@@ -46,15 +46,15 @@ export function McqWorkspace({ question }: { question: SanitizedQuestion }) {
                 onClick={() => selectOption(question.id, idx)}
                 className={`flex w-full items-center gap-4 rounded-lg border p-4 text-left transition-all ${
                   isSelected
-                    ? "border-foreground bg-muted/30 shadow-sm"
-                    : "border-border hover:border-foreground/30 hover:bg-muted/10"
+                    ? "border-primary bg-primary/8"
+                    : "border-border hover:border-primary/30 hover:bg-secondary"
                 }`}
               >
                 <div
                   className={`flex size-7 shrink-0 items-center justify-center rounded font-mono text-xs font-semibold ${
                     isSelected
-                      ? "bg-foreground text-background"
-                      : "bg-muted text-muted-foreground"
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-secondary text-muted-foreground"
                   }`}
                 >
                   {OPTION_LETTERS[idx] ?? idx + 1}

@@ -28,7 +28,8 @@ PlacePrep — Student Placement Training Portal. .NET semester project (Semester
 - **Database**: PostgreSQL (Npgsql + EF Core + snake_case naming convention)
 - **Session persistence**: localStorage token (GUID), sent as `X-Session-Token` header
 - **Admin auth**: seeded admin user (env credentials, BCrypt) + JWT bearer
-- **Code execution**: Piston API (external, sandboxed) — never execute user code on our backend
+- **Code execution**: OnlineCompiler.io (Piston-v2 compatible, key in env) primary + Wandbox fallback; fall back only on infrastructure failures, never compile/runtime errors or wrong answers
+- **Code execution scope**: Python + JavaScript only; never execute user code on our backend; config lives in `CodeExecution:*`
 - **Subjective scoring**: Out of scope — mock interviews are self-evaluated by design
 - **Frontend language**: TypeScript (.tsx only)
 - **UI library**: shadcn/ui + Tailwind CSS v4

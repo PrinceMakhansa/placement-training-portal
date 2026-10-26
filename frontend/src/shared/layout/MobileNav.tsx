@@ -15,6 +15,7 @@ const FOCUSABLE = 'a[href], button:not([disabled])';
 
 export function MobileNav({ open, onClose, marketing = false }: MobileNavProps) {
   const containerRef = useRef<HTMLDivElement>(null);
+  const user = useSessionStore((state) => state.user);
 
   useEffect(() => {
     if (!open) {
@@ -57,22 +58,22 @@ export function MobileNav({ open, onClose, marketing = false }: MobileNavProps) 
       ref={containerRef}
       id="site-menu"
       onKeyDown={handleKeyDown}
-      className="nav-panel-in absolute inset-x-0 top-full z-40 h-[calc(100svh-68px)] overflow-y-auto bg-card lg:hidden"
+      className="nav-panel-in absolute inset-x-0 top-full z-40 h-[calc(100svh-72px)] overflow-y-auto border-b border-border bg-background lg:hidden"
     >
-      <div className="mx-auto w-full max-w-[1120px] px-5 pb-8 pt-4">
+      <div className="mx-auto w-full max-w-[1200px] px-5 pb-10 pt-5">
         {marketing ? (
-          <div className="mb-6 flex flex-col gap-1">
+          <div className="mb-6 flex flex-col gap-1 border-b border-border pb-5">
             <a
               href="#how"
               onClick={onClose}
-              className="flex h-10 items-center text-[15px] font-medium text-foreground"
+              className="flex h-11 items-center font-serif text-[22px] text-foreground"
             >
               How it works
             </a>
             <a
               href="#faq"
               onClick={onClose}
-              className="flex h-10 items-center text-[15px] font-medium text-foreground"
+              className="flex h-11 items-center font-serif text-[22px] text-foreground"
             >
               FAQ
             </a>
@@ -155,7 +156,7 @@ export function MobileNav({ open, onClose, marketing = false }: MobileNavProps) 
           ))}
         </div>
 
-        {marketing ? null : <MobileAccount onClose={onClose} />}
+        {marketing && !user ? null : <MobileAccount onClose={onClose} />}
       </div>
     </div>
   );
@@ -164,11 +165,21 @@ export function MobileNav({ open, onClose, marketing = false }: MobileNavProps) 
 function MobileAccount({ onClose }: { onClose: () => void }) {
   const user = useSessionStore((state) => state.user);
   const logout = useSessionStore((state) => state.logout);
-  const openModal = useSessionStore((state) => state.openModal);
+  const openAuthDialog = useSessionStore((state) => state.openAuthDialog);
 
-  function handleSetNickname() {
+  function handleGuestPractice() {
     onClose();
-    openModal();
+    openAuthDialog("guest");
+  }
+
+  function handleSignIn() {
+    onClose();
+    openAuthDialog("login");
+  }
+
+  function handleSaveAccount() {
+    onClose();
+    openAuthDialog("register");
   }
 
   function handleLogout() {
@@ -179,45 +190,91 @@ function MobileAccount({ onClose }: { onClose: () => void }) {
   return (
     <div className="mt-7 rounded-lg bg-secondary p-4">
       {user ? (
-        <>
-          <div className="flex items-center justify-between gap-3">
-            <span className="truncate text-[14px] font-medium text-foreground">
-              {user.nickname}
-            </span>
-            <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-warning">
-              <Flame weight="bold" aria-hidden className="size-3.5" />
-              {user.currentStreak ?? 0} day streak
-            </span>
-          </div>
-          <div className="mt-3 flex items-center gap-4">
-            <Link
-              to="/admin/questions"
-              onClick={onClose}
-              className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Admin
-            </Link>
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
-            >
-              Log out
-            </button>
-          </div>
-        </>
+        user.isGuest ? (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <span className="truncate text-[14px] font-medium text-foreground">
+                <span className="text-muted-foreground font-normal">Guest: </span>
+                {user.nickname}
+              </span>
+              <span className="rounded bg-muted px-2 py-0.5 text-xs text-muted-foreground">
+                This Tab Only
+              </span>
+            </div>
+            <div className="mt-3 flex flex-col gap-2">
+              <button
+                type="button"
+                onClick={handleSaveAccount}
+                className="h-9 w-full rounded-lg bg-primary text-[13.5px] font-medium text-primary-foreground transition-colors hover:bg-primary-hover active:scale-[0.99]"
+              >
+                Save Account (Keep Attempts)
+              </button>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="h-9 w-full rounded-lg border border-border text-[13px] font-medium text-muted-foreground transition-colors hover:bg-background hover:text-foreground"
+              >
+                Exit guest session
+              </button>
+            </div>
+          </>
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-3">
+              <span className="truncate text-[14px] font-medium text-foreground">
+                {user.nickname}
+              </span>
+              <span className="flex shrink-0 items-center gap-1.5 text-[13px] font-medium text-warning">
+                <Flame weight="bold" aria-hidden className="size-3.5" />
+                {user.currentStreak ?? 0} day streak
+              </span>
+            </div>
+            <div className="mt-3 flex items-center gap-4">
+              <Link
+                to="/me/bookmarks"
+                onClick={onClose}
+                className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Bookmarks
+              </Link>
+              <Link
+                to="/admin/questions"
+                onClick={onClose}
+                className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Admin
+              </Link>
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="text-[13px] font-medium text-muted-foreground transition-colors hover:text-foreground"
+              >
+                Sign out
+              </button>
+            </div>
+          </>
+        )
       ) : (
         <>
           <p className="text-[13px] leading-[1.5] text-muted-foreground">
-            Pick a nickname to keep your streak, attempts and bookmarks together.
+            Practice as a quick guest or sign in to save streaks, attempts, and rank on the leaderboard.
           </p>
-          <button
-            type="button"
-            onClick={handleSetNickname}
-            className="mt-3 h-9 w-full rounded-[5px] bg-foreground text-[13.5px] font-medium text-background transition-colors hover:bg-primary-hover active:scale-[0.99]"
-          >
-            Set nickname
-          </button>
+          <div className="mt-3 flex gap-2">
+            <button
+              type="button"
+              onClick={handleGuestPractice}
+              className="h-9 flex-1 rounded-lg bg-primary text-[13.5px] font-medium text-primary-foreground transition-colors hover:bg-primary-hover active:scale-[0.99]"
+            >
+              Guest Practice
+            </button>
+            <button
+              type="button"
+              onClick={handleSignIn}
+              className="h-9 flex-1 rounded-lg border border-border bg-background text-[13.5px] font-medium text-foreground transition-colors hover:bg-secondary"
+            >
+              Sign In
+            </button>
+          </div>
           <Link
             to="/admin/questions"
             onClick={onClose}
