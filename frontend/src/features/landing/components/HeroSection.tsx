@@ -155,8 +155,8 @@ function ReadinessCard({ onStart }: { onStart: () => void }) {
 }
 
 export function HeroSection() {
-  const status = useSessionStore((state) => state.status);
-  const openModal = useSessionStore((state) => state.openModal);
+  const user = useSessionStore((state) => state.user);
+  const openAuthDialog = useSessionStore((state) => state.openAuthDialog);
   const navigate = useNavigate();
   const heroRef = useRef<HTMLElement>(null);
 
@@ -187,10 +187,10 @@ export function HeroSection() {
   );
 
   function handleStartPracticing() {
-    if (status === "authenticated") {
+    if (user) {
       navigate("/tests");
     } else {
-      openModal();
+      openAuthDialog("guest");
     }
   }
 
