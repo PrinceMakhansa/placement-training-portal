@@ -16,7 +16,7 @@ const ROWS: LeaderboardRow[] = [
 export function LeaderboardChip() {
   return (
     <div className="absolute -bottom-5 -left-[26px] z-[3] min-w-[224px] rounded-xl border border-border bg-card px-[18px] py-[13px] max-[940px]:bottom-[-14px] max-[940px]:left-0 max-[640px]:static max-[640px]:mt-3.5 max-[640px]:w-full max-[640px]:min-w-0">
-      <div className="mb-[9px] flex items-center gap-2 font-mono text-[10.5px] font-medium uppercase tracking-[0.08em] text-muted-foreground">
+      <div className="mb-[9px] flex items-center gap-2 font-mono text-[10.5px] font-medium text-muted-foreground">
         <span className="size-[7px] rounded-full bg-success" />
         Live leaderboard
       </div>

@@ -1,62 +1,67 @@
 import { Reveal } from "@/shared/motion/Reveal";
-import { SectionHead } from "@/features/landing/components/SectionHead";
+
+const STEPS = [
+  {
+    number: "01",
+    title: "Pick a nickname",
+    body: "No email, no password. Your session token lives in localStorage. Come back any time — your progress is still there.",
+  },
+  {
+    number: "02",
+    title: "Choose your test",
+    body: "Configure topics, difficulty, question count and time limit. Or just hit the daily question — one MCQ, two minutes, done.",
+  },
+  {
+    number: "03",
+    title: "Submit and see where you land",
+    body: "Your score is computed the moment you submit. The leaderboard updates live and you get a full answer review with explanations.",
+  },
+];
 
 export function HowItWorks() {
   return (
-    <section id="how" className="mx-auto w-full max-w-[1120px] px-6 py-10">
-      <SectionHead
-        title="Three steps, then done."
-        body="No signup funnel. You're practicing in under a minute."
-      />
-      <Reveal
-        index={1}
-        className="overflow-hidden rounded-lg border border-border bg-card"
-      >
-        <div className="grid grid-cols-3 max-[940px]:grid-cols-1">
-          <div className="border-r border-border p-8 px-7 last:border-r-0 max-[940px]:border-r-0 max-[940px]:border-b max-[940px]:last:border-b-0">
-            <div className="mb-[18px] flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
-              01
-              <span className="h-px flex-1 bg-border" />
-            </div>
-            <h3 className="mb-2 text-base font-semibold tracking-[-0.01em] text-foreground">
-              Pick a nickname
-            </h3>
-            <p className="text-[13.5px] leading-[1.65] text-muted-foreground">
-              No email, no password. Your session token lives in{" "}
-              <code className="rounded-sm border border-border bg-background px-[5px] py-[2px] font-mono text-xs">
-                localStorage
-              </code>
-              . Come back any time — your progress is still there.
+    <section id="how" className="border-t border-border">
+      <div className="mx-auto flex w-full max-w-[1200px] flex-col gap-10 px-5 py-16 sm:px-8 lg:flex-row lg:gap-[72px] lg:py-24">
+        <div className="max-w-[400px] flex-1">
+          <Reveal>
+            <p className="font-mono text-[13px] text-primary">How it works</p>
+          </Reveal>
+          <Reveal index={1}>
+            <h2 className="mt-3 font-serif text-[clamp(38px,4.8vw,64px)] leading-none tracking-[-0.02em]">
+              Three steps, then done.
+            </h2>
+          </Reveal>
+          <Reveal index={2}>
+            <p className="mt-4 text-[16.5px] leading-[1.6] text-body">
+              No signup funnel. You're practicing in under a minute.
             </p>
-          </div>
-          <div className="border-r border-border p-8 px-7 last:border-r-0 max-[940px]:border-r-0 max-[940px]:border-b max-[940px]:last:border-b-0">
-            <div className="mb-[18px] flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
-              02
-              <span className="h-px flex-1 bg-border" />
-            </div>
-            <h3 className="mb-2 text-base font-semibold tracking-[-0.01em] text-foreground">
-              Choose your test
-            </h3>
-            <p className="text-[13.5px] leading-[1.65] text-muted-foreground">
-              Configure topics, difficulty, question count and time limit. Or just
-              hit the daily question — one MCQ, two minutes, done.
-            </p>
-          </div>
-          <div className="border-r border-border p-8 px-7 last:border-r-0 max-[940px]:border-r-0 max-[940px]:border-b max-[940px]:last:border-b-0">
-            <div className="mb-[18px] flex items-center gap-2.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
-              03
-              <span className="h-px flex-1 bg-border" />
-            </div>
-            <h3 className="mb-2 text-base font-semibold tracking-[-0.01em] text-foreground">
-              Submit and see where you land
-            </h3>
-            <p className="text-[13.5px] leading-[1.65] text-muted-foreground">
-              Your score is computed the moment you submit. The leaderboard updates
-              live and you get a full answer review with explanations.
-            </p>
-          </div>
+          </Reveal>
         </div>
-      </Reveal>
+
+        <div className="min-w-0 flex-[2] border-t border-foreground">
+          {STEPS.map((step, index) => (
+            <Reveal
+              key={step.number}
+              index={index}
+              className="border-b border-border"
+            >
+              <div className="flex gap-6 py-7">
+                <span className="w-9 shrink-0 pt-2 font-mono text-[13px] text-primary">
+                  {step.number}
+                </span>
+                <div>
+                  <h3 className="font-serif text-[32px] leading-[1.1]">
+                    {step.title}
+                  </h3>
+                  <p className="mt-2 max-w-[520px] text-[16.5px] leading-[1.6] text-body">
+                    {step.body}
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+          ))}
+        </div>
+      </div>
     </section>
   );
 }

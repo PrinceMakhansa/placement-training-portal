@@ -9,6 +9,7 @@ import {
   SpinnerGap,
 } from "@phosphor-icons/react";
 import { AppShell } from "@/shared/layout/AppShell";
+import { PageHeader } from "@/shared/layout/PageHeader";
 import { Button } from "@/shared/ui/button";
 import { useSessionStore } from "@/features/session/stores/useSessionStore";
 import { fetchMyBookmarks } from "../api";
@@ -23,6 +24,9 @@ export function BookmarksPage() {
   const pageSize = 12;
 
   const token = useSessionStore((state) => state.token);
+  const user = useSessionStore((state) => state.user);
+  const status = useSessionStore((state) => state.status);
+  const openAuthDialog = useSessionStore((state) => state.openAuthDialog);
   const openModal = useSessionStore((state) => state.openModal);
 
   const [isLoading, setIsLoading] = useState(Boolean(token));
@@ -98,36 +102,47 @@ export function BookmarksPage() {
     }
   }
 
-  return (
-    <AppShell className="max-w-[1120px] py-10 space-y-8">
-      {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
-            <BookmarkSimple weight="bold" className="size-4 text-primary" />
-            <span>Saved Bookmarks</span>
-          </div>
-          <h1 className="font-serif text-3xl md:text-4xl font-normal tracking-tight text-foreground">
-            Saved Bookmarks
-          </h1>
-          <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
-            Quick access to your saved study notes and guides for quick reference.
+  if (status === "guest" || user?.isGuest) {
+    return (
+      <AppShell className="max-w-[1200px] py-14 space-y-10">
+        <PageHeader
+          kicker="Saved bookmarks"
+          title="Saved bookmarks"
+          description="Quick access to your saved study notes and guides for quick reference."
+        />
+        <div className="rounded-xl border border-primary/20 bg-primary/5 p-8 text-center max-w-lg mx-auto space-y-3">
+          <p className="font-serif text-2xl text-foreground">Permanent Account Required</p>
+          <p className="text-sm text-muted-foreground">
+            You are currently in a temporary guest session. Create or sign in to a permanent account to save study bookmarks across visits.
           </p>
+          <div className="pt-2 flex justify-center gap-3">
+            <Button onClick={() => openAuthDialog("register")}>Create Account</Button>
+            <Button variant="outline" onClick={() => openAuthDialog("login")}>Sign In</Button>
+          </div>
         </div>
+      </AppShell>
+    );
+  }
 
-        <div className="flex items-center gap-2.5 shrink-0">
+  return (
+    <AppShell className="max-w-[1200px] py-14 space-y-10">
+      <PageHeader
+        kicker="Saved bookmarks"
+        title="Saved bookmarks"
+        description="Quick access to your saved study notes and guides for quick reference."
+        actions={
           <Button variant="outline" size="sm" asChild>
             <Link to="/resources" className="gap-1.5">
               <ArrowLeft weight="bold" className="size-4" />
-              <span>Explore Resources</span>
+              <span>Explore resources</span>
             </Link>
           </Button>
-        </div>
-      </div>
+        }
+      />
 
       {/* Results Count & Meta */}
       {token && !isLoading && !error && bookmarks.length > 0 && (
-        <div className="flex items-center justify-between text-xs font-mono text-muted-foreground pt-1">
+        <div className="flex items-center justify-between font-mono text-[12.5px] text-muted-foreground">
           <span>
             Showing {bookmarks.length} of {total}{" "}
             {total === 1 ? "bookmark" : "bookmarks"}
@@ -142,12 +157,12 @@ export function BookmarksPage() {
 
       {/* Body States */}
       {!token ? (
-        <div className="rounded-xl border border-dashed border-border py-20 text-center space-y-4">
+        <div className="border-y border-border py-20 text-center space-y-4">
           <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted">
             <BookmarkSimple weight="bold" className="size-6 text-muted-foreground" />
           </div>
           <div className="space-y-1">
-            <p className="font-serif text-xl text-foreground">Nickname required</p>
+            <p className="font-serif text-[26px] text-foreground">Nickname required</p>
             <p className="text-sm text-muted-foreground max-w-sm mx-auto">
               Set a nickname to view and manage your saved bookmarks across sessions.
             </p>
@@ -164,7 +179,7 @@ export function BookmarksPage() {
           <p className="text-sm">Loading bookmarks...</p>
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+        <div className="border-y border-danger/25 bg-danger-bg/40 px-6 py-8 text-center text-sm text-danger">
           <p className="font-medium">Failed to load bookmarks</p>
           <p className="mt-1 text-xs">{error}</p>
           {error.toLowerCase().includes("session token") ||
@@ -189,12 +204,12 @@ export function BookmarksPage() {
           )}
         </div>
       ) : bookmarks.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border py-20 text-center space-y-4">
+        <div className="border-y border-border py-20 text-center space-y-4">
           <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted">
             <Books weight="bold" className="size-6 text-muted-foreground" />
           </div>
           <div className="space-y-1">
-            <p className="font-serif text-xl text-foreground">No bookmarks yet</p>
+            <p className="font-serif text-[26px] text-foreground">No bookmarks yet</p>
             <p className="text-sm text-muted-foreground max-w-sm mx-auto">
               Browse resources to save study notes and guides for quick reference.
             </p>
@@ -208,7 +223,7 @@ export function BookmarksPage() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-12 md:grid-cols-2">
           {bookmarks.map((resource) => (
             <ResourceCard
               key={resource.id}

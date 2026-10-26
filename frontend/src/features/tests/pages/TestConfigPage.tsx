@@ -17,7 +17,6 @@ import { toApiError } from "@/shared/api/errors";
 import {
   ALL_TOPICS,
   TOPIC_LABEL,
-  topicPastelClasses,
   type Topic,
 } from "@/shared/lib/topics";
 import { cn } from "@/shared/lib/utils";
@@ -85,10 +84,10 @@ function ConfigSection({
     <section className="border-t border-border px-6 py-6 first:border-t-0 sm:px-8">
       <div className="mb-4 flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
         <div>
-          <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+          <p className="font-mono text-[11px] text-muted-foreground">
             {index}
           </p>
-          <h2 className="mt-1 font-serif text-lg text-foreground">{title}</h2>
+          <h2 className="mt-1 font-serif text-[24px] leading-tight text-foreground">{title}</h2>
         </div>
         {hint && (
           <p className="text-xs text-muted-foreground">{hint}</p>
@@ -102,7 +101,7 @@ function ConfigSection({
 function SummaryRow({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex items-baseline justify-between gap-3 border-t border-border/70 pt-3 first:border-t-0 first:pt-0">
-      <dt className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+      <dt className="font-mono text-[11px] text-muted-foreground">
         {label}
       </dt>
       <dd className="text-right text-xs text-foreground">{children}</dd>
@@ -120,7 +119,9 @@ function extractAvailableCount(message: string): number | null {
 export function TestConfigPage() {
   const navigate = useNavigate();
   const token = useSessionStore((state) => state.token);
-  const openModal = useSessionStore((state) => state.openModal);
+  const status = useSessionStore((state) => state.status);
+  const user = useSessionStore((state) => state.user);
+  const openAuthDialog = useSessionStore((state) => state.openAuthDialog);
 
   const [topics, setTopics] = useState<Topic[]>([]);
   const [questionType, setQuestionType] = useState<TestQuestionType>("mcq");
@@ -178,8 +179,8 @@ export function TestConfigPage() {
     resetFeedback();
 
     if (!token) {
-      setSubmitError("Set a nickname before starting a test.");
-      openModal();
+      setSubmitError("Choose a guest nickname or sign in before starting a test.");
+      openAuthDialog("guest");
       return;
     }
 
@@ -210,8 +211,8 @@ export function TestConfigPage() {
         setAvailableCount(available);
         setSubmitError(apiError.message);
       } else if (apiError.status === 401) {
-        setSubmitError("Your session expired. Set a nickname to continue.");
-        openModal();
+        setSubmitError("Your session expired. Choose a nickname to continue.");
+        openAuthDialog("guest");
       } else {
         setSubmitError(apiError.message || "Could not create the test. Try again.");
       }
@@ -223,7 +224,7 @@ export function TestConfigPage() {
   const canUseSmallerCount = availableCount !== null && availableCount >= minQuestions;
 
   return (
-    <AppShell className="max-w-[1120px] py-10">
+    <AppShell className="max-w-[1200px] py-14">
       <div className="mb-8 space-y-4">
         <Button
           variant="ghost"
@@ -237,17 +238,39 @@ export function TestConfigPage() {
           </Link>
         </Button>
 
-        <div className="space-y-2">
-          <p className="font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
+        <div className="border-t border-foreground pt-5">
+          <p className="font-mono text-[13px] text-primary">
             New test · Configuration
           </p>
-          <h1 className="font-serif text-3xl font-normal tracking-tight text-foreground md:text-4xl">
+          <h1 className="mt-3 font-serif text-[clamp(44px,5.6vw,68px)] font-normal leading-[1.02] tracking-[-0.025em] text-foreground">
             Build a test
           </h1>
-          <p className="max-w-2xl text-sm text-muted-foreground md:text-base">
+          <p className="mt-4 max-w-[62ch] text-[16.5px] leading-[1.6] text-body">
             Choose the shape of the paper. Questions are drawn at random from the
             approved bank and frozen the moment the test starts.
           </p>
+          {status === "anonymous" && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-primary/25 bg-primary/5 p-4 text-sm text-foreground">
+              <div>
+                <span className="font-semibold text-primary">Identity required:</span>
+                <span className="ml-1 text-muted-foreground">Jump in with a disposable guest nickname or sign in with your account.</span>
+              </div>
+              <div className="flex gap-2">
+                <Button size="sm" type="button" onClick={() => openAuthDialog("guest")}>Quick Guest</Button>
+                <Button size="sm" variant="outline" type="button" onClick={() => openAuthDialog("login")}>Sign In</Button>
+              </div>
+            </div>
+          )}
+          {status === "guest" && user && (
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-border bg-muted/40 p-3 text-xs text-muted-foreground">
+              <span>
+                Configuring test as guest <strong className="text-foreground">{user.nickname}</strong> (tab-only session).
+              </span>
+              <Button size="sm" variant="outline" type="button" onClick={() => openAuthDialog("register")}>
+                Save to Permanent Account
+              </Button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -262,7 +285,6 @@ export function TestConfigPage() {
               <div className="flex flex-wrap gap-2" role="group" aria-label="Topics">
                 {ALL_TOPICS.map((topic) => {
                   const isSelected = topics.includes(topic);
-                  const pastel = topicPastelClasses(topic);
 
                   return (
                     <button
@@ -271,10 +293,10 @@ export function TestConfigPage() {
                       aria-pressed={isSelected}
                       onClick={() => toggleTopic(topic)}
                       className={cn(
-                        "rounded-full border px-3 py-1.5 font-mono text-[11px] uppercase tracking-[0.08em] transition-colors active:scale-[0.98]",
+                        "rounded-full border px-3 py-1.5 font-mono text-[11px] transition-colors active:scale-[0.98]",
                         isSelected
-                          ? cn(pastel.bg, pastel.fg, "border-transparent")
-                          : "border-border text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                          ? "border-primary bg-primary/8 text-primary"
+                          : "border-border text-muted-foreground hover:border-primary/30 hover:text-foreground",
                       )}
                     >
                       {TOPIC_LABEL[topic]}
@@ -306,8 +328,8 @@ export function TestConfigPage() {
                       className={cn(
                         "rounded-lg border p-4 text-left transition-colors",
                         isSelected
-                          ? "border-foreground bg-muted/40"
-                          : "border-border hover:border-foreground/30",
+                          ? "border-primary bg-primary/8"
+                          : "border-border hover:border-primary/30",
                       )}
                     >
                       <span className="block text-sm font-medium text-foreground">
@@ -344,8 +366,8 @@ export function TestConfigPage() {
                       className={cn(
                         "h-8 rounded-md border px-3.5 text-xs font-medium transition-colors",
                         isSelected
-                          ? "border-foreground bg-foreground text-background"
-                          : "border-border bg-background text-muted-foreground hover:border-foreground/30 hover:text-foreground",
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-border bg-transparent text-muted-foreground hover:border-primary/30 hover:text-foreground",
                       )}
                     >
                       {option.label}
@@ -360,7 +382,7 @@ export function TestConfigPage() {
                 <div>
                   <label
                     htmlFor="question-count"
-                    className="mb-2 block font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground"
+                    className="mb-2 block font-mono text-[11px] text-muted-foreground"
                   >
                     Questions
                   </label>
@@ -421,7 +443,7 @@ export function TestConfigPage() {
                   <div className="mb-2 flex items-baseline justify-between gap-3">
                     <label
                       htmlFor="time-limit"
-                      className="font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground"
+                      className="font-mono text-[11px] text-muted-foreground"
                     >
                       Time limit
                     </label>
@@ -440,7 +462,7 @@ export function TestConfigPage() {
                       setTimeLimitMinutes(Number(event.target.value));
                       resetFeedback();
                     }}
-                    className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-foreground"
+                    className="h-1.5 w-full cursor-pointer appearance-none rounded-full bg-border accent-primary"
                   />
                   <p className="mt-2 text-xs text-muted-foreground">
                     A server-side timer starts when you begin.
@@ -471,8 +493,8 @@ export function TestConfigPage() {
                       className={cn(
                         "rounded-lg border p-4 text-left transition-colors",
                         isSelected
-                          ? "border-foreground bg-muted/40"
-                          : "border-border hover:border-foreground/30",
+                          ? "border-primary bg-primary/8"
+                          : "border-border hover:border-primary/30",
                       )}
                     >
                       <span className="block text-sm font-medium text-foreground">
@@ -501,7 +523,7 @@ export function TestConfigPage() {
 
           <aside className="space-y-4 lg:sticky lg:top-[92px]">
             <div className="rounded-xl border border-border bg-card p-6">
-              <p className="font-mono text-[11px] uppercase tracking-[0.12em] text-muted-foreground">
+              <p className="font-mono text-[11px] text-muted-foreground">
                 At a glance
               </p>
 
@@ -514,11 +536,7 @@ export function TestConfigPage() {
                       {topics.map((topic) => (
                         <span
                           key={topic}
-                          className={cn(
-                            "rounded-full px-2 py-0.5 font-mono text-[10px] uppercase tracking-[0.06em]",
-                            topicPastelClasses(topic).bg,
-                            topicPastelClasses(topic).fg,
-                          )}
+                          className="rounded-md bg-primary/8 px-2 py-0.5 font-mono text-[10px] text-primary"
                         >
                           {TOPIC_LABEL[topic]}
                         </span>
@@ -539,7 +557,7 @@ export function TestConfigPage() {
                 <SummaryRow label="Mode">
                   <span
                     className={cn(
-                      "font-mono text-[11px] uppercase tracking-[0.06em]",
+                      "font-mono text-[11px]",
                       mode === "strict" ? "text-danger" : "text-foreground",
                     )}
                   >
@@ -549,7 +567,7 @@ export function TestConfigPage() {
               </dl>
 
               {submitError && (
-                <div className="mt-4 rounded-lg border border-danger/20 bg-danger-bg p-3 text-danger">
+                <div className="mt-4 rounded-lg border border-danger/25 bg-danger-bg p-3 text-danger">
                   <p className="flex items-start gap-2 text-xs leading-relaxed">
                     <WarningCircle weight="bold" className="mt-0.5 size-4 shrink-0" aria-hidden />
                     <span>{submitError}</span>

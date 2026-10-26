@@ -64,7 +64,7 @@ export function BookmarkButton({
       className={cn(
         "inline-flex items-center justify-center rounded-md p-1.5 transition-colors cursor-pointer disabled:cursor-not-allowed",
         isBookmarked
-          ? "bg-amber-500/10 text-amber-500 hover:bg-amber-500/20 dark:text-amber-400"
+          ? "bg-primary/10 text-primary hover:bg-primary/15"
           : "text-muted-foreground hover:bg-muted hover:text-foreground",
         className
       )}

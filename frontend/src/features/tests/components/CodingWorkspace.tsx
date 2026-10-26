@@ -63,27 +63,27 @@ export function CodingWorkspace({ question }: { question: SanitizedQuestion }) {
     <div className="grid flex-1 grid-cols-1 overflow-hidden lg:grid-cols-2">
       {/* Problem Statement Pane */}
       <div className="flex flex-col overflow-y-auto border-r border-border bg-card p-6">
-        <h2 className="mb-2 font-serif text-xl text-foreground">{question.title}</h2>
+        <h2 className="mb-2 font-serif text-[26px] leading-tight text-foreground">{question.title}</h2>
         <div className="prose prose-sm max-w-none text-muted-foreground whitespace-pre-wrap leading-relaxed">
           {question.statement}
         </div>
 
         {question.sampleTestCases && question.sampleTestCases.length > 0 && (
           <div className="mt-8">
-            <h3 className="mb-3 font-mono text-xs font-semibold uppercase tracking-wider text-muted-foreground">
+            <h3 className="mb-3 font-mono text-xs font-semibold tracking-wider text-muted-foreground">
               Sample Test Cases
             </h3>
             <div className="overflow-hidden rounded-md border border-border">
               <table className="w-full border-collapse font-mono text-xs">
                 <thead>
-                  <tr className="border-b border-border bg-muted/30 text-left text-muted-foreground">
+                  <tr className="border-b border-border bg-secondary text-left text-muted-foreground">
                     <th className="p-2.5 font-medium">Input</th>
                     <th className="p-2.5 font-medium">Expected Output</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-border">
                   {question.sampleTestCases.map((tc, idx) => (
-                    <tr key={idx} className="hover:bg-muted/10">
+                    <tr key={idx} className="hover:bg-secondary">
                       <td className="p-2.5 align-top whitespace-pre-wrap">{tc.input}</td>
                       <td className="p-2.5 align-top whitespace-pre-wrap font-medium text-foreground">
                         {tc.expectedOutput}
@@ -106,7 +106,7 @@ export function CodingWorkspace({ question }: { question: SanitizedQuestion }) {
             <select
               value={language}
               onChange={(e) => changeLanguage(question.id, e.target.value)}
-              className="rounded border border-border bg-background px-2 py-1 font-mono text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-foreground"
+              className="rounded border border-border bg-background px-2 py-1 font-mono text-xs text-foreground focus:outline-none focus:ring-1 focus:ring-primary"
             >
               <option value="python">Python 3</option>
               <option value="javascript">JavaScript (Node)</option>
@@ -147,7 +147,7 @@ export function CodingWorkspace({ question }: { question: SanitizedQuestion }) {
                 onClick={() => setActiveConsoleTab("results")}
                 className={`font-mono text-xs font-medium pb-1 border-b-2 transition-colors ${
                   activeConsoleTab === "results"
-                    ? "border-foreground text-foreground"
+                    ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -158,7 +158,7 @@ export function CodingWorkspace({ question }: { question: SanitizedQuestion }) {
                 onClick={() => setActiveConsoleTab("raw")}
                 className={`font-mono text-xs font-medium pb-1 border-b-2 transition-colors ${
                   activeConsoleTab === "raw"
-                    ? "border-foreground text-foreground"
+                    ? "border-primary text-foreground"
                     : "border-transparent text-muted-foreground hover:text-foreground"
                 }`}
               >
@@ -199,8 +199,8 @@ export function CodingWorkspace({ question }: { question: SanitizedQuestion }) {
                       <div className="mb-1.5 flex items-center justify-between">
                         <span className="font-semibold text-foreground">Case #{tr.caseIndex + 1}</span>
                         <span
-                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold uppercase tracking-wider ${
-                            tr.passed ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"
+                          className={`rounded px-1.5 py-0.5 text-[10px] font-bold tracking-wider ${
+                            tr.passed ? "bg-primary/8 text-primary" : "bg-danger-bg text-danger"
                           }`}
                         >
                           {tr.passed ? "Passed" : "Failed"}

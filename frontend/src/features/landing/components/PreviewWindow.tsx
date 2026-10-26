@@ -9,7 +9,7 @@ export function PreviewWindow() {
       <div className="absolute -top-3.5 -right-4 z-[3] inline-flex items-center gap-[7px] rounded-full border border-border bg-card px-3.5 py-1.5 font-mono text-[11.5px] text-foreground max-[940px]:right-0 max-[640px]:-top-3 max-[640px]:right-2">
         <Flame weight="bold" className="size-3.5 text-warning" />
         <b className="font-semibold">12</b>
-        <span className="text-[10.5px] uppercase tracking-[0.04em] text-muted-foreground">
+        <span className="text-[10.5px] text-muted-foreground">
           day streak
         </span>
       </div>
@@ -21,7 +21,7 @@ export function PreviewWindow() {
           <span className="ml-1.5 font-mono text-xs font-medium text-foreground">
             two-sum.js
           </span>
-          <span className="ml-auto font-mono text-[10.5px] uppercase tracking-[0.06em] text-muted-foreground">
+          <span className="ml-auto font-mono text-[10.5px] text-muted-foreground">
             javascript
           </span>
         </div>
@@ -58,7 +58,7 @@ export function PreviewWindow() {
           {TEST_PILLS.map((pill) => (
             <span
               key={pill}
-              className="inline-flex items-center gap-1.5 rounded-[6px] border border-green-line bg-success-bg px-2.5 py-1 font-mono text-[11px] font-medium text-success"
+              className="inline-flex items-center gap-1.5 rounded-[6px] border border-primary/20 bg-primary/8 px-2.5 py-1 font-mono text-[11px] font-medium text-success"
             >
               <Check weight="bold" className="size-[13px]" />
               {pill}

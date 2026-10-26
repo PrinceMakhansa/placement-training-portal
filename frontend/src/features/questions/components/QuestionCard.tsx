@@ -1,128 +1,71 @@
 import type { PublicQuestion } from "../types";
-import { Badge } from "@/shared/ui/badge";
-import { Card, CardContent, CardHeader, CardTitle } from "@/shared/ui/card";
-import {
-  TOPIC_LABEL,
-  topicPastelClasses,
-  type Topic,
-} from "@/shared/lib/topics";
-import { cn } from "@/shared/lib/utils";
+import { TOPIC_LABEL, type Topic } from "@/shared/lib/topics";
 
 type QuestionCardProps = {
   question: PublicQuestion;
 };
 
-const DIFFICULTY_VARIANTS: Record<
-  string,
-  { label: string; className: string }
-> = {
-  easy: {
-    label: "Easy",
-    className: "border-success/30 bg-success-bg text-success",
-  },
-  medium: {
-    label: "Medium",
-    className: "border-warning/30 bg-warning-bg text-warning",
-  },
-  hard: {
-    label: "Hard",
-    className: "border-destructive/30 bg-destructive/10 text-destructive",
-  },
-};
-
 const TYPE_LABELS: Record<string, string> = {
-  mcq: "Multiple Choice",
-  coding: "Coding Problem",
-  "interview-prompt": "Interview Prompt",
+  mcq: "Multiple choice",
+  coding: "Coding problem",
+  "interview-prompt": "Interview prompt",
 };
 
 export function QuestionCard({ question }: QuestionCardProps) {
-  const pastel = topicPastelClasses(question.topic as Topic) ?? {
-    bg: "bg-muted",
-    fg: "text-muted-foreground",
-  };
-  const diff = DIFFICULTY_VARIANTS[question.difficulty] ?? {
-    label: question.difficulty,
-    className: "bg-muted text-muted-foreground",
-  };
-
   return (
-    <Card className="transition-all duration-200 hover:border-foreground/20 hover:shadow-sm">
-      <CardHeader className="space-y-2 pb-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex flex-wrap items-center gap-1.5">
-            <span
-              className={cn(
-                "rounded-full px-2.5 py-0.5 font-mono text-[11px] font-medium uppercase tracking-[0.04em]",
-                pastel.bg,
-                pastel.fg
-              )}
-            >
-              {TOPIC_LABEL[question.topic as Topic] ?? question.topic}
-            </span>
-            <Badge
-              variant="outline"
-              className={cn("text-[11px] font-medium capitalize", diff.className)}
-            >
-              {diff.label}
-            </Badge>
-          </div>
-          <span className="font-mono text-xs text-muted-foreground">
-            {TYPE_LABELS[question.type] ?? question.type}
+    <article className="group border-t border-border py-6">
+      <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-[11.5px] text-muted-foreground">
+        <div className="flex flex-wrap items-center gap-3">
+          <span className="text-primary">
+            {TOPIC_LABEL[question.topic as Topic] ?? question.topic}
           </span>
+          <span className="text-border">/</span>
+          <span>{question.difficulty}</span>
         </div>
-        <CardTitle className="font-serif text-lg font-medium leading-snug tracking-tight text-foreground">
-          {question.title}
-        </CardTitle>
-      </CardHeader>
-      <CardContent className="space-y-3">
-        <p className="line-clamp-3 text-sm text-muted-foreground">
-          {question.statement}
-        </p>
+        <span>{TYPE_LABELS[question.type] ?? question.type}</span>
+      </div>
 
-        {question.type === "mcq" && question.options && (
-          <div className="space-y-1.5 pt-1">
-            <span className="font-mono text-xs text-muted-foreground">
-              {question.options.length} options
-            </span>
-            <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-              {question.options.map((opt, idx) => (
-                <div
-                  key={idx}
-                  className="rounded-md border border-border/60 bg-muted/30 px-2.5 py-1.5 text-xs text-foreground/80 truncate"
-                >
-                  <span className="font-mono text-muted-foreground mr-1.5">
-                    {String.fromCharCode(65 + idx)}.
-                  </span>
-                  {opt}
-                </div>
-              ))}
-            </div>
-          </div>
-        )}
+      <h3 className="mt-3 font-serif text-[24px] leading-[1.15] tracking-[-0.015em] text-foreground transition-colors group-hover:text-primary">
+        {question.title}
+      </h3>
 
-        {question.type === "coding" && (
-          <div className="flex flex-wrap items-center gap-3 pt-1 text-xs text-muted-foreground">
-            <span className="font-mono bg-muted/60 px-2 py-0.5 rounded">
-              {question.language ?? "code"}
-            </span>
-            {question.testCases && (
-              <span>
-                {question.testCases.length} sample test case
-                {question.testCases.length === 1 ? "" : "s"}
+      <p className="mt-2 line-clamp-3 text-[15px] leading-[1.6] text-body">
+        {question.statement}
+      </p>
+
+      {question.type === "mcq" && question.options && (
+        <div className="mt-4 grid grid-cols-1 gap-x-4 gap-y-0 sm:grid-cols-2">
+          {question.options.map((opt, idx) => (
+            <div
+              key={idx}
+              className="flex items-baseline gap-2 border-t border-inner-line py-2 text-[13px] text-body"
+            >
+              <span className="font-mono text-[11px] text-muted-foreground">
+                {String.fromCharCode(65 + idx)}
               </span>
-            )}
-          </div>
-        )}
+              <span className="truncate">{opt}</span>
+            </div>
+          ))}
+        </div>
+      )}
 
-        {question.type === "interview-prompt" && question.expectedPoints && (
-          <div className="pt-1 text-xs text-muted-foreground">
-            <span className="font-mono">
-              {question.expectedPoints.length} evaluation points
+      {question.type === "coding" && (
+        <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-inner-line pt-3 font-mono text-[11.5px] text-muted-foreground">
+          <span>{question.language ?? "code"}</span>
+          {question.testCases && (
+            <span>
+              {question.testCases.length} sample test case
+              {question.testCases.length === 1 ? "" : "s"}
             </span>
-          </div>
-        )}
-      </CardContent>
-    </Card>
+          )}
+        </div>
+      )}
+
+      {question.type === "interview-prompt" && question.expectedPoints && (
+        <div className="mt-4 border-t border-inner-line pt-3 font-mono text-[11.5px] text-muted-foreground">
+          {question.expectedPoints.length} evaluation points
+        </div>
+      )}
+    </article>
   );
 }

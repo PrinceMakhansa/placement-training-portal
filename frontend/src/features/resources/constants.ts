@@ -20,45 +20,17 @@ export const RESOURCE_TOPIC_COLORS: Record<
   string,
   { bg: string; text: string; border: string }
 > = {
-  dsa: {
-    bg: "bg-emerald-500/10",
-    text: "text-emerald-600 dark:text-emerald-400",
-    border: "border-emerald-500/20",
-  },
-  dbms: {
-    bg: "bg-sky-500/10",
-    text: "text-sky-600 dark:text-sky-400",
-    border: "border-sky-500/20",
-  },
-  os: {
-    bg: "bg-purple-500/10",
-    text: "text-purple-600 dark:text-purple-400",
-    border: "border-purple-500/20",
-  },
-  cn: {
-    bg: "bg-blue-500/10",
-    text: "text-blue-600 dark:text-blue-400",
-    border: "border-blue-500/20",
-  },
-  aptitude: {
-    bg: "bg-amber-500/10",
-    text: "text-amber-600 dark:text-amber-400",
-    border: "border-amber-500/20",
-  },
-  "system-design": {
-    bg: "bg-rose-500/10",
-    text: "text-rose-600 dark:text-rose-400",
-    border: "border-rose-500/20",
-  },
-  hr: {
-    bg: "bg-pink-500/10",
-    text: "text-pink-600 dark:text-pink-400",
-    border: "border-pink-500/20",
-  },
+  dsa: { bg: "bg-transparent", text: "text-muted-foreground", border: "border-border" },
+  dbms: { bg: "bg-transparent", text: "text-muted-foreground", border: "border-border" },
+  os: { bg: "bg-transparent", text: "text-muted-foreground", border: "border-border" },
+  cn: { bg: "bg-transparent", text: "text-muted-foreground", border: "border-border" },
+  aptitude: { bg: "bg-transparent", text: "text-muted-foreground", border: "border-border" },
+  "system-design": { bg: "bg-transparent", text: "text-muted-foreground", border: "border-border" },
+  hr: { bg: "bg-transparent", text: "text-muted-foreground", border: "border-border" },
 };
 
 export const DEFAULT_TOPIC_COLOR = {
-  bg: "bg-muted",
+  bg: "bg-transparent",
   text: "text-muted-foreground",
   border: "border-border",
 };

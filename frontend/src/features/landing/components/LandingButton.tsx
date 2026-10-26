@@ -6,6 +6,7 @@ type LandingButtonProps = {
   href?: string;
   onClick?: () => void;
   quiet?: boolean;
+  inverse?: boolean;
   className?: string;
   children: ReactNode;
 };
@@ -14,40 +15,30 @@ export function LandingButton({
   href,
   onClick,
   quiet,
+  inverse,
   className,
   children,
 }: LandingButtonProps) {
+  const styles = cn(
+    "h-auto rounded-lg px-6 py-[15px] text-[16px] font-medium",
+    inverse && "bg-white text-primary hover:bg-[#F1F3F8]",
+    !inverse &&
+      (quiet
+        ? "border border-[#CFD1CA] bg-transparent text-foreground hover:bg-secondary"
+        : "bg-primary text-primary-foreground hover:bg-primary-hover"),
+    className,
+  );
+
   if (onClick || !href) {
     return (
-      <Button
-        type="button"
-        onClick={onClick}
-        variant={quiet ? "outline" : "default"}
-        className={cn(
-          "h-auto px-5 py-3 text-[14.5px] font-medium",
-          quiet
-            ? "border-border bg-transparent text-foreground shadow-none hover:bg-card"
-            : "bg-primary text-primary-foreground",
-          className,
-        )}
-      >
+      <Button type="button" onClick={onClick} variant="ghost" className={styles}>
         {children}
       </Button>
     );
   }
 
   return (
-    <Button
-      asChild
-      variant={quiet ? "outline" : "default"}
-      className={cn(
-        "h-auto px-5 py-3 text-[14.5px] font-medium",
-        quiet
-          ? "border-border bg-transparent text-foreground shadow-none hover:bg-card"
-          : "bg-primary text-primary-foreground",
-        className,
-      )}
-    >
+    <Button asChild variant="ghost" className={styles}>
       <a href={href}>{children}</a>
     </Button>
   );

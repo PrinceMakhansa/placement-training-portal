@@ -9,6 +9,8 @@ import {
   Books,
 } from "@phosphor-icons/react";
 import { AppShell } from "@/shared/layout/AppShell";
+import { PageHeader } from "@/shared/layout/PageHeader";
+import { Reveal } from "@/shared/motion/Reveal";
 import { Button } from "@/shared/ui/button";
 import { useSessionStore } from "@/features/session/stores/useSessionStore";
 import { fetchResources } from "../api";
@@ -124,40 +126,31 @@ export function ResourcesBrowsePage() {
   }
 
   return (
-    <AppShell className="max-w-[1120px] py-10 space-y-8">
-      {/* Page Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-        <div className="space-y-2">
-          <div className="flex items-center gap-2 font-mono text-xs uppercase tracking-[0.14em] text-muted-foreground">
-            <Books weight="bold" className="size-4 text-primary" />
-            <span>Resource Library</span>
-          </div>
-          <h1 className="font-serif text-3xl md:text-4xl font-normal tracking-tight text-foreground">
-            Study Materials & Guides
-          </h1>
-          <p className="text-sm md:text-base text-muted-foreground max-w-2xl">
-            Community-curated study notes, cheat sheets, and external links to
-            accelerate your placement preparation.
-          </p>
-        </div>
-
-        <div className="flex items-center gap-2.5 shrink-0">
-          <Button variant="outline" size="sm" asChild>
-            <Link to="/me/bookmarks" className="gap-1.5">
-              <BookmarkSimple weight="bold" className="size-4" />
-              <span>Bookmarks</span>
-            </Link>
-          </Button>
-          <Button size="sm" asChild>
-            <Link to="/resources/new" className="gap-1.5">
-              <Plus weight="bold" className="size-4" />
-              <span>Add Resource</span>
-            </Link>
-          </Button>
-        </div>
-      </div>
+    <AppShell className="max-w-[1200px] py-14 space-y-10">
+      <PageHeader
+        kicker="Resource library"
+        title="Study materials & guides"
+        description="Community-curated study notes, cheat sheets, and external links to accelerate your placement preparation."
+        actions={
+          <>
+            <Button variant="outline" size="sm" asChild>
+              <Link to="/me/bookmarks" className="gap-1.5">
+                <BookmarkSimple weight="bold" className="size-4" />
+                <span>Bookmarks</span>
+              </Link>
+            </Button>
+            <Button size="sm" asChild>
+              <Link to="/resources/new" className="gap-1.5">
+                <Plus weight="bold" className="size-4" />
+                <span>Add resource</span>
+              </Link>
+            </Button>
+          </>
+        }
+      />
 
       {/* Filters Toolbar */}
+      <Reveal index={1}>
       <ResourceFilters
         topic={topic}
         format={format}
@@ -178,9 +171,10 @@ export function ResourcesBrowsePage() {
         }}
         onReset={handleResetFilters}
       />
+      </Reveal>
 
       {/* Results Count & Meta */}
-      <div className="flex items-center justify-between text-xs font-mono text-muted-foreground pt-1">
+      <div className="flex items-center justify-between font-mono text-[12.5px] text-muted-foreground">
         <span>
           Showing {resources.length} of {total} resources
         </span>
@@ -198,7 +192,7 @@ export function ResourcesBrowsePage() {
           <p className="text-sm">Loading resources...</p>
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+        <div className="border-y border-danger/25 bg-danger-bg/40 px-6 py-8 text-center text-sm text-danger">
           <p className="font-medium">Failed to load resources</p>
           <p className="mt-1 text-xs">{error}</p>
           {error.toLowerCase().includes("session token") || !token ? (
@@ -222,12 +216,12 @@ export function ResourcesBrowsePage() {
           )}
         </div>
       ) : resources.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border py-20 text-center space-y-4">
+        <div className="border-y border-border py-20 text-center space-y-4">
           <div className="mx-auto flex size-12 items-center justify-center rounded-full bg-muted">
             <Books weight="bold" className="size-6 text-muted-foreground" />
           </div>
           <div className="space-y-1">
-            <p className="font-serif text-xl text-foreground">No resources found</p>
+            <p className="font-serif text-[26px] text-foreground">No resources found</p>
             <p className="text-sm text-muted-foreground max-w-sm mx-auto">
               Try adjusting your search criteria, clearing topic or format filters,
               or be the first to share one!
@@ -246,7 +240,7 @@ export function ResourcesBrowsePage() {
           </div>
         </div>
       ) : (
-        <div className="grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+        <div className="grid grid-cols-1 gap-x-12 md:grid-cols-2">
           {resources.map((resource) => (
             <ResourceCard
               key={resource.id}

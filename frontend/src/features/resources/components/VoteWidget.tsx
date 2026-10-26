@@ -91,7 +91,7 @@ export function VoteWidget({
   return (
     <div
       className={cn(
-        "inline-flex items-center rounded-md border border-border/70 bg-card p-0.5 text-xs shadow-xs",
+        "inline-flex items-center rounded-md border border-border bg-transparent p-0.5 text-xs",
         className
       )}
     >
@@ -102,7 +102,7 @@ export function VoteWidget({
         className={cn(
           "inline-flex items-center justify-center gap-1 rounded px-1.5 py-1 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed",
           myVote === 1
-            ? "bg-emerald-500/15 text-emerald-600 dark:bg-emerald-500/20 dark:text-emerald-400"
+            ? "bg-primary/10 text-primary"
             : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
         title="Upvote"
@@ -118,8 +118,8 @@ export function VoteWidget({
       <span
         className={cn(
           "min-w-6 px-1 text-center font-mono text-xs font-semibold tabular-nums",
-          myVote === 1 && "text-emerald-600 dark:text-emerald-400",
-          myVote === -1 && "text-rose-600 dark:text-rose-400",
+          myVote === 1 && "text-primary",
+          myVote === -1 && "text-danger",
           myVote === null && "text-foreground/80"
         )}
       >
@@ -133,7 +133,7 @@ export function VoteWidget({
         className={cn(
           "inline-flex items-center justify-center gap-1 rounded px-1.5 py-1 text-xs font-medium transition-colors cursor-pointer disabled:cursor-not-allowed",
           myVote === -1
-            ? "bg-rose-500/15 text-rose-600 dark:bg-rose-500/20 dark:text-rose-400"
+            ? "bg-danger-bg text-danger"
             : "text-muted-foreground hover:bg-muted hover:text-foreground"
         )}
         title="Downvote"

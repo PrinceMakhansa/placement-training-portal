@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AppShell } from "@/shared/layout/AppShell";
+import { PageHeader } from "@/shared/layout/PageHeader";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
 import {
@@ -151,48 +152,40 @@ export function AdminQuestionsPage() {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <AppShell className="max-w-[1120px] py-10 space-y-8">
-      {/* Top Header */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div>
-          <p className="font-mono text-xs uppercase tracking-widest text-muted-foreground">
-            Admin Panel
-          </p>
-          <h1 className="font-serif text-3xl font-normal text-foreground">
-            Question Bank Manager
-          </h1>
-          <p className="text-sm text-muted-foreground">
-            Manage practice questions, sample test cases, and rubrics.
-          </p>
-        </div>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setIsBulkImportOpen(true)}
-          >
-            <UploadSimple weight="bold" className="mr-1.5 size-4" />
-            Bulk Import
-          </Button>
-          <Button size="sm" onClick={handleOpenCreate}>
-            <Plus weight="bold" className="mr-1.5 size-4" />
-            Add Question
-          </Button>
-          <Button
-            variant="ghost"
-            size="sm"
-            onClick={logout}
-            className="text-muted-foreground hover:text-foreground"
-          >
-            <SignOut weight="bold" className="mr-1 size-4" />
-            Sign Out
-          </Button>
-        </div>
-      </div>
+    <AppShell className="max-w-[1200px] py-14 space-y-10">
+      <PageHeader
+        kicker="Admin panel"
+        title="Question bank manager"
+        description="Manage practice questions, sample test cases, and rubrics."
+        actions={
+          <>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setIsBulkImportOpen(true)}
+            >
+              <UploadSimple weight="bold" className="mr-1.5 size-4" />
+              Bulk import
+            </Button>
+            <Button size="sm" onClick={handleOpenCreate}>
+              <Plus weight="bold" className="mr-1.5 size-4" />
+              Add question
+            </Button>
+            <Button
+              variant="ghost"
+              size="sm"
+              onClick={logout}
+              className="text-muted-foreground hover:text-foreground"
+            >
+              <SignOut weight="bold" className="mr-1 size-4" />
+              Sign out
+            </Button>
+          </>
+        }
+      />
 
       {/* Filter / Search Bar */}
-      <div className="grid grid-cols-1 gap-3 rounded-xl border border-border bg-card p-4 sm:grid-cols-4">
+      <div className="grid grid-cols-1 gap-3 border-y border-border py-4 sm:grid-cols-4">
         <div className="relative sm:col-span-1">
           <MagnifyingGlass
             weight="bold"
@@ -202,7 +195,7 @@ export function AdminQuestionsPage() {
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search questions..."
-            className="pl-9 bg-background"
+            className="pl-9"
           />
         </div>
 
@@ -213,7 +206,7 @@ export function AdminQuestionsPage() {
               setTopic(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
           >
             <option value="">All Topics</option>
             {ALL_TOPICS.map((t) => (
@@ -231,7 +224,7 @@ export function AdminQuestionsPage() {
               setType(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
           >
             <option value="">All Types</option>
             <option value="mcq">MCQ</option>
@@ -247,7 +240,7 @@ export function AdminQuestionsPage() {
               setStatus(e.target.value);
               setPage(1);
             }}
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-primary"
+            className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
           >
             <option value="">All Statuses</option>
             <option value="approved">Approved</option>
@@ -264,7 +257,7 @@ export function AdminQuestionsPage() {
           <p className="text-sm">Loading questions...</p>
         </div>
       ) : error ? (
-        <div className="rounded-xl border border-destructive/20 bg-destructive/10 p-6 text-center text-sm text-destructive">
+        <div className="border-y border-danger/25 bg-danger-bg/40 px-6 py-8 text-center text-sm text-danger">
           <p className="font-medium">Error loading admin questions</p>
           <p className="mt-1 text-xs">{error}</p>
           <Button
@@ -277,8 +270,8 @@ export function AdminQuestionsPage() {
           </Button>
         </div>
       ) : questions.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-border py-16 text-center space-y-3">
-          <p className="font-serif text-lg text-foreground">No questions found</p>
+        <div className="border-y border-border py-16 text-center space-y-3">
+          <p className="font-serif text-[26px] text-foreground">No questions found</p>
           <p className="text-sm text-muted-foreground">
             No questions match your filter query.
           </p>

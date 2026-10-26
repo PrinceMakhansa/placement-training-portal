@@ -10,7 +10,8 @@ import {
 export const UNAUTHORIZED_EVENT = "placeprep:unauthorized";
 export const ADMIN_UNAUTHORIZED_EVENT = "placeprep:admin_unauthorized";
 
-const SESSION_CREATE_PATTERN = /\/session\/?$/;
+const AUTH_MUTATION_PATTERN =
+  /(\/session(\/guest)?|\/auth\/user\/(login|register|upgrade))\/?$/;
 
 // ---------------------------------------------------------------------------
 // Session client — used by all public / student features
@@ -33,14 +34,14 @@ apiClient.interceptors.response.use(
     const apiError = toApiError(error);
 
     if (apiError.status === 401) {
-      const isSessionCreate = (() => {
+      const isAuthMutation = (() => {
         if (!axios.isAxiosError(error)) return false;
         const method = error.config?.method?.toUpperCase();
         const url = error.config?.url?.split("?")[0] ?? "";
-        return method === "POST" && SESSION_CREATE_PATTERN.test(url);
+        return method === "POST" && AUTH_MUTATION_PATTERN.test(url);
       })();
 
-      if (!isSessionCreate) {
+      if (!isAuthMutation) {
         clearStoredToken();
         if (typeof window !== "undefined") {
           window.dispatchEvent(new CustomEvent(UNAUTHORIZED_EVENT));
@@ -90,4 +91,3 @@ adminApiClient.interceptors.response.use(
     return Promise.reject(apiError);
   },
 );
-

@@ -8,7 +8,12 @@ type AppShellProps = {
 
 export function AppShell({ className, children }: AppShellProps) {
   return (
-    <div className={cn("mx-auto w-full max-w-[1120px] px-6 py-16", className)}>
+    <div
+      className={cn(
+        "mx-auto w-full max-w-[1200px] px-5 py-14 sm:px-8",
+        className,
+      )}
+    >
       {children}
     </div>
   );

@@ -140,7 +140,7 @@ function StreakFigure() {
       <span className="font-mono text-[40px] font-medium tracking-[-0.03em] text-foreground">
         12
       </span>
-      <span className="font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground">
+      <span className="font-mono text-[11px] text-muted-foreground">
         day streak
       </span>
     </div>

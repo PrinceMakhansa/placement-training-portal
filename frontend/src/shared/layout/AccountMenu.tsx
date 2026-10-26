@@ -1,12 +1,18 @@
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
 import { Link } from "react-router-dom";
-import { CaretDown, Flame, Gear, SignOut } from "@phosphor-icons/react";
+import {
+  BookmarkSimple,
+  CaretDown,
+  Flame,
+  Gear,
+  SignOut,
+} from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { navOverlayClass } from "@/shared/layout/nav-styles";
 import { useSessionStore } from "@/features/session/stores/useSessionStore";
 
 const ROW_CLASS =
-  "flex w-full items-center gap-2.5 rounded-[4px] px-2.5 py-2 text-left text-[13px] font-medium text-foreground transition-colors outline-none hover:bg-card focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset";
+  "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] font-medium text-foreground transition-colors outline-none hover:bg-card focus-visible:bg-card focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-inset";
 
 export function AccountMenu() {
   const user = useSessionStore((state) => state.user);
@@ -53,7 +59,7 @@ export function AccountMenu() {
     panelRef.current?.querySelector<HTMLElement>("a,button")?.focus();
   }, [open]);
 
-  if (!user) {
+  if (!user || user.isGuest) {
     return null;
   }
 
@@ -80,11 +86,11 @@ export function AccountMenu() {
         onClick={() => setOpen((value) => !value)}
         onKeyDown={handleTriggerKeyDown}
         className={cn(
-          "flex h-9 max-w-[220px] items-center gap-2 rounded-[5px] pr-2 text-[13.5px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
+          "flex h-9 max-w-[220px] items-center gap-2 rounded-lg pr-2 text-[13.5px] font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring/50 focus-visible:ring-offset-2 focus-visible:ring-offset-background",
           open ? "bg-secondary" : "hover:bg-secondary",
         )}
       >
-        <span className="flex items-center gap-1.5 rounded-[4px] bg-warning-bg px-1.5 py-1 text-[13px] font-medium text-warning">
+        <span className="flex items-center gap-1.5 rounded-[4px] bg-primary/8 px-1.5 py-1 text-[13px] font-medium text-primary">
           <Flame weight="bold" aria-hidden className="size-3.5" />
           {user.currentStreak ?? 0}
         </span>
@@ -115,13 +121,17 @@ export function AccountMenu() {
               </p>
             </div>
             <div className="bg-secondary p-1.5">
+              <Link to="/me/bookmarks" onClick={() => setOpen(false)} className={ROW_CLASS}>
+                <BookmarkSimple weight="bold" aria-hidden className="size-4 text-muted-foreground" />
+                Bookmarks
+              </Link>
               <Link to="/admin/questions" onClick={() => setOpen(false)} className={ROW_CLASS}>
                 <Gear weight="bold" aria-hidden className="size-4 text-muted-foreground" />
                 Admin questions
               </Link>
               <button type="button" onClick={handleLogout} className={ROW_CLASS}>
                 <SignOut weight="bold" aria-hidden className="size-4 text-muted-foreground" />
-                Log out
+                Sign out
               </button>
             </div>
           </div>
