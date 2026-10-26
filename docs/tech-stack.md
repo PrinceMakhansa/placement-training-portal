@@ -39,21 +39,32 @@ Every choice, version, and reason. If a doc disagrees with this file, this file 
 
 ## External service — code execution
 
-**Piston** (`https://emkc.org/api/v2/piston`) — free, no API key, sandboxed.
+**Primary: OnlineCompiler.io** (`https://api.onlinecompiler.io/api/v2/piston`) — Piston-v2-compatible transport, requires an API key (`CodeExecution:PistonApiKey` ← env var `CodeExecution__PistonApiKey`, never committed).
 
-- `POST /execute` — `{ "language": "javascript", "version": "18.15.0", "files": [{ "content": "..." }], "stdin": "test input" }` → `{ "run": { "stdout": "...", "stderr": "...", "code": 0 } }`
-- One HTTP call **per test case** (stdin differs per case), sequential, 10s timeout each
-- Language versions pinned: fetch `GET /runtimes` once at startup, cache, map question `language` → version
+**Why not Piston**: the public Piston API (`https://emkc.org/api/v2/piston`) became whitelist-only on 2026-02-15. `POST /execute` now returns HTTP 401/403 with "Public Piston API is now whitelist only", and the Piston README explicitly does not grant keys for high-school, college or university assignments, portfolio projects, or temporary projects. `GET /runtimes` still returns 200, so a working language list is not proof that execution works.
+
+- Same request/response shape as Piston v2 — base-URL change plus a bare `Authorization: <key>` header (no `Bearer` prefix)
+- `POST /execute` — `{ "language": "javascript", "version": "...", "files": [{ "content": "..." }], "stdin": "test input" }` → `{ "run": { "stdout": "...", "stderr": "...", "code": 0 } }`
+- Piston-compat caveats: `version` is accepted and ignored; there is **no separate compile stage** (compiler errors arrive in `run.stderr` with a non-zero `run.code`); one source file per run; no command-line args; sync `/execute` returns HTTP 429 instead of queueing when both run slots are busy
+- Free tier: 100,000 runs/month, 30 submissions/minute, 2 concurrent runs, no credit card, commercial use allowed. 512 MB RAM, 2 CPUs, 30 s max per run, 64 KB output per stream (vs Piston's 1,024-char default)
+- Modern runtimes: Python 3.14, GCC 15 (C/C++), OpenJDK 25, Node.js 24
+- One HTTP call **per test case** (stdin differs per case), at most 2 in flight (`CodeExecution:MaxConcurrentRuns`), 20 s HTTP request timeout (`RequestTimeoutSeconds`), 5 s sandbox limit sent as `run_timeout` (`RunTimeoutMs`)
 - Compare `stdout` to `expectedOutput` after `Trim()` — trailing newlines differ across judges
-- Rate limits are generous (≈5 req/s) — fine for a class demo; queue calls server-side anyway
-- **Never execute user code on our backend** — that's Piston's job. Our backend only orchestrates
+
+**Fallback: Wandbox** (`https://wandbox.org/api/compile.json`) — free, no key. Verified for Python, JavaScript and C++. Java does **not** work reliably: Wandbox compiles as `prog.java`, so `public class Main` fails to compile, and it returned HTTP 500s under rapid sequential calls.
+
+- Provider chain (`CodeExecutionService`): `auto` (default) starts on the Piston transport (OnlineCompiler.io) and switches to Wandbox **only** on infrastructure/unsupported failures — network error, 5xx, 429, timeout, 400 unknown runtime. Never on compile errors, runtime errors or wrong answers. The choice is sticky per request/submission
+- Scope: the seeded coding bank is JavaScript (4 questions) + Python (2) — no C++, no Java
+- Config: `CodeExecution:Provider` (`auto` | `piston` | `onlinecompiler` | `wandbox`), `CodeExecution:FallbackProvider`, `CodeExecution:PistonApiKey`, `Piston:BaseUrl`, `Wandbox:BaseUrl`
+- Self-hosting Piston is not viable on Railway — its official docker-compose requires `privileged: true`, which Railway does not allow. It remains the option only if the project moves to a VPS
+- **Never execute user code on our backend** — the external service does that. Our backend only orchestrates
 
 ## Hosting ($0/month)
 
 | Layer | Host | Notes |
 |---|---|---|
 | Frontend | Vercel | `frontend/` root, build `npm run build`, SPA fallback for React Router |
-| Backend | Railway | Dockerfile-free — `dotnet publish`; env vars for DB URL, JWT key, admin creds, Piston base URL |
+| Backend | Railway | Dockerfile-free — `dotnet publish`; env vars for DB URL, JWT key, admin creds, execution base URL and API key |
 | Database | Supabase | Postgres 16; connection string in Railway env |
 
 ## Dev environment
@@ -68,7 +79,7 @@ Every choice, version, and reason. If a doc disagrees with this file, this file 
 ```
 backend/PlacementPortal.Api/
 ├── Controllers/        # thin, one per feature
-├── Services/           # ScoringService, PistonService, LeaderboardService, ...
+├── Services/           # ScoringService, CodeExecutionService, LeaderboardService, ...
 ├── Dtos/               # request/response records, never expose entities
 ├── Domain/Entities/    # EF entity classes (one file per entity)
 ├── Data/               # PlacementPortalDbContext + Migrations/

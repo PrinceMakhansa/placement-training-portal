@@ -264,4 +264,39 @@ public class PistonServiceTests
         Assert.Equal(expectedLanguage, capturedLanguage);
         Assert.Equal("*", capturedVersion);
     }
+
+    [Fact]
+    public async Task ExecuteCodeAsync_SendsPistonWireFormatForTimeoutAndFileName()
+    {
+        // Arrange
+        string? rawBody = null;
+
+        var (service, _) = CreateService(async (req, ct) =>
+        {
+            rawBody = await req.Content!.ReadAsStringAsync(ct);
+
+            var responsePayload = new PistonExecuteResponse(
+                Language: "python",
+                Version: "3.14",
+                Compile: null,
+                Run: new PistonRunStage("42\n", "", "42\n", 0, null),
+                Message: null
+            );
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = JsonContent.Create(responsePayload)
+            };
+        });
+
+        // Act
+        await service.ExecuteCodeAsync("python", "print(42)", "");
+
+        // Assert
+        using var document = JsonDocument.Parse(rawBody!);
+        var root = document.RootElement;
+        Assert.True(root.TryGetProperty("run_timeout", out var runTimeout));
+        Assert.Equal(5000, runTimeout.GetInt32());
+        Assert.Equal("main.py", root.GetProperty("files")[0].GetProperty("name").GetString());
+    }
 }

@@ -382,7 +382,7 @@ public static class SeedQuestionsCatalog
                     ("{\"nums\": [2, 7, 11, 15], \"target\": 9}", "[0, 1]", true),
                     ("{\"nums\": [3, 2, 4], \"target\": 6}", "[1, 2]", true),
                     ("{\"nums\": [3, 3], \"target\": 6}", "[0, 1]", false),
-                    ("{\"nums\": [1, 5, 8, 12, 19], \"target\": 20}", "[0, 4]", false)
+                    ("{\"nums\": [1, 5, 8, 12, 19], \"target\": 31}", "[3, 4]", false)
                 ),
                 Explanation = "Store each visited number and its index in a hash map. For each number x, check if (target - x) is in the map for an O(n) time and O(n) space solution."
             },
