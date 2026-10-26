@@ -9,6 +9,7 @@ public static class TopicConstants
     public const string Coding = "coding";
     public const string InterviewPrep = "interview-prep";
     public const string SystemDesign = "system-design";
+    public const string CsFundamentals = "cs-fundamentals";
 
     public const string Dbms = "dbms";
     public const string Os = "os";
@@ -24,7 +25,8 @@ public static class TopicConstants
         Dsa,
         Coding,
         InterviewPrep,
-        SystemDesign
+        SystemDesign,
+        CsFundamentals
     ];
 
     public static readonly string[] ValidTopics = All;

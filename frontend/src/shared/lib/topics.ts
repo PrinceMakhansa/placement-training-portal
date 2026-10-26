@@ -5,7 +5,8 @@ export type Topic =
   | "dsa"
   | "coding"
   | "interview-prep"
-  | "system-design";
+  | "system-design"
+  | "cs-fundamentals";
 
 export type TopicPastel = "info" | "success" | "warning";
 
@@ -17,6 +18,7 @@ export const TOPIC_PASTEL: Record<Topic, TopicPastel> = {
   coding: "success",
   "interview-prep": "warning",
   "system-design": "warning",
+  "cs-fundamentals": "success",
 };
 
 export const TOPIC_LABEL: Record<Topic, string> = {
@@ -27,6 +29,7 @@ export const TOPIC_LABEL: Record<Topic, string> = {
   coding: "Coding",
   "interview-prep": "Interviews",
   "system-design": "System design",
+  "cs-fundamentals": "CS fundamentals",
 };
 
 export const ALL_TOPICS: Topic[] = [
@@ -37,6 +40,7 @@ export const ALL_TOPICS: Topic[] = [
   "coding",
   "interview-prep",
   "system-design",
+  "cs-fundamentals",
 ];
 
 const PASTEL_CLASSES: Record<TopicPastel, { bg: string; fg: string }> = {

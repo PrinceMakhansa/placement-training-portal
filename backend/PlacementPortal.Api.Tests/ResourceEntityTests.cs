@@ -344,7 +344,7 @@ public class ResourceEntityTests
     [Fact]
     public void TopicConstants_ValidTopics_ContainsAllExpectedTopics()
     {
-        Assert.Equal(7, TopicConstants.ValidTopics.Length);
+        Assert.Equal(8, TopicConstants.ValidTopics.Length);
         Assert.Contains(TopicConstants.Quantitative, TopicConstants.ValidTopics);
         Assert.Contains(TopicConstants.LogicalReasoning, TopicConstants.ValidTopics);
         Assert.Contains(TopicConstants.Verbal, TopicConstants.ValidTopics);
@@ -352,6 +352,7 @@ public class ResourceEntityTests
         Assert.Contains(TopicConstants.Coding, TopicConstants.ValidTopics);
         Assert.Contains(TopicConstants.InterviewPrep, TopicConstants.ValidTopics);
         Assert.Contains(TopicConstants.SystemDesign, TopicConstants.ValidTopics);
+        Assert.Contains(TopicConstants.CsFundamentals, TopicConstants.ValidTopics);
 
         Assert.Equal(TopicConstants.All, TopicConstants.ValidTopics);
     }
@@ -364,6 +365,7 @@ public class ResourceEntityTests
     [InlineData("coding", true)]
     [InlineData("interview-prep", true)]
     [InlineData("system-design", true)]
+    [InlineData("cs-fundamentals", true)]
     [InlineData("data-science", false)]
     [InlineData("machine-learning", false)]
     [InlineData("unknown", false)]
