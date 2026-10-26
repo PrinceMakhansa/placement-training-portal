@@ -54,7 +54,7 @@ Mock interviews use the subset: `interview-prep`, `system-design`, `dsa`.
 | `mock_interview_session.question_ids` | `[1, 5, 9]` — ordered snapshot taken at session start |
 | `mock_interview_answer.checklist_self_scores` | `[{"point": "string", "score": 1-5}]` |
 
-## Entities (17)
+## Entities (18)
 
 ### user — session identity (Feature: session-nickname)
 
@@ -292,6 +292,19 @@ UNIQUE `(session_id, question_id)` — autosave = upsert.
 
 Race-safe creation: `INSERT ... ON CONFLICT (challenge_date) DO NOTHING`, then re-read.
 
+### daily_challenge_answer — one user's answer to the QotD (Feature: daily-challenge)
+
+| Column | Type | Constraints |
+|---|---|---|
+| id | integer | PK, identity |
+| challenge_id | integer | FK → daily_challenge, NOT NULL |
+| user_id | integer | FK → user, NOT NULL |
+| selected_option_index | integer | NOT NULL, 0-based |
+| is_correct | boolean | NOT NULL |
+| answered_at | timestamptz | NOT NULL DEFAULT now() |
+
+UNIQUE `(challenge_id, user_id)` — one answer per user per day; also what makes `completedToday` and `ALREADY_ANSWERED` derivable. (Added during Phase 3 — the original blueprint tracked only the global challenge row and could not persist per-user correctness.)
+
 ## Relations map
 
 ```
@@ -300,7 +313,7 @@ user 1──* contribution *──1 question
 user 1──* question_report *──1 question
 user 1──* resource 1──* resource_vote / bookmark / reading_progress
 user 1──* mock_interview_session 1──* mock_interview_answer *──1 question
-user 1──* daily_challenge?  ── no, daily_challenge is global (one row per date)
+user 1──* daily_challenge_answer *──1 daily_challenge (one global challenge per date)
 admin_user — standalone
 test_attempt 1──* user_answer, 1──* test_violation
 ```

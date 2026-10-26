@@ -37,11 +37,11 @@ One MCQ per day for the whole user base; answering it advances your streak. Chea
 
 ## Acceptance criteria
 
-- [ ] First request of the day creates the challenge (all users see the same question — verify two sessions)
-- [ ] Correct answer advances streak; wrong answer advances streak (by design) but shows wrong feedback
-- [ ] Second answer same day → 409, UI already shows summary
-- [ ] Streak math across gaps (xUnit: yesterday → +1, 2-day gap → 1, same day → unchanged)
-- [ ] The daily question is a fresh MCQ not seen in recent days (stretch: exclude last 14 days' questions when picking)
+- [x] First request of the day creates the challenge (all users see the same question — verify two sessions)
+- [x] Correct answer advances streak; wrong answer advances streak (by design) but shows wrong feedback
+- [x] Second answer same day → 409, UI already shows summary
+- [x] Streak math across gaps (xUnit: yesterday → +1, 2-day gap → 1, same day → unchanged)
+- [x] The daily question is a fresh MCQ not seen in recent days (stretch: exclude last 14 days' questions when picking)
 
 ## Stretch
 

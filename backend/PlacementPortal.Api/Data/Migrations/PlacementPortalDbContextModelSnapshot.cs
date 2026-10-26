@@ -84,6 +84,86 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.ToTable("bookmark", (string)null);
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.DailyChallenge", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateOnly>("ChallengeDate")
+                        .HasColumnType("date")
+                        .HasColumnName("challenge_date");
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("question_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_daily_challenge");
+
+                    b.HasIndex("ChallengeDate")
+                        .IsUnique()
+                        .HasDatabaseName("ix_daily_challenge_challenge_date");
+
+                    b.HasIndex("QuestionId")
+                        .HasDatabaseName("ix_daily_challenge_question_id");
+
+                    b.ToTable("daily_challenge", (string)null);
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.DailyChallengeAnswer", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("AnsweredAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("answered_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<int>("ChallengeId")
+                        .HasColumnType("integer")
+                        .HasColumnName("challenge_id");
+
+                    b.Property<bool>("IsCorrect")
+                        .HasColumnType("boolean")
+                        .HasColumnName("is_correct");
+
+                    b.Property<int>("SelectedOptionIndex")
+                        .HasColumnType("integer")
+                        .HasColumnName("selected_option_index");
+
+                    b.Property<int>("UserId")
+                        .HasColumnType("integer")
+                        .HasColumnName("user_id");
+
+                    b.HasKey("Id")
+                        .HasName("pk_daily_challenge_answer");
+
+                    b.HasIndex("UserId")
+                        .HasDatabaseName("ix_daily_challenge_answer_user_id");
+
+                    b.HasIndex("ChallengeId", "UserId")
+                        .IsUnique()
+                        .HasDatabaseName("ix_daily_challenge_answer_challenge_id_user_id");
+
+                    b.ToTable("daily_challenge_answer", (string)null);
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Question", b =>
                 {
                     b.Property<int>("Id")
@@ -691,6 +771,39 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.Navigation("User");
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.DailyChallenge", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_challenge_question_question_id");
+
+                    b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.DailyChallengeAnswer", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.DailyChallenge", "Challenge")
+                        .WithMany("Answers")
+                        .HasForeignKey("ChallengeId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_challenge_answer_daily_challenge_challenge_id");
+
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.User", "User")
+                        .WithMany()
+                        .HasForeignKey("UserId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_daily_challenge_answer_user_user_id");
+
+                    b.Navigation("Challenge");
+
+                    b.Navigation("User");
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.ReadingProgress", b =>
                 {
                     b.HasOne("PlacementPortal.Api.Domain.Entities.Resource", "Resource")
@@ -830,6 +943,11 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.Navigation("Attempt");
 
                     b.Navigation("Question");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.DailyChallenge", b =>
+                {
+                    b.Navigation("Answers");
                 });
 
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.Resource", b =>

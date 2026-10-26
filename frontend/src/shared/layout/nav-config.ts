@@ -161,7 +161,7 @@ export const NAV_GROUPS: NavGroup[] = [
           "One question a day for everyone. Answer it before midnight to keep the streak.",
         shortDescription: "One question a day, and a streak to keep.",
         icon: Flame,
-        status: "soon",
+        status: "live",
         match: ["/daily"],
       },
     ],

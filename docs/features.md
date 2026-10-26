@@ -14,7 +14,7 @@ Status legend: `not-started` / `in-progress` / `done` / `blocked` (dependency no
 | Strict Mode | [strict-mode.md](features/strict-mode.md) | test-runner | S | done |
 | Results & Dashboard | [results-dashboard.md](features/results-dashboard.md) | test-runner | M | done |
 | Live Leaderboard | [leaderboard.md](features/leaderboard.md) | test-runner | M | done |
-| Daily Challenge | [daily-challenge.md](features/daily-challenge.md) | question-bank | S | not-started |
+| Daily Challenge | [daily-challenge.md](features/daily-challenge.md) | question-bank | S | done |
 | Community Contributions | [contributions.md](features/contributions.md) | question-bank | M | not-started |
 | Question Reports | [question-reports.md](features/question-reports.md) | question-bank | S | not-started |
 | Mock Interviews | [mock-interviews.md](features/mock-interviews.md) | question-bank | M | not-started |

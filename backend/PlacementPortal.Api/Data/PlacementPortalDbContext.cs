@@ -18,6 +18,8 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
     public DbSet<TestAttempt> TestAttempts => Set<TestAttempt>();
     public DbSet<UserAnswer> UserAnswers => Set<UserAnswer>();
     public DbSet<TestViolation> TestViolations => Set<TestViolation>();
+    public DbSet<DailyChallenge> DailyChallenges => Set<DailyChallenge>();
+    public DbSet<DailyChallengeAnswer> DailyChallengeAnswers => Set<DailyChallengeAnswer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -328,6 +330,53 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
                 .WithMany(ta => ta.Violations)
                 .HasForeignKey(tv => tv.AttemptId)
                 .OnDelete(DeleteBehavior.Cascade);
+        });
+
+        modelBuilder.Entity<DailyChallenge>(entity =>
+        {
+            entity.ToTable("daily_challenge");
+
+            entity.HasKey(dc => dc.Id);
+            entity.Property(dc => dc.Id).HasColumnName("id");
+            entity.Property(dc => dc.ChallengeDate).HasColumnName("challenge_date").IsRequired();
+            entity.Property(dc => dc.QuestionId).HasColumnName("question_id").IsRequired();
+            entity.Property(dc => dc.CreatedAt).HasColumnName("created_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasIndex(dc => dc.ChallengeDate)
+                .IsUnique()
+                .HasDatabaseName("ix_daily_challenge_challenge_date");
+
+            entity.HasOne(dc => dc.Question)
+                .WithMany()
+                .HasForeignKey(dc => dc.QuestionId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<DailyChallengeAnswer>(entity =>
+        {
+            entity.ToTable("daily_challenge_answer");
+
+            entity.HasKey(answer => answer.Id);
+            entity.Property(answer => answer.Id).HasColumnName("id");
+            entity.Property(answer => answer.ChallengeId).HasColumnName("challenge_id").IsRequired();
+            entity.Property(answer => answer.UserId).HasColumnName("user_id").IsRequired();
+            entity.Property(answer => answer.SelectedOptionIndex).HasColumnName("selected_option_index").IsRequired();
+            entity.Property(answer => answer.IsCorrect).HasColumnName("is_correct").IsRequired();
+            entity.Property(answer => answer.AnsweredAt).HasColumnName("answered_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasIndex(answer => new { answer.ChallengeId, answer.UserId })
+                .IsUnique()
+                .HasDatabaseName("ix_daily_challenge_answer_challenge_id_user_id");
+
+            entity.HasOne(answer => answer.Challenge)
+                .WithMany(challenge => challenge.Answers)
+                .HasForeignKey(answer => answer.ChallengeId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(answer => answer.User)
+                .WithMany()
+                .HasForeignKey(answer => answer.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
         });
     }
 }

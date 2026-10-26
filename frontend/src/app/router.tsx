@@ -13,6 +13,7 @@ import { TestRunnerPage } from "@/features/tests/pages/TestRunnerPage";
 import { ResultsPage } from "@/features/results/pages/ResultsPage";
 import { DashboardPage } from "@/features/results/pages/DashboardPage";
 import { LeaderboardPage } from "@/features/leaderboard/pages/LeaderboardPage";
+import { DailyChallengePage } from "@/features/daily/pages/DailyChallengePage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
 
@@ -24,12 +25,6 @@ type StubRoute = {
 };
 
 const stubRoutes: StubRoute[] = [
-  {
-    path: "daily",
-    kicker: "Community",
-    title: "Daily challenge",
-    body: "One question a day, a streak to keep, and a quiet nudge to show up.",
-  },
   {
     path: "contribute",
     kicker: "Community",
@@ -80,6 +75,10 @@ export const router = createBrowserRouter([
       {
         path: "leaderboard",
         element: <LeaderboardPage />,
+      },
+      {
+        path: "daily",
+        element: <DailyChallengePage />,
       },
       {
         path: "resources",

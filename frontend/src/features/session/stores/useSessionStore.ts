@@ -20,6 +20,7 @@ type SessionState = {
   openModal: () => void;
   closeModal: () => void;
   setSession: (session: SessionCreated) => void;
+  setStreak: (streak: number) => void;
   logout: () => void;
   rehydrate: () => Promise<void>;
 };
@@ -53,6 +54,10 @@ export const useSessionStore = create<SessionState>()((set, get) => {
       });
       void enrich(session.token);
     },
+    setStreak: (streak) =>
+      set((state) => ({
+        user: state.user ? { ...state.user, currentStreak: streak } : state.user,
+      })),
     logout: () => {
       clearStoredToken();
       set({ user: null, token: null, status: "anonymous", isModalOpen: false });
