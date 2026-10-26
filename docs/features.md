@@ -16,7 +16,7 @@ Status legend: `not-started` / `in-progress` / `done` / `blocked` (dependency no
 | Live Leaderboard | [leaderboard.md](features/leaderboard.md) | test-runner | M | done |
 | Daily Challenge | [daily-challenge.md](features/daily-challenge.md) | question-bank | S | done |
 | Community Contributions | [contributions.md](features/contributions.md) | question-bank | M | not-started |
-| Question Reports | [question-reports.md](features/question-reports.md) | question-bank | S | not-started |
+| Question Reports | [question-reports.md](features/question-reports.md) | question-bank | S | done |
 | Mock Interviews | [mock-interviews.md](features/mock-interviews.md) | question-bank | M | not-started |
 
 Effort: S ≤ 1 day · M 2–4 days · L ~ 1 week · XL 1.5–2 weeks (part-time).

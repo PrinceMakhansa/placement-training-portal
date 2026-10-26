@@ -57,7 +57,7 @@ Split pairing: one on backend, one on frontend skeleton + landing page — swap 
 - [x] `results-dashboard` (needs test-runner)
 - [x] `leaderboard` (needs test-runner; SignalR)
 - [x] `daily-challenge` (needs question-bank; small — good gap-filler)
-- [ ] `question-reports` (needs question-bank; small)
+- [x] `question-reports` (needs question-bank; small)
 
 ### Phase 4 — Community & practice (weeks 8–9)
 

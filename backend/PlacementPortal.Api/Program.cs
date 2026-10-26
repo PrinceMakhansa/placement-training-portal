@@ -72,6 +72,7 @@ builder.Services.AddScoped<StatsService>();
 builder.Services.AddScoped<LeaderboardService>();
 builder.Services.AddScoped<ILeaderboardNotifier, LeaderboardNotifier>();
 builder.Services.AddScoped<DailyChallengeService>();
+builder.Services.AddScoped<QuestionReportService>();
 builder.Services.AddSignalR();
 builder.Services.AddHttpClient<IPistonService, PistonService>((sp, client) =>
 {

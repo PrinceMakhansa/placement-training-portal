@@ -7,6 +7,7 @@ import { QuestionCard } from "../components/QuestionCard";
 import { QuestionFilters } from "../components/QuestionFilters";
 import { CaretLeft, CaretRight, SpinnerGap } from "@phosphor-icons/react";
 import { useSessionStore } from "@/features/session/stores/useSessionStore";
+import { useMyReports } from "@/features/reports/useMyReports";
 
 export function QuestionsBrowsePage() {
   const [questions, setQuestions] = useState<PublicQuestion[]>([]);
@@ -25,6 +26,7 @@ export function QuestionsBrowsePage() {
 
   const token = useSessionStore((state) => state.token);
   const openModal = useSessionStore((state) => state.openModal);
+  const { reportedIds, markReported } = useMyReports(token);
 
   useEffect(() => {
     const handler = setTimeout(() => {
@@ -176,7 +178,12 @@ export function QuestionsBrowsePage() {
       ) : (
         <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
           {questions.map((q) => (
-            <QuestionCard key={q.id} question={q} />
+            <QuestionCard
+              key={q.id}
+              question={q}
+              reported={reportedIds.has(q.id)}
+              onReported={markReported}
+            />
           ))}
         </div>
       )}

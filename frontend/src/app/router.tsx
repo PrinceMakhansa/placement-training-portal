@@ -2,6 +2,7 @@ import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppRoot } from "@/app/AppRoot";
 import { AdminLoginPage } from "@/features/admin/pages/AdminLoginPage";
 import { AdminQuestionsPage } from "@/features/admin/pages/AdminQuestionsPage";
+import { AdminReportsPage } from "@/features/admin/pages/AdminReportsPage";
 import { QuestionsBrowsePage } from "@/features/questions/pages/QuestionsBrowsePage";
 import { ResourcesBrowsePage } from "@/features/resources/pages/ResourcesBrowsePage";
 import { ResourceNewPage } from "@/features/resources/pages/ResourceNewPage";
@@ -103,6 +104,10 @@ export const router = createBrowserRouter([
       {
         path: "admin/questions",
         element: <AdminQuestionsPage />,
+      },
+      {
+        path: "admin/reports",
+        element: <AdminReportsPage />,
       },
       {
         path: "admin",

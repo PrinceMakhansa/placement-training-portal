@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { AppShell } from "@/shared/layout/AppShell";
 import { Button } from "@/shared/ui/button";
 import { Input } from "@/shared/ui/input";
@@ -29,7 +29,9 @@ import {
   CaretLeft,
   CaretRight,
   MagnifyingGlass,
+  Flag,
 } from "@phosphor-icons/react";
+import { fetchAdminReports } from "@/features/reports/api";
 
 export function AdminQuestionsPage() {
   const navigate = useNavigate();
@@ -71,6 +73,24 @@ export function AdminQuestionsPage() {
   }, [search]);
 
   const [refreshKey, setRefreshKey] = useState(0);
+  const [openReports, setOpenReports] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!isAuthenticated) return;
+
+    let cancelled = false;
+    fetchAdminReports({ status: "open", page: 1, pageSize: 1 })
+      .then((response) => {
+        if (!cancelled) setOpenReports(response.meta.total);
+      })
+      .catch(() => {
+        if (!cancelled) setOpenReports(null);
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [isAuthenticated, refreshKey]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -167,6 +187,17 @@ export function AdminQuestionsPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
+          <Button variant="outline" size="sm" asChild>
+            <Link to="/admin/reports" className="gap-1.5">
+              <Flag weight="bold" className="size-4" />
+              Reports
+              {openReports !== null && openReports > 0 && (
+                <span className="rounded-full bg-danger-bg px-1.5 py-0.5 font-mono text-[10px] text-danger">
+                  {openReports}
+                </span>
+              )}
+            </Link>
+          </Button>
           <Button
             variant="outline"
             size="sm"

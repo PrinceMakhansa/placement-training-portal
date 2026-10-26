@@ -28,12 +28,12 @@ Users flag bad questions (wrong answer, typo, ambiguous, duplicate) from results
 
 ## Acceptance criteria
 
-- [ ] Report → 201; second report same question same user → 409, button already in reported state
-- [ ] Report on someone else's... no — reports are global: any user can report any question; two different users can both report it (two rows)
-- [ ] Queue lists open reports newest first; filter `status` works
-- [ ] Resolve/dismiss updates row and clears badge count
-- [ ] Non-admin queue access → 401
-- [ ] Optional delete flow: deleting a used question → 409 with friendly message
+- [x] Report → 201; second report same question same user → 409, button already in reported state
+- [x] Report on someone else's... no — reports are global: any user can report any question; two different users can both report it (two rows)
+- [x] Queue lists open reports newest first; filter `status` works
+- [x] Resolve/dismiss updates row and clears badge count
+- [x] Non-admin queue access → 401
+- [ ] Optional delete flow: deleting a used question → 409 with friendly message *(optional in doc — existing admin delete already blocks questions used by tests; report-resolve-with-delete not built)*
 
 ## Stretch
 

@@ -280,6 +280,73 @@ namespace PlacementPortal.Api.Data.Migrations
                         });
                 });
 
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.QuestionReport", b =>
+                {
+                    b.Property<int>("Id")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("integer")
+                        .HasColumnName("id");
+
+                    NpgsqlPropertyBuilderExtensions.UseIdentityByDefaultColumn(b.Property<int>("Id"));
+
+                    b.Property<DateTime>("CreatedAt")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("created_at")
+                        .HasDefaultValueSql("now()");
+
+                    b.Property<string>("Details")
+                        .HasMaxLength(500)
+                        .HasColumnType("character varying(500)")
+                        .HasColumnName("details");
+
+                    b.Property<int>("QuestionId")
+                        .HasColumnType("integer")
+                        .HasColumnName("question_id");
+
+                    b.Property<string>("Reason")
+                        .IsRequired()
+                        .HasMaxLength(30)
+                        .HasColumnType("character varying(30)")
+                        .HasColumnName("reason");
+
+                    b.Property<int>("ReportedById")
+                        .HasColumnType("integer")
+                        .HasColumnName("reported_by_id");
+
+                    b.Property<DateTime?>("ResolvedAt")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("resolved_at");
+
+                    b.Property<string>("Status")
+                        .IsRequired()
+                        .ValueGeneratedOnAdd()
+                        .HasMaxLength(20)
+                        .HasColumnType("character varying(20)")
+                        .HasDefaultValue("open")
+                        .HasColumnName("status");
+
+                    b.HasKey("Id")
+                        .HasName("pk_question_report");
+
+                    b.HasIndex("ReportedById")
+                        .HasDatabaseName("ix_question_report_reported_by_id");
+
+                    b.HasIndex("Status")
+                        .HasDatabaseName("ix_question_report_status");
+
+                    b.HasIndex("QuestionId", "ReportedById")
+                        .IsUnique()
+                        .HasDatabaseName("ix_question_report_question_id_reported_by_id");
+
+                    b.ToTable("question_report", null, t =>
+                        {
+                            t.HasCheckConstraint("ck_question_report_reason", "reason IN ('wrong-answer', 'typo', 'ambiguous', 'duplicate', 'other')");
+
+                            t.HasCheckConstraint("ck_question_report_status", "status IN ('open', 'resolved', 'dismissed')");
+                        });
+                });
+
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.ReadingProgress", b =>
                 {
                     b.Property<int>("ResourceId")
@@ -802,6 +869,27 @@ namespace PlacementPortal.Api.Data.Migrations
                     b.Navigation("Challenge");
 
                     b.Navigation("User");
+                });
+
+            modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.QuestionReport", b =>
+                {
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.Question", "Question")
+                        .WithMany()
+                        .HasForeignKey("QuestionId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired()
+                        .HasConstraintName("fk_question_report_question_question_id");
+
+                    b.HasOne("PlacementPortal.Api.Domain.Entities.User", "ReportedBy")
+                        .WithMany()
+                        .HasForeignKey("ReportedById")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired()
+                        .HasConstraintName("fk_question_report_user_reported_by_id");
+
+                    b.Navigation("Question");
+
+                    b.Navigation("ReportedBy");
                 });
 
             modelBuilder.Entity("PlacementPortal.Api.Domain.Entities.ReadingProgress", b =>

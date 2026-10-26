@@ -7,9 +7,12 @@ import {
   type Topic,
 } from "@/shared/lib/topics";
 import { cn } from "@/shared/lib/utils";
+import { ReportQuestionButton } from "@/features/reports/components/ReportQuestionButton";
 
 type QuestionCardProps = {
   question: PublicQuestion;
+  reported?: boolean;
+  onReported?: (questionId: number) => void;
 };
 
 const DIFFICULTY_VARIANTS: Record<
@@ -36,7 +39,7 @@ const TYPE_LABELS: Record<string, string> = {
   "interview-prompt": "Interview Prompt",
 };
 
-export function QuestionCard({ question }: QuestionCardProps) {
+export function QuestionCard({ question, reported = false, onReported }: QuestionCardProps) {
   const pastel = topicPastelClasses(question.topic as Topic) ?? {
     bg: "bg-muted",
     fg: "text-muted-foreground",
@@ -120,6 +123,17 @@ export function QuestionCard({ question }: QuestionCardProps) {
             <span className="font-mono">
               {question.expectedPoints.length} evaluation points
             </span>
+          </div>
+        )}
+
+        {onReported && (
+          <div className="flex justify-end border-t border-border/70 pt-3">
+            <ReportQuestionButton
+              questionId={question.id}
+              questionTitle={question.title}
+              reported={reported}
+              onReported={onReported}
+            />
           </div>
         )}
       </CardContent>

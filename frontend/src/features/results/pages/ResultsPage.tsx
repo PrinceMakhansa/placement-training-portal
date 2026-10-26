@@ -14,6 +14,9 @@ import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { toApiError } from "@/shared/api/errors";
 import { TOPIC_LABEL, type Topic } from "@/shared/lib/topics";
+import { useSessionStore } from "@/features/session/stores/useSessionStore";
+import { useMyReports } from "@/features/reports/useMyReports";
+import { ReportQuestionButton } from "@/features/reports/components/ReportQuestionButton";
 import { fetchAttemptResult } from "../api";
 import type { FullAttemptResult, FullUserAnswer, TestCaseExecution } from "../types";
 
@@ -186,6 +189,8 @@ function CodingReview({ answer }: { answer: FullUserAnswer }) {
 export function ResultsPage() {
   const { id } = useParams<{ id: string }>();
   const attemptId = Number(id);
+  const token = useSessionStore((state) => state.token);
+  const { reportedIds, markReported } = useMyReports(token);
   const [result, setResult] = useState<FullAttemptResult | null>(null);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -405,6 +410,14 @@ export function ResultsPage() {
                     ) : (
                       <CodingReview answer={answer} />
                     )}
+                    <div className="flex justify-end border-t border-border/70 pt-3">
+                      <ReportQuestionButton
+                        questionId={answer.questionId}
+                        questionTitle={answer.title ?? `Question ${answer.questionId}`}
+                        reported={reportedIds.has(answer.questionId)}
+                        onReported={markReported}
+                      />
+                    </div>
                   </div>
                 </details>
               </li>

@@ -20,6 +20,7 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
     public DbSet<TestViolation> TestViolations => Set<TestViolation>();
     public DbSet<DailyChallenge> DailyChallenges => Set<DailyChallenge>();
     public DbSet<DailyChallengeAnswer> DailyChallengeAnswers => Set<DailyChallengeAnswer>();
+    public DbSet<QuestionReport> QuestionReports => Set<QuestionReport>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -376,6 +377,45 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
             entity.HasOne(answer => answer.User)
                 .WithMany()
                 .HasForeignKey(answer => answer.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<QuestionReport>(entity =>
+        {
+            entity.ToTable("question_report", t =>
+            {
+                var validReasons = string.Join(", ", ReportReason.All.Select(reason => $"'{reason}'"));
+                t.HasCheckConstraint("ck_question_report_reason", $"reason IN ({validReasons})");
+
+                var validStatuses = string.Join(", ", ReportStatus.All.Select(status => $"'{status}'"));
+                t.HasCheckConstraint("ck_question_report_status", $"status IN ({validStatuses})");
+            });
+
+            entity.HasKey(report => report.Id);
+            entity.Property(report => report.Id).HasColumnName("id");
+            entity.Property(report => report.QuestionId).HasColumnName("question_id").IsRequired();
+            entity.Property(report => report.ReportedById).HasColumnName("reported_by_id").IsRequired();
+            entity.Property(report => report.Reason).HasColumnName("reason").HasMaxLength(30).IsRequired();
+            entity.Property(report => report.Details).HasColumnName("details").HasMaxLength(500);
+            entity.Property(report => report.Status).HasColumnName("status").HasMaxLength(20).IsRequired().HasDefaultValue(ReportStatus.Open);
+            entity.Property(report => report.ResolvedAt).HasColumnName("resolved_at");
+            entity.Property(report => report.CreatedAt).HasColumnName("created_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasIndex(report => new { report.QuestionId, report.ReportedById })
+                .IsUnique()
+                .HasDatabaseName("ix_question_report_question_id_reported_by_id");
+
+            entity.HasIndex(report => report.Status)
+                .HasDatabaseName("ix_question_report_status");
+
+            entity.HasOne(report => report.Question)
+                .WithMany()
+                .HasForeignKey(report => report.QuestionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(report => report.ReportedBy)
+                .WithMany()
+                .HasForeignKey(report => report.ReportedById)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }
