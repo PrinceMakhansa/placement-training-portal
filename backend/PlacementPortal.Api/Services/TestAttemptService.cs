@@ -14,7 +14,8 @@ public class TestAttemptService(
     PlacementPortalDbContext db,
     IPistonService pistonService,
     IScoringService scoringService,
-    ILogger<TestAttemptService> logger)
+    ILogger<TestAttemptService> logger,
+    ILeaderboardNotifier? leaderboardNotifier = null)
 {
     private static readonly JsonSerializerOptions JsonOptions = new()
     {
@@ -324,6 +325,7 @@ public class TestAttemptService(
                 .ThenInclude(t => t!.Questions.OrderBy(q => q.OrderIndex))
                     .ThenInclude(tq => tq.Question)
             .Include(a => a.Answers)
+            .Include(a => a.User)
             .FirstOrDefaultAsync(a => a.Id == attemptId, ct);
 
         if (attempt == null)
@@ -414,6 +416,19 @@ public class TestAttemptService(
         attempt.SubmittedAt = now;
 
         await db.SaveChangesAsync(ct);
+
+        if (leaderboardNotifier != null)
+        {
+            try
+            {
+                await leaderboardNotifier.NotifyAttemptSubmittedAsync(attempt, attempt.Test, attempt.User, ct);
+            }
+            catch (Exception ex)
+            {
+                // A live-push failure must never fail the student's submission.
+                logger.LogWarning(ex, "Failed to broadcast leaderboard update for attempt {AttemptId}", attempt.Id);
+            }
+        }
 
         return new SubmitAttemptResponse(
             AttemptId: attempt.Id,

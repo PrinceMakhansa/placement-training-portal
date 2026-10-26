@@ -33,13 +33,13 @@ Post-test results page (score, per-question review, coding execution breakdown) 
 
 ## Acceptance criteria
 
-- [ ] Results page only for owner (other user's attempt → 404)
-- [ ] MCQ review shows correct/incorrect clearly + explanation
-- [ ] Coding review shows per-case expected/received + stderr on failure
-- [ ] Flagged attempt shows the banner with violation count
-- [ ] Stats math correct: `accuracyPercent = correct/attempted` per topic (xUnit on aggregation with seeded data)
-- [ ] Charts render with 3+ attempts; empty states with 0
-- [ ] In-progress attempt not counted in stats; abandoned excluded
+- [x] Results page only for owner (other user's attempt → 404)
+- [x] MCQ review shows correct/incorrect clearly + explanation
+- [x] Coding review shows per-case expected/received + stderr on failure
+- [x] Flagged attempt shows the banner with violation count
+- [x] Stats math correct: `accuracyPercent = correct/attempted` per topic (xUnit on aggregation with seeded data)
+- [x] Charts render with 3+ attempts; empty states with 0
+- [x] In-progress attempt not counted in stats; abandoned excluded
 
 ## Stretch
 

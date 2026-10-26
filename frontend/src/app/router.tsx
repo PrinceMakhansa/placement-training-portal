@@ -12,6 +12,7 @@ import { TestConfigPage } from "@/features/tests/pages/TestConfigPage";
 import { TestRunnerPage } from "@/features/tests/pages/TestRunnerPage";
 import { ResultsPage } from "@/features/results/pages/ResultsPage";
 import { DashboardPage } from "@/features/results/pages/DashboardPage";
+import { LeaderboardPage } from "@/features/leaderboard/pages/LeaderboardPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
 
@@ -23,12 +24,6 @@ type StubRoute = {
 };
 
 const stubRoutes: StubRoute[] = [
-  {
-    path: "leaderboard",
-    kicker: "Community",
-    title: "Leaderboard",
-    body: "See how you rank across recent attempts and daily streaks.",
-  },
   {
     path: "daily",
     kicker: "Community",
@@ -81,6 +76,10 @@ export const router = createBrowserRouter([
       {
         path: "dashboard",
         element: <DashboardPage />,
+      },
+      {
+        path: "leaderboard",
+        element: <LeaderboardPage />,
       },
       {
         path: "resources",

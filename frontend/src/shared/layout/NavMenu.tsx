@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { CaretDown } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import type { NavGroup, NavItem } from "@/shared/layout/nav-config";
+import { useLeaderboardLiveStore } from "@/features/leaderboard/store";
 import {
   navAsideHeadingClass,
   navGroupHeadingClass,
@@ -43,6 +44,8 @@ function PanelItem({
   onNavigate: () => void;
 }) {
   const Icon = item.icon;
+  const isLeaderboardLive = useLeaderboardLiveStore((state) => state.isLive);
+  const showLiveDot = item.to === "/leaderboard" && isLeaderboardLive;
 
   return (
     <li>
@@ -64,7 +67,14 @@ function PanelItem({
             <span className="text-[13.5px] font-medium text-foreground">
               {item.label}
             </span>
-            {item.status === "soon" ? <ComingSoon /> : null}
+            {showLiveDot ? (
+              <span className="inline-flex items-center gap-1 font-mono text-[10px] uppercase tracking-[0.08em] text-success">
+                <span className="size-1.5 animate-pulse rounded-full bg-success" />
+                live
+              </span>
+            ) : item.status === "soon" ? (
+              <ComingSoon />
+            ) : null}
           </span>
           <span
             className={cn(

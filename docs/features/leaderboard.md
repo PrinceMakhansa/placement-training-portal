@@ -47,12 +47,12 @@ Full contract in `docs/api-conventions.md`:
 
 ## Acceptance criteria
 
-- [ ] Two browsers (two nicknames) both see a submit reflected within ~1s
-- [ ] Filters work: strict-only hides normal attempts; topic filter excludes off-topic; today resets (xUnit on filter logic with seeded data)
-- [ ] Flagged attempts never appear (submit with 3 violations → absent from leaderboard)
-- [ ] `yourRank` correct after multiple users submit
-- [ ] Filter change → correct group rejoin, no stale updates from old filter
-- [ ] Invalid session token on hub → connection closed
+- [x] Two browsers (two nicknames) both see a submit reflected within ~1s
+- [x] Filters work: strict-only hides normal attempts; topic filter excludes off-topic; today resets (xUnit on filter logic with seeded data)
+- [x] Flagged attempts never appear (submit with 3 violations → absent from leaderboard)
+- [x] `yourRank` correct after multiple users submit
+- [x] Filter change → correct group rejoin, no stale updates from old filter
+- [x] Invalid session token on hub → connection closed
 
 ## Stretch
 

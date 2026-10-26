@@ -9,6 +9,7 @@ using Microsoft.EntityFrameworkCore;
 using Microsoft.IdentityModel.Tokens;
 using PlacementPortal.Api.Data;
 using PlacementPortal.Api.Dtos;
+using PlacementPortal.Api.Hubs;
 using PlacementPortal.Api.Middleware;
 using PlacementPortal.Api.Options;
 using PlacementPortal.Api.Services;
@@ -68,6 +69,9 @@ builder.Services.AddScoped<IResourceService, ResourceService>();
 builder.Services.AddScoped<IScoringService, ScoringService>();
 builder.Services.AddScoped<TestAttemptService>();
 builder.Services.AddScoped<StatsService>();
+builder.Services.AddScoped<LeaderboardService>();
+builder.Services.AddScoped<ILeaderboardNotifier, LeaderboardNotifier>();
+builder.Services.AddSignalR();
 builder.Services.AddHttpClient<IPistonService, PistonService>((sp, client) =>
 {
     var config = sp.GetRequiredService<IConfiguration>();
@@ -195,6 +199,7 @@ app.UseAuthorization();
 app.UseMiddleware<SessionTokenMiddleware>();
 
 app.MapControllers();
+app.MapHub<LeaderboardHub>("/hubs/leaderboard");
 
 if (!app.Environment.IsEnvironment("Testing"))
 {

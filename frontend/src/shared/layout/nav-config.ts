@@ -151,7 +151,7 @@ export const NAV_GROUPS: NavGroup[] = [
           "Points from submitted attempts and daily streaks, ranked as they land.",
         shortDescription: "Ranked points from every attempt.",
         icon: Trophy,
-        status: "soon",
+        status: "live",
         match: ["/leaderboard"],
       },
       {
