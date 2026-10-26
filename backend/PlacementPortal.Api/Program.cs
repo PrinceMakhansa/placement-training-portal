@@ -61,6 +61,7 @@ builder.Services.AddScoped<AdminSeeder>();
 builder.Services.AddScoped<QuestionSeeder>();
 builder.Services.AddScoped<ResourceSeeder>();
 builder.Services.AddScoped<SessionService>();
+builder.Services.AddScoped<UserAuthService>();
 builder.Services.AddScoped<JwtTokenService>();
 builder.Services.AddScoped<QuestionService>();
 builder.Services.AddScoped<TestService>();

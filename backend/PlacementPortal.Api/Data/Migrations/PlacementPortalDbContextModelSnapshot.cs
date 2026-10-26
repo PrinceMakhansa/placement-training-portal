@@ -578,6 +578,17 @@ namespace PlacementPortal.Api.Data.Migrations
                         .HasDefaultValue(0)
                         .HasColumnName("current_streak");
 
+                    b.Property<string>("Email")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("email");
+
+                    b.Property<bool>("IsGuest")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("boolean")
+                        .HasDefaultValue(true)
+                        .HasColumnName("is_guest");
+
                     b.Property<DateOnly?>("LastStreakDate")
                         .HasColumnType("date")
                         .HasColumnName("last_streak_date");
@@ -588,12 +599,22 @@ namespace PlacementPortal.Api.Data.Migrations
                         .HasColumnType("character varying(32)")
                         .HasColumnName("nickname");
 
+                    b.Property<string>("PasswordHash")
+                        .HasMaxLength(255)
+                        .HasColumnType("character varying(255)")
+                        .HasColumnName("password_hash");
+
                     b.Property<Guid>("SessionToken")
                         .HasColumnType("uuid")
                         .HasColumnName("session_token");
 
                     b.HasKey("Id")
                         .HasName("pk_user");
+
+                    b.HasIndex("Email")
+                        .IsUnique()
+                        .HasDatabaseName("ix_user_email")
+                        .HasFilter("email IS NOT NULL");
 
                     b.HasIndex("SessionToken")
                         .IsUnique()

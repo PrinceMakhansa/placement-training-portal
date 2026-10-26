@@ -7,4 +7,5 @@ public record SessionMeResponse(
     string Nickname,
     int CurrentStreak,
     [property: JsonIgnore(Condition = JsonIgnoreCondition.Never)] DateOnly? LastStreakDate,
-    DateTime CreatedAt);
+    DateTime CreatedAt,
+    bool IsGuest = false);

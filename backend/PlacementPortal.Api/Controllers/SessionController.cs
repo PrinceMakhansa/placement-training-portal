@@ -17,12 +17,19 @@ public class SessionController(SessionService sessionService) : ControllerBase
         return StatusCode(StatusCodes.Status201Created, new ApiResponse<SessionUserResponse>(user));
     }
 
+    [HttpPost("guest")]
+    public async Task<IActionResult> CreateGuest([FromBody] CreateSessionRequest? request, CancellationToken cancellationToken)
+    {
+        var user = await sessionService.CreateGuestAsync(request?.Nickname, cancellationToken);
+        return StatusCode(StatusCodes.Status201Created, new ApiResponse<SessionUserResponse>(user));
+    }
+
     [HttpGet("me")]
     public IActionResult Me()
     {
         var user = HttpContext.GetCurrentUser();
         var response = new ApiResponse<SessionMeResponse>(
-            new SessionMeResponse(user.Id, user.Nickname, user.CurrentStreak, user.LastStreakDate, user.CreatedAt));
+            new SessionMeResponse(user.Id, user.Nickname, user.CurrentStreak, user.LastStreakDate, user.CreatedAt, user.IsGuest));
 
         return Ok(response);
     }

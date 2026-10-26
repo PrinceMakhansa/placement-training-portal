@@ -29,6 +29,10 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
             entity.Property(user => user.Nickname).HasColumnName("nickname").HasMaxLength(32).IsRequired();
             entity.Property(user => user.SessionToken).HasColumnName("session_token").IsRequired();
             entity.HasIndex(user => user.SessionToken).IsUnique().HasDatabaseName("ix_user_session_token");
+            entity.Property(user => user.IsGuest).HasColumnName("is_guest").IsRequired().HasDefaultValue(true);
+            entity.Property(user => user.PasswordHash).HasColumnName("password_hash").HasMaxLength(255);
+            entity.Property(user => user.Email).HasColumnName("email").HasMaxLength(255);
+            entity.HasIndex(user => user.Email).IsUnique().HasFilter("email IS NOT NULL").HasDatabaseName("ix_user_email");
             entity.Property(user => user.CurrentStreak).HasColumnName("current_streak").IsRequired().HasDefaultValue(0);
             entity.Property(user => user.LastStreakDate).HasColumnName("last_streak_date");
             entity.Property(user => user.CreatedAt).HasColumnName("created_at").IsRequired().HasDefaultValueSql("now()");
