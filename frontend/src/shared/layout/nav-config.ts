@@ -7,6 +7,7 @@ import {
   MicrophoneStage,
   NotePencil,
   Question,
+  SquaresFour,
   Trophy,
 } from "@phosphor-icons/react";
 
@@ -74,6 +75,16 @@ export const NAV_GROUPS: NavGroup[] = [
         status: "live",
         match: ["/me/bookmarks"],
       },
+      {
+        label: "Dashboard",
+        to: "/dashboard",
+        description:
+          "Score history, per-topic accuracy and the trend line across every submitted attempt.",
+        shortDescription: "Score history and topic accuracy.",
+        icon: SquaresFour,
+        status: "live",
+        match: ["/dashboard", "/attempts"],
+      },
     ],
     aside: {
       title: "Arriving with the test runner",
@@ -81,10 +92,6 @@ export const NAV_GROUPS: NavGroup[] = [
         {
           label: "Strict mode",
           description: "Tab detection and clipboard blocking. Three violations flags the attempt.",
-        },
-        {
-          label: "Results & dashboard",
-          description: "Score, topic breakdown and every question you missed.",
         },
         {
           label: "Question reports",

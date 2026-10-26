@@ -10,6 +10,8 @@ import { BookmarksPage } from "@/features/resources/pages/BookmarksPage";
 import { LandingPage } from "@/features/landing/pages/LandingPage";
 import { TestConfigPage } from "@/features/tests/pages/TestConfigPage";
 import { TestRunnerPage } from "@/features/tests/pages/TestRunnerPage";
+import { ResultsPage } from "@/features/results/pages/ResultsPage";
+import { DashboardPage } from "@/features/results/pages/DashboardPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
 import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
 
@@ -21,12 +23,6 @@ type StubRoute = {
 };
 
 const stubRoutes: StubRoute[] = [
-  {
-    path: "results/:attemptId",
-    kicker: "Practice",
-    title: "Results",
-    body: "Your score, topic breakdown and the questions you missed.",
-  },
   {
     path: "leaderboard",
     kicker: "Community",
@@ -77,6 +73,14 @@ export const router = createBrowserRouter([
       {
         path: "tests/:id/run",
         element: <TestRunnerPage />,
+      },
+      {
+        path: "attempts/:id/results",
+        element: <ResultsPage />,
+      },
+      {
+        path: "dashboard",
+        element: <DashboardPage />,
       },
       {
         path: "resources",

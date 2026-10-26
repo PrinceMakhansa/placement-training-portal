@@ -435,6 +435,7 @@ public class TestAttemptService(
                 .ThenInclude(t => t!.Questions.OrderBy(q => q.OrderIndex))
                     .ThenInclude(tq => tq.Question)
             .Include(a => a.Answers)
+            .Include(a => a.Violations)
             .FirstOrDefaultAsync(a => a.Id == attemptId, ct);
 
         if (attempt == null)
@@ -445,6 +446,15 @@ public class TestAttemptService(
         if (attempt.UserId != userId)
         {
             throw new ApiException(StatusCodes.Status403Forbidden, ErrorCodes.Forbidden, "You do not have permission to view this attempt.");
+        }
+
+        // Results contain answers/explanations; only reveal them once the attempt is finished.
+        if (attempt.Status == AttemptStatus.InProgress)
+        {
+            throw new ApiException(
+                StatusCodes.Status409Conflict,
+                ErrorCodes.AttemptNotActive,
+                "Results are available after the attempt is submitted.");
         }
 
         var answersByQuestionId = attempt.Answers
@@ -475,6 +485,19 @@ public class TestAttemptService(
                 }
             }
 
+            IReadOnlyList<string>? options = null;
+            if (!string.IsNullOrWhiteSpace(q.Options))
+            {
+                try
+                {
+                    options = JsonSerializer.Deserialize<List<string>>(q.Options, JsonOptions);
+                }
+                catch (JsonException ex)
+                {
+                    logger.LogWarning(ex, "Failed to deserialize options for question {QuestionId}", q.Id);
+                }
+            }
+
             return new FullUserAnswerDto(
                 QuestionId: q.Id,
                 SelectedOptionIndex: ua?.SelectedOptionIndex,
@@ -484,9 +507,17 @@ public class TestAttemptService(
                 ScoreAwarded: ua?.ScoreAwarded,
                 ExecutionOutput: executionDetails,
                 Explanation: q.Explanation,
-                CorrectOptionIndex: q.CorrectOptionIndex
+                CorrectOptionIndex: q.CorrectOptionIndex,
+                Title: q.Title,
+                Type: q.Type,
+                Topic: q.Topic,
+                Difficulty: q.Difficulty,
+                Statement: q.Statement,
+                Options: options
             );
         }).ToList();
+
+        var topics = ParseTopics(attempt.Test?.Topics);
 
         return new FullAttemptResultResponse(
             AttemptId: attempt.Id,
@@ -500,8 +531,32 @@ public class TestAttemptService(
             StartedAt: attempt.StartedAt,
             ExpiresAt: attempt.ExpiresAt,
             SubmittedAt: attempt.SubmittedAt,
-            Answers: fullAnswers
+            Answers: fullAnswers,
+            TestTopics: topics,
+            TestType: attempt.Test?.Type,
+            Mode: attempt.Test?.Mode,
+            Violations: attempt.Violations
+                .OrderBy(v => v.OccurredAt)
+                .Select(v => new AttemptViolationDto(v.Type, v.OccurredAt))
+                .ToList()
         );
+    }
+
+    private static IReadOnlyList<string> ParseTopics(string? topicsJson)
+    {
+        if (string.IsNullOrWhiteSpace(topicsJson))
+        {
+            return [];
+        }
+
+        try
+        {
+            return JsonSerializer.Deserialize<List<string>>(topicsJson, JsonOptions) ?? [];
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
     }
 
     public async Task<RecordViolationResponse> RecordViolationAsync(

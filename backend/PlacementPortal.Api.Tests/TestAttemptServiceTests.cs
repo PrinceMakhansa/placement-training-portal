@@ -511,4 +511,23 @@ public class TestAttemptServiceTests
         Assert.Equal(403, ex4.StatusCode);
         Assert.Equal("FORBIDDEN", ex4.Code);
     }
+
+    [Fact]
+    public async Task GetAttemptResults_WhileAttemptInProgress_Returns409AndDoesNotLeakAnswers()
+    {
+        using var db = CreateDbContext();
+        var fakePiston = new FakePistonService();
+        var scoringService = new ScoringService(fakePiston, NullLogger<ScoringService>.Instance);
+        var sut = new TestAttemptService(db, fakePiston, scoringService, NullLogger<TestAttemptService>.Instance);
+
+        var user = await SeedUserAsync(db);
+        var test = await SeedTestWithQuestionsAsync(db, user);
+        var startResponse = await sut.StartAttemptAsync(test.Id, user.Id);
+
+        var ex = await Assert.ThrowsAsync<ApiException>(() =>
+            sut.GetAttemptResultsAsync(startResponse.AttemptId, user.Id));
+
+        Assert.Equal(409, ex.StatusCode);
+        Assert.Equal(ErrorCodes.AttemptNotActive, ex.Code);
+    }
 }

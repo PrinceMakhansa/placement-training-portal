@@ -181,10 +181,13 @@ export function TestRunnerPage() {
 
           <div className="mt-8 flex flex-col gap-3">
             <Button asChild className="gap-2">
-              <Link to="/questions">
-                Practice More Questions
+              <Link to={`/attempts/${submitResult.attemptId}/results`}>
+                Review answers
                 <ArrowRight weight="bold" className="size-4" />
               </Link>
+            </Button>
+            <Button variant="outline" asChild>
+              <Link to="/questions">Practice More Questions</Link>
             </Button>
             <Button variant="outline" asChild>
               <Link to="/tests/new">Configure Another Test</Link>

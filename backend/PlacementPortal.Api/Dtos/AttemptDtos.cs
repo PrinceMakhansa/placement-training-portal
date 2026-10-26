@@ -87,8 +87,16 @@ public record FullUserAnswerDto(
     decimal? ScoreAwarded,
     IReadOnlyList<TestCaseExecutionDto>? ExecutionOutput,
     string? Explanation,
-    int? CorrectOptionIndex
+    int? CorrectOptionIndex,
+    string? Title = null,
+    string? Type = null,
+    string? Topic = null,
+    string? Difficulty = null,
+    string? Statement = null,
+    IReadOnlyList<string>? Options = null
 );
+
+public record AttemptViolationDto(string Type, DateTime OccurredAt);
 
 public record FullAttemptResultResponse(
     int AttemptId,
@@ -102,7 +110,11 @@ public record FullAttemptResultResponse(
     DateTime StartedAt,
     DateTime ExpiresAt,
     DateTime? SubmittedAt,
-    IReadOnlyList<FullUserAnswerDto> Answers
+    IReadOnlyList<FullUserAnswerDto> Answers,
+    IReadOnlyList<string>? TestTopics = null,
+    string? TestType = null,
+    string? Mode = null,
+    IReadOnlyList<AttemptViolationDto>? Violations = null
 );
 
 public record RecordViolationRequest(string Type);
