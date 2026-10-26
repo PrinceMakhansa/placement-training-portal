@@ -193,6 +193,19 @@ public class QuestionReportServiceTests
     }
 
     [Fact]
+    public async Task GetAdminReports_UnknownStatus_Returns400()
+    {
+        using var db = CreateDbContext();
+        var sut = new QuestionReportService(db);
+
+        var ex = await Assert.ThrowsAsync<ApiException>(() =>
+            sut.GetAdminReportsAsync("bogus", 1, 20));
+
+        Assert.Equal(400, ex.StatusCode);
+        Assert.Equal(ErrorCodes.ValidationError, ex.Code);
+    }
+
+    [Fact]
     public async Task GetMine_ReturnsOnlyCurrentUsersReports()
     {
         using var db = CreateDbContext();

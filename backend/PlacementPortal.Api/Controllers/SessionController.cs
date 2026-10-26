@@ -21,8 +21,12 @@ public class SessionController(SessionService sessionService) : ControllerBase
     public IActionResult Me()
     {
         var user = HttpContext.GetCurrentUser();
+        var streak = StreakCalculator.Effective(
+            user.CurrentStreak,
+            user.LastStreakDate,
+            DateOnly.FromDateTime(DateTime.UtcNow));
         var response = new ApiResponse<SessionMeResponse>(
-            new SessionMeResponse(user.Id, user.Nickname, user.CurrentStreak, user.LastStreakDate, user.CreatedAt));
+            new SessionMeResponse(user.Id, user.Nickname, streak, user.LastStreakDate, user.CreatedAt));
 
         return Ok(response);
     }

@@ -167,9 +167,7 @@ public class LeaderboardService(PlacementPortalDbContext db)
 
         if (topic != LeaderboardFilters.AllTopics)
         {
-            // topic is a validated kebab-case value; jsonb is stored as a JSON array string.
-            var needle = $"\"{topic}\"";
-            query = query.Where(a => a.Test != null && a.Test.Topics.Contains(needle));
+            query = ApplyTopicFilter(query, db, topic);
         }
 
         var grouped = await query
@@ -189,6 +187,26 @@ public class LeaderboardService(PlacementPortalDbContext db)
                 g.UserId,
                 new LeaderboardEntryDto(g.Nickname, g.Score, g.AttemptCount, g.LastAttemptAt)))
             .ToList();
+    }
+
+    /// <summary>
+    /// `test.topics` is a jsonb column in PostgreSQL, where LIKE is invalid. Use jsonb
+    /// containment in production and a string match only on the InMemory provider.
+    /// </summary>
+    public static IQueryable<Domain.Entities.TestAttempt> ApplyTopicFilter(
+        IQueryable<Domain.Entities.TestAttempt> query,
+        PlacementPortalDbContext db,
+        string topic)
+    {
+        var needle = $"\"{topic}\"";
+
+        if (db.Database.IsNpgsql())
+        {
+            return query.Where(attempt =>
+                attempt.Test != null && EF.Functions.JsonContains(attempt.Test.Topics, needle));
+        }
+
+        return query.Where(attempt => attempt.Test != null && attempt.Test.Topics.Contains(needle));
     }
 
     private static List<(int Rank, LeaderboardEntryDto Entry)> Rank(

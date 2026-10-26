@@ -20,4 +20,20 @@ public static class StreakCalculator
 
         return 1;
     }
+
+    /// <summary>
+    /// What the UI should show for a streak that may have lapsed: a streak only
+    /// survives if the last answer was today or yesterday (UTC).
+    /// </summary>
+    public static int Effective(int currentStreak, DateOnly? lastStreakDate, DateOnly today)
+    {
+        if (currentStreak <= 0 || lastStreakDate is null)
+        {
+            return 0;
+        }
+
+        return lastStreakDate == today || lastStreakDate == today.AddDays(-1)
+            ? currentStreak
+            : 0;
+    }
 }

@@ -85,6 +85,14 @@ public class QuestionReportService(PlacementPortalDbContext db)
             ? ReportStatus.Open
             : status.Trim().ToLowerInvariant();
 
+        if (normalizedStatus != "all" && !ReportStatus.IsValid(normalizedStatus))
+        {
+            throw new ApiException(
+                StatusCodes.Status400BadRequest,
+                ErrorCodes.ValidationError,
+                "Status must be one of: open, resolved, dismissed, all.");
+        }
+
         var query = db.QuestionReports
             .AsNoTracking()
             .Include(report => report.Question)

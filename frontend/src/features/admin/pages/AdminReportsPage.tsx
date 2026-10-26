@@ -76,6 +76,11 @@ export function AdminReportsPage() {
         setReports(response.data);
         setTotal(response.meta.total);
         setError(null);
+
+        const lastPage = Math.max(1, Math.ceil(response.meta.total / pageSize));
+        if (page > lastPage) {
+          setPage(lastPage);
+        }
       })
       .catch((err: unknown) => {
         if (!cancelled) setError(toApiError(err).message);

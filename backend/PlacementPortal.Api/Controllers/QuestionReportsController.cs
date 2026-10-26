@@ -25,6 +25,9 @@ public class QuestionReportsController(QuestionReportService reportService) : Co
     {
         var user = HttpContext.GetCurrentUser();
         var reports = await reportService.GetMineAsync(user.Id, cancellationToken);
-        return Ok(new ApiResponse<IReadOnlyList<MyQuestionReportDto>>(reports));
+        var pageSize = reports.Count == 0 ? 20 : reports.Count;
+        return Ok(new ApiResponse<IReadOnlyList<MyQuestionReportDto>>(
+            reports,
+            new PagedMeta(reports.Count, 1, pageSize)));
     }
 }

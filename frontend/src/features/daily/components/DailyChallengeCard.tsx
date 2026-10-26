@@ -89,7 +89,14 @@ export function DailyChallengeCard({ compact = false }: { compact?: boolean }) {
     } catch (err: unknown) {
       const apiError = toApiError(err);
       if (apiError.status === 409) {
-        setChallenge((current) => (current ? { ...current, completedToday: true } : current));
+        try {
+          const fresh = await fetchDailyChallenge();
+          setChallenge(fresh);
+          setSelected(fresh.selectedOptionIndex ?? selected);
+          setStreak(fresh.currentStreak);
+        } catch {
+          setError("You already answered today — reload to see the result.");
+        }
       } else {
         setError(apiError.message);
       }

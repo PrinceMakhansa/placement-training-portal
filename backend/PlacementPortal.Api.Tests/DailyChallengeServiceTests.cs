@@ -28,6 +28,22 @@ public class StreakCalculatorTests
     [Fact]
     public void NeverAnswered_StartsAtOne() =>
         Assert.Equal(1, StreakCalculator.Advance(0, null, Today));
+
+    [Fact]
+    public void Effective_KeepsStreakAnsweredTodayOrYesterday() =>
+        Assert.Equal(9, StreakCalculator.Effective(9, Today, Today));
+
+    [Fact]
+    public void Effective_KeepsStreakAnsweredYesterday() =>
+        Assert.Equal(9, StreakCalculator.Effective(9, Today.AddDays(-1), Today));
+
+    [Fact]
+    public void Effective_LapsedStreakShowsZero() =>
+        Assert.Equal(0, StreakCalculator.Effective(9, Today.AddDays(-3), Today));
+
+    [Fact]
+    public void Effective_NoHistoryShowsZero() =>
+        Assert.Equal(0, StreakCalculator.Effective(0, null, Today));
 }
 
 public class DailyChallengeServiceTests

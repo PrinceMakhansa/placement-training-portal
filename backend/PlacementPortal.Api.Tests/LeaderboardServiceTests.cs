@@ -180,6 +180,26 @@ public class LeaderboardServiceTests
     }
 
     [Fact]
+    public void ApplyTopicFilter_OnNpgsql_UsesJsonbContainmentInsteadOfLike()
+    {
+        var options = new DbContextOptionsBuilder<PlacementPortalDbContext>()
+            .UseNpgsql("Host=localhost;Database=test;Username=postgres;Password=postgres")
+            .Options;
+
+        using var db = new PlacementPortalDbContext(options);
+
+        var query = LeaderboardService.ApplyTopicFilter(
+            db.TestAttempts.Include(attempt => attempt.Test),
+            db,
+            TopicConstants.Dsa);
+
+        var sql = query.ToQueryString();
+
+        Assert.Contains("@>", sql);
+        Assert.DoesNotContain("LIKE", sql);
+    }
+
+    [Fact]
     public async Task GetSnapshot_ReturnsEntriesForExactGroup()
     {
         using var db = CreateDbContext();

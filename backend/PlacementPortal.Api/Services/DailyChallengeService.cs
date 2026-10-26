@@ -32,6 +32,7 @@ public class DailyChallengeService(PlacementPortalDbContext db)
 
         var user = await db.Users.AsNoTracking().FirstAsync(u => u.Id == userId, ct);
         var options = ParseOptions(question);
+        var effectiveStreak = StreakCalculator.Effective(user.CurrentStreak, user.LastStreakDate, today);
 
         return new DailyChallengeResponse(
             Date: today,
@@ -44,7 +45,7 @@ public class DailyChallengeService(PlacementPortalDbContext db)
                 Options: options),
             CompletedToday: answer != null,
             WasCorrect: answer?.IsCorrect,
-            CurrentStreak: user.CurrentStreak,
+            CurrentStreak: effectiveStreak,
             SelectedOptionIndex: answer?.SelectedOptionIndex,
             CorrectOptionIndex: answer != null ? question.CorrectOptionIndex : null,
             Explanation: answer != null ? question.Explanation : null);

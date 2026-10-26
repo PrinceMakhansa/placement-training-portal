@@ -51,6 +51,16 @@ function formatWhen(value: string) {
   });
 }
 
+function leaderboardHubUrl() {
+  const base = import.meta.env.VITE_API_BASE_URL as string | undefined;
+
+  if (base && /^https?:\/\//i.test(base)) {
+    return `${new URL(base).origin}/hubs/leaderboard`;
+  }
+
+  return "/hubs/leaderboard";
+}
+
 function relativeWhen(value: string) {
   const diffMs = Date.now() - new Date(value).getTime();
   const minutes = Math.round(diffMs / 60000);
@@ -180,7 +190,7 @@ export function LeaderboardPage() {
     }
 
     const connection = new HubConnectionBuilder()
-      .withUrl(`/hubs/leaderboard?sessionToken=${encodeURIComponent(token)}`)
+      .withUrl(`${leaderboardHubUrl()}?sessionToken=${encodeURIComponent(token)}`)
       .withAutomaticReconnect([0, 2000, 5000, 10000])
       .build();
 
