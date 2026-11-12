@@ -1,5 +1,5 @@
-import { useState, type FormEvent, type ReactNode } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useEffect, useState, type FormEvent, type ReactNode } from "react";
+import { Link, useNavigate, useSearchParams } from "react-router-dom";
 import {
   ArrowLeft,
   ArrowRight,
@@ -118,6 +118,7 @@ function extractAvailableCount(message: string): number | null {
 
 export function TestConfigPage() {
   const navigate = useNavigate();
+  const [searchParams] = useSearchParams();
   const token = useSessionStore((state) => state.token);
   const status = useSessionStore((state) => state.status);
   const user = useSessionStore((state) => state.user);
@@ -130,10 +131,34 @@ export function TestConfigPage() {
   const questionCount = questionCountInput === "" ? Number.NaN : Number(questionCountInput);
   const [timeLimitMinutes, setTimeLimitMinutes] = useState(30);
   const [mode, setMode] = useState<TestMode>("normal");
+  const [strictAcknowledged, setStrictAcknowledged] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [availableCount, setAvailableCount] = useState<number | null>(null);
+
+  useEffect(() => {
+    const topicsParam = searchParams.get("topics") ?? searchParams.get("topic");
+    if (topicsParam) {
+      const parsed = topicsParam
+        .split(",")
+        .map((topic) => topic.trim())
+        .filter((topic): topic is Topic => (ALL_TOPICS as readonly string[]).includes(topic));
+      if (parsed.length > 0) {
+        setTopics([...new Set(parsed)]);
+      }
+    }
+
+    const typeParam = searchParams.get("type");
+    if (typeParam === "mcq" || typeParam === "coding") {
+      setQuestionType(typeParam);
+    }
+
+    const difficultyParam = searchParams.get("difficulty");
+    if (difficultyParam === "easy" || difficultyParam === "medium" || difficultyParam === "hard") {
+      setDifficulty(difficultyParam);
+    }
+  }, [searchParams]);
 
   const { minQuestions, maxQuestions, minMinutes, maxMinutes } = TEST_CONFIG_BOUNDS;
 
@@ -489,6 +514,7 @@ export function TestConfigPage() {
                       onClick={() => {
                         resetFeedback();
                         setMode(option.value);
+                        setStrictAcknowledged(false);
                       }}
                       className={cn(
                         "rounded-lg border p-4 text-left transition-colors",
@@ -509,13 +535,28 @@ export function TestConfigPage() {
               </div>
 
               {mode === "strict" && (
-                <div className="mt-3 flex items-start gap-2.5 rounded-lg border border-danger/20 bg-danger-bg p-3 text-danger">
-                  <ShieldWarning weight="bold" className="mt-0.5 size-4 shrink-0" aria-hidden />
-                  <p className="text-xs leading-relaxed">
-                    Strict mode enforces fullscreen and logs tab switches, copy/paste
-                    and context-menu attempts. Three violations flag the attempt and
-                    exclude it from the leaderboard.
-                  </p>
+                <div className="mt-3 rounded-lg border border-danger/20 bg-danger-bg p-3 text-danger">
+                  <div className="flex items-start gap-2.5">
+                    <ShieldWarning weight="bold" className="mt-0.5 size-4 shrink-0" aria-hidden />
+                    <div className="text-xs leading-relaxed">
+                      <p className="font-semibold">Strict mode notice</p>
+                      <p className="mt-1">
+                        Fullscreen is requested and tab switches, copy/paste and context-menu attempts are logged. Three violations flag the attempt and exclude it from the leaderboard.
+                      </p>
+                      <p className="mt-1">
+                        On phones and tablets, fullscreen and tab detection are less reliable. Use strict mode on a desktop browser if you want this enforced as intended.
+                      </p>
+                    </div>
+                  </div>
+                  <label className="mt-3 flex cursor-pointer items-start gap-2 border-t border-danger/20 pt-3 text-xs font-medium">
+                    <input
+                      type="checkbox"
+                      checked={strictAcknowledged}
+                      onChange={(event) => setStrictAcknowledged(event.target.checked)}
+                      className="mt-0.5 size-4 accent-[var(--danger)]"
+                    />
+                    I understand that strict mode logs my activity and that 3 violations will flag my attempt.
+                  </label>
                 </div>
               )}
             </ConfigSection>
@@ -591,7 +632,7 @@ export function TestConfigPage() {
 
               <Button
                 type="submit"
-                disabled={isSubmitting || topics.length === 0}
+                disabled={isSubmitting || topics.length === 0 || (mode === "strict" && !strictAcknowledged)}
                 className="mt-5 w-full gap-2"
               >
                 {isSubmitting ? (

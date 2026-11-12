@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PlacementPortal.Api.Common;
 using PlacementPortal.Api.Dtos;
 using PlacementPortal.Api.Services;
@@ -30,6 +31,7 @@ public class AttemptsController(TestAttemptService attemptService) : ControllerB
     }
 
     [HttpPost("{id:int}/run-sample")]
+    [EnableRateLimiting("code-execution")]
     public async Task<IActionResult> RunSample(
         int id,
         [FromBody] RunSampleRequest request,
@@ -52,6 +54,7 @@ public class AttemptsController(TestAttemptService attemptService) : ControllerB
     }
 
     [HttpPost("{id:int}/submit")]
+    [EnableRateLimiting("code-execution")]
     public async Task<IActionResult> Submit(
         int id,
         [FromBody] SubmitAttemptRequest? request,

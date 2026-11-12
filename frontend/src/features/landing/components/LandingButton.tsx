@@ -20,7 +20,7 @@ export function LandingButton({
   children,
 }: LandingButtonProps) {
   const styles = cn(
-    "h-auto rounded-lg px-6 py-[15px] text-[16px] font-medium",
+    "h-10 rounded-lg px-4 text-sm font-medium",
     inverse && "bg-white text-primary hover:bg-[#F1F3F8]",
     !inverse &&
       (quiet

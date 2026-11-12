@@ -46,3 +46,7 @@ Active only when `attempt.test.mode == "strict"`:
 
 - [x] DevTools open-size heuristic (`window.outerWidth - innerWidth > 200`) → `devtools` violation
 - Configurable threshold per test (store in `test` as `violation_limit`, default 3)
+
+## Pre-test warning
+
+Before using strict mode, the create form shows an explicit notice: fullscreen is requested, tab switches/copy/paste/context menu are logged, and 3 violations flag the attempt. The student must acknowledge it before the form can be submitted. The warning also states that mobile/tablet enforcement is less reliable and desktop is recommended.

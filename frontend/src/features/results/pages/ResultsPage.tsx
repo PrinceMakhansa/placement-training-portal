@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Link, useParams } from "react-router-dom";
 import {
   ArrowLeft,
+  ArrowRight,
   CaretDown,
   CheckCircle,
   Flag,
@@ -352,6 +353,20 @@ export function ResultsPage() {
           Submitted {formatDate(result.submittedAt)}
         </span>
       </div>
+
+      {(result.testTopics ?? []).length > 0 && (
+        <div className="mt-4 flex flex-wrap items-center gap-2 text-xs text-muted-foreground">
+          <span className="font-medium text-foreground">Practice these topics:</span>
+          {(result.testTopics ?? []).map((topic) => (
+            <Button key={topic} asChild variant="outline" size="sm">
+              <Link to={`/tests/new?topics=${encodeURIComponent(topic)}&type=${encodeURIComponent(result.testType ?? "mcq")}`}>
+                {TOPIC_LABEL[topic as Topic] ?? topic}
+                <ArrowRight weight="bold" />
+              </Link>
+            </Button>
+          ))}
+        </div>
+      )}
 
       <section className="mt-8">
         <div className="flex items-baseline justify-between">

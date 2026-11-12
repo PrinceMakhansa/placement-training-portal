@@ -9,6 +9,16 @@
 
 One rule: **never two people on the same feature** — you'd both touch the same migration and merge into hell. Coordinate via the board.
 
+## Current status at a glance
+
+> `features.md` is the actionable pick board; this section is a high-level snapshot reconciled with it. Do not let the two drift again.
+
+- **Implemented / functional**: `session-nickname`, `question-bank`, `resource-library`, `test-config`, `test-runner`, `strict-mode`, `results-dashboard`, `leaderboard`, `daily-challenge`, `question-reports`.
+- **Weighted scoring is live**: MCQ 10/20/30 and coding 20/40/60 by difficulty, with coding partial credit.
+- **Not implemented**: `contributions`, `mock-interviews`.
+- **Not deployment-verified yet**: Railway + Supabase + Vercel smoke test. Local builds, tests, and smoke paths are not the same as deployed behavior.
+- **Intentional local-only item**: `graft/` is a local Trail-code cache and should not be committed. `.ignore` is committed for ripgrep visibility.
+
 ## Dependency graph
 
 ```
@@ -43,14 +53,14 @@ Split pairing: one on backend, one on frontend skeleton + landing page — swap 
 
 ### Phase 1 — Two parallel tracks (weeks 2–3)
 
-- [ ] `question-bank` (unlock everything question-side) — admin JWT, CRUD, bulk import, seed 30–50 questions
-- [ ] `resource-library` (fully independent — the other person takes this while question-bank is built)
+- [x] `question-bank` (unlock everything question-side) — admin JWT, CRUD, bulk import, seed 30–50 questions
+- [x] `resource-library` (fully independent — the other person takes this while question-bank is built)
 
 ### Phase 2 — Test pipeline (weeks 4–5)
 
 - [x] `test-config` (needs question-bank)
-- [ ] `test-runner` (needs test-config — heaviest feature; Piston + autosave + timer)
-- [ ] `strict-mode` (needs test-runner; small — whoever finishes their phase-1 feature first)
+- [x] `test-runner` (needs test-config — heaviest feature; Piston + autosave + timer)
+- [x] `strict-mode` (needs test-runner; small — whoever finishes their phase-1 feature first)
 
 ### Phase 3 — Results & competition (weeks 6–7)
 
@@ -79,7 +89,9 @@ Split pairing: one on backend, one on frontend skeleton + landing page — swap 
 | M1 | end of week 1 | Skeleton deployed, session works on the hosted URL |
 | M2 | end of week 5 | A student can complete a full test (config → run → scored results), strict mode logs violations |
 | M3 | end of week 7 | Full solo journey: tests + dashboard + leaderboard + QotD live |
-| M4 | week 10 | Demo-ready: seeded data, all 12 features, both of you can explain every layer |
+| M4 | week 10 | Demo-ready: seeded data, planned feature scope, both of you can explain every layer |
+
+M2/M3 functionality exists locally but should not be called “deployed” until the hosting smoke is done. M4 no longer literally requires all 12 features; `contributions` and `mock-interviews` are explicitly deferred unless the team chooses to add one.
 
 ## Weekends-only buffer
 

@@ -79,6 +79,14 @@ export function DashboardPage() {
     [stats],
   );
 
+  const weakestTopic = useMemo(
+    () =>
+      [...(stats?.perTopic ?? [])]
+        .filter((topic) => topic.attempted > 0)
+        .sort((a, b) => a.accuracyPercent - b.accuracyPercent || b.attempted - a.attempted)[0] ?? null,
+    [stats?.perTopic],
+  );
+
   const trendData = useMemo(
     () =>
       [...(stats?.recentAttempts ?? [])]
@@ -269,6 +277,23 @@ export function DashboardPage() {
               </div>
             </section>
           </div>
+
+          {weakestTopic && (
+            <section className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-warning/30 bg-warning-bg px-4 py-3">
+              <div>
+                <p className="font-mono text-[11px] uppercase text-warning">Focus next</p>
+                <p className="mt-1 text-sm text-warning">
+                  Weakest topic: {TOPIC_LABEL[weakestTopic.topic as Topic] ?? weakestTopic.topic} - {weakestTopic.accuracyPercent}% accuracy
+                </p>
+              </div>
+              <Button asChild size="sm" variant="outline" className="border-warning/30 bg-transparent text-warning hover:bg-warning/10 hover:text-warning">
+                <Link to={`/tests/new?topics=${encodeURIComponent(weakestTopic.topic)}`}>
+                  Practice this topic
+                  <ArrowRight weight="bold" />
+                </Link>
+              </Button>
+            </section>
+          )}
 
           <section className="mt-8">
             <div className="flex items-baseline justify-between">

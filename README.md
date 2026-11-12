@@ -39,6 +39,7 @@ A full-stack web application that helps students prepare for campus placements: 
 4. [docs/db-schema.md](docs/db-schema.md) — canonical 17-entity schema
 5. [docs/api-conventions.md](docs/api-conventions.md) — REST + error + SignalR contracts
 6. [docs/tech-stack.md](docs/tech-stack.md) — every choice with rationale
+7. [docs/design-decisions.md](docs/design-decisions.md) — what we chose, what we accepted, what is out of scope
 
 ## Getting Started
 

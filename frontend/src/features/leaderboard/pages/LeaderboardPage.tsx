@@ -15,6 +15,7 @@ import { cn } from "@/shared/lib/utils";
 import { toApiError } from "@/shared/api/errors";
 import { ALL_TOPICS, TOPIC_LABEL, type Topic } from "@/shared/lib/topics";
 import { useSessionStore } from "@/features/session/stores/useSessionStore";
+import { AuthRequiredGate } from "@/features/session/components/AuthRequiredGate";
 import { fetchLeaderboard } from "../api";
 import { useLeaderboardLiveStore } from "../store";
 import type {
@@ -177,6 +178,7 @@ export function LeaderboardPage() {
   useEffect(() => {
     if (!token) {
       setStatus("offline");
+      setConnectionReady(false);
       return;
     }
 
@@ -265,6 +267,13 @@ export function LeaderboardPage() {
 
   // REST paint + group join whenever the filter changes.
   useEffect(() => {
+    if (!token) {
+      setData(null);
+      setError(null);
+      setIsLoading(false);
+      return;
+    }
+
     let cancelled = false;
     setIsLoading(true);
 
@@ -292,7 +301,7 @@ export function LeaderboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [filter, connectionReady]);
+  }, [filter, connectionReady, token]);
 
   useEffect(() => {
     return () => {
@@ -306,6 +315,15 @@ export function LeaderboardPage() {
   const isYouInTop = entries.some(
     (entry) => yourNickname && entry.nickname.toLowerCase() === yourNickname.toLowerCase(),
   );
+
+  if (!token) {
+    return (
+      <AuthRequiredGate
+        title="Rank up with a nickname"
+        description="Choose a disposable guest nickname or sign in to see the live board, your rank, and how your attempts compare with everyone else."
+      />
+    );
+  }
 
   return (
     <AppShell>

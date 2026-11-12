@@ -10,6 +10,7 @@ import { QuestionFilters } from "../components/QuestionFilters";
 import { CaretLeft, CaretRight, SpinnerGap } from "@phosphor-icons/react";
 import { useSessionStore } from "@/features/session/stores/useSessionStore";
 import { useMyReports } from "@/features/reports/useMyReports";
+import { AuthRequiredGate } from "@/features/session/components/AuthRequiredGate";
 
 export function QuestionsBrowsePage() {
   const [questions, setQuestions] = useState<PublicQuestion[]>([]);
@@ -39,6 +40,14 @@ export function QuestionsBrowsePage() {
   }, [search]);
 
   useEffect(() => {
+    if (!token) {
+      setQuestions([]);
+      setTotal(0);
+      setError(null);
+      setIsLoading(false);
+      return;
+    }
+
     let isCancelled = false;
 
     async function loadQuestions() {
@@ -80,6 +89,15 @@ export function QuestionsBrowsePage() {
       isCancelled = true;
     };
   }, [topic, difficulty, type, debouncedSearch, page, token]);
+
+  if (!token) {
+    return (
+      <AuthRequiredGate
+        title="Questions are behind the nickname gate"
+        description="Choose a disposable guest nickname or sign in to browse the bank, track attempts, and build your streak."
+      />
+    );
+  }
 
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 

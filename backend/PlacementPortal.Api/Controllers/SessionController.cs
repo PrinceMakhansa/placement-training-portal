@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.RateLimiting;
 using PlacementPortal.Api.Common;
 using PlacementPortal.Api.Dtos;
 using PlacementPortal.Api.Dtos.Session;
@@ -11,6 +12,7 @@ namespace PlacementPortal.Api.Controllers;
 public class SessionController(SessionService sessionService) : ControllerBase
 {
     [HttpPost]
+    [EnableRateLimiting("session-create")]
     public async Task<IActionResult> Create([FromBody] CreateSessionRequest request, CancellationToken cancellationToken)
     {
         var user = await sessionService.CreateAsync(request.Nickname ?? string.Empty, cancellationToken);
@@ -18,6 +20,7 @@ public class SessionController(SessionService sessionService) : ControllerBase
     }
 
     [HttpPost("guest")]
+    [EnableRateLimiting("session-create")]
     public async Task<IActionResult> CreateGuest([FromBody] CreateSessionRequest? request, CancellationToken cancellationToken)
     {
         var user = await sessionService.CreateGuestAsync(request?.Nickname, cancellationToken);

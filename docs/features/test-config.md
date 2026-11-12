@@ -47,3 +47,7 @@ Selection must be **random** (`ORDER BY random()` or GUID-based sort in SQL, `Ta
 
 - Negative marking option (+1 correct / -0.25 wrong) — stored in `test` config
 - Difficulty distribution (e.g. 30% easy / 50% medium / 20% hard)
+
+## Deep links
+
+`/tests/new?topics=dsa&type=mcq` pre-selects the matching configuration when opened from dashboard/results. Valid `topics` values are the canonical topic ids; invalid entries are ignored.

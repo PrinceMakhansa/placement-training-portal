@@ -21,5 +21,6 @@ public static class ErrorCodes
     public const string AttemptInProgress = "ATTEMPT_IN_PROGRESS";
     public const string AttemptNotActive = "ATTEMPT_NOT_ACTIVE";
     public const string CodeExecutionUnavailable = "CODE_EXECUTION_UNAVAILABLE";
+    public const string RateLimited = "RATE_LIMITED";
     public const string QuestionNotFound = "QUESTION_NOT_FOUND";
 }

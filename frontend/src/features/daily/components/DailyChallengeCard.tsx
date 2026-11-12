@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
 import {
   ArrowRight,
   CheckCircle,
-  Flame,
+  Fire,
   SpinnerGap,
   WarningCircle,
   XCircle,
@@ -127,7 +126,7 @@ export function DailyChallengeCard({ compact = false }: { compact?: boolean }) {
   if (isLoading) {
     return (
       <div className="flex min-h-[180px] items-center justify-center rounded-xl border border-border bg-card">
-        <SpinnerGap className="size-6 animate-spin text-muted-foreground" />
+        <SpinnerGap weight="bold" className="size-6 animate-spin text-muted-foreground" />
       </div>
     );
   }
@@ -153,11 +152,14 @@ export function DailyChallengeCard({ compact = false }: { compact?: boolean }) {
   const wasCorrect = challenge.wasCorrect === true;
 
   return (
-    <div className="overflow-hidden rounded-xl border border-border bg-card">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border px-5 py-3.5 sm:px-6">
+    <div className={cn(
+      "overflow-hidden rounded-2xl border bg-card shadow-hover",
+      compact ? "border-border" : "border-warning/25",
+    )}>
+      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-border bg-warning-bg/20 px-6 py-5 sm:px-8">
         <div className="flex items-center gap-2">
           <span className="flex size-6 items-center justify-center rounded-md bg-warning-bg text-warning">
-            <Flame weight="bold" className="size-3.5" />
+            <Fire weight="bold" className="size-3.5" />
           </span>
           <span className="font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground">
             {formatDay(challenge.date)}
@@ -175,13 +177,18 @@ export function DailyChallengeCard({ compact = false }: { compact?: boolean }) {
         </div>
       </div>
 
-      <div className="px-5 py-5 sm:px-6 sm:py-6">
-        <h2 className="font-serif text-lg leading-snug text-foreground sm:text-xl">
+      <div className={cn(
+        "px-6 sm:px-8",
+        compact ? "py-5 sm:py-6" : "py-7 sm:py-8",
+      )}>
+        <h2 className="font-serif text-2xl leading-[1.12] text-foreground sm:text-3xl">
           {question.title}
         </h2>
-        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">{question.statement}</p>
+        {!question.title.trim().toLowerCase().includes(question.statement.trim().toLowerCase()) && (
+          <p className="mt-3 text-base leading-relaxed text-muted-foreground">{question.statement}</p>
+        )}
 
-        <div className="mt-4 space-y-2">
+        <div className="mt-6 space-y-3">
           {question.options.map((option, index) => {
             const isSelected = (answered ? challenge.selectedOptionIndex : selected) === index;
             const isCorrect = answered && challenge.correctOptionIndex === index;
@@ -193,15 +200,15 @@ export function DailyChallengeCard({ compact = false }: { compact?: boolean }) {
                 disabled={answered || isSubmitting}
                 onClick={() => setSelected(index)}
                 className={cn(
-                  "flex w-full items-start gap-3 rounded-lg border px-3 py-2.5 text-left text-sm transition-colors",
-                  "disabled:cursor-default",
+                  "flex w-full items-start gap-3 rounded-lg border px-4 py-4 text-left text-[15px] transition-colors",
+                  "disabled:cursor-default focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40",
                   isCorrect && "border-success/30 bg-success-bg",
                   isSelected && !isCorrect && answered && "border-danger/30 bg-danger-bg",
                   isSelected && !answered && "border-foreground/30 bg-muted/40",
                   !isSelected && !isCorrect && "border-border bg-card hover:border-foreground/20",
                 )}
               >
-                <span className="mt-0.5 font-mono text-[11px] uppercase tracking-[0.08em] text-muted-foreground">
+                <span className="mt-0.5 font-mono text-xs uppercase text-muted-foreground">
                   {String.fromCharCode(65 + index)}
                 </span>
                 <span className="flex-1 text-foreground">{option}</span>
@@ -241,24 +248,17 @@ export function DailyChallengeCard({ compact = false }: { compact?: boolean }) {
                 </p>
               </div>
             )}
-            {compact && (
-              <Button asChild variant="outline" size="sm">
-                <Link to="/daily">
-                  Open full challenge
-                  <ArrowRight weight="bold" />
-                </Link>
-              </Button>
-            )}
+
           </div>
         ) : (
-          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3 border-t border-border pt-4">
             <p className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
               {selected === null ? "Pick an option to answer" : "Ready when you are"}
             </p>
             <Button onClick={handleAnswer} disabled={selected === null || isSubmitting}>
               {isSubmitting ? (
                 <>
-                  <SpinnerGap className="animate-spin" />
+                  <SpinnerGap weight="bold" className="animate-spin" />
                   Submitting
                 </>
               ) : (

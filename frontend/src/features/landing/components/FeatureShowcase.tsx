@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Check, X } from "@phosphor-icons/react";
+import { ArrowRight, Check, X } from "@phosphor-icons/react";
 import { cn } from "@/shared/lib/utils";
 import { Reveal } from "@/shared/motion/Reveal";
 import {
@@ -7,6 +7,7 @@ import {
   prefersReducedMotion,
   useGSAP,
 } from "@/shared/motion/gsap";
+import { DailyQuestionDialog } from "@/features/landing/components/DailyQuestionDialog";
 
 type Feature = {
   title: string;
@@ -236,6 +237,17 @@ function DailyPanel() {
           ))}
         </span>
       </div>
+      <DailyQuestionDialog
+        trigger={
+          <button
+            type="button"
+            className="mt-4 inline-flex w-full items-center justify-between rounded-md bg-primary px-4 py-3 text-left font-medium text-primary-foreground transition-colors hover:bg-primary-hover focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/30"
+          >
+            Answer today&apos;s question
+            <ArrowRight weight="bold" className="size-4" aria-hidden />
+          </button>
+        }
+      />
     </div>
   );
 }
