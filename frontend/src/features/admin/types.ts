@@ -13,7 +13,7 @@ export type AdminLoginResponse = {
 export type AdminState = {
   token: string | null;
   isAuthenticated: boolean;
-  login: (token: string) => void;
+  login: (token: string, expiresInSeconds?: number) => void;
   logout: () => void;
 };
 

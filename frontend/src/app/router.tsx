@@ -1,6 +1,7 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
 import { AppRoot } from "@/app/AppRoot";
 import { AdminLoginPage } from "@/features/admin/pages/AdminLoginPage";
+import { AdminOverviewPage } from "@/features/admin/pages/AdminOverviewPage";
 import { AdminQuestionsPage } from "@/features/admin/pages/AdminQuestionsPage";
 import { AdminReportsPage } from "@/features/admin/pages/AdminReportsPage";
 import { QuestionsBrowsePage } from "@/features/questions/pages/QuestionsBrowsePage";
@@ -111,7 +112,7 @@ export const router = createBrowserRouter([
       },
       {
         path: "admin",
-        element: <Navigate to="/admin/questions" replace />,
+        element: <AdminOverviewPage />,
       },
       ...stubRoutes.map((route) => ({
         path: route.path,

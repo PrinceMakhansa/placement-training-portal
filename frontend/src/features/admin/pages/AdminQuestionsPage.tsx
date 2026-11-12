@@ -1,5 +1,5 @@
-import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useCallback, useEffect, useState } from "react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { AppShell } from "@/shared/layout/AppShell";
 import { PageHeader } from "@/shared/layout/PageHeader";
 import { Button } from "@/shared/ui/button";
@@ -21,34 +21,34 @@ import type { AdminQuestion, CreateQuestionPayload } from "../types";
 import { QuestionTable } from "../components/QuestionTable";
 import { QuestionForm } from "../components/QuestionForm";
 import { BulkImportDialog } from "../components/BulkImportDialog";
+import { AdminNav } from "../components/AdminNav";
 import { ALL_TOPICS, TOPIC_LABEL } from "@/shared/lib/topics";
 import {
   Plus,
   UploadSimple,
-  SignOut,
   SpinnerGap,
   CaretLeft,
   CaretRight,
   MagnifyingGlass,
-  Flag,
 } from "@phosphor-icons/react";
-import { fetchAdminReports } from "@/features/reports/api";
 
 export function AdminQuestionsPage() {
   const navigate = useNavigate();
   const isAuthenticated = useAdminStore((state) => state.isAuthenticated);
-  const logout = useAdminStore((state) => state.logout);
+
+  const [searchParams, setSearchParams] = useSearchParams();
+  const page = Math.max(1, Number(searchParams.get("page") ?? "1") || 1);
+  const topic = searchParams.get("topic") ?? "";
+  const type = searchParams.get("type") ?? "";
+  const status = searchParams.get("status") ?? "";
+  const difficulty = searchParams.get("difficulty") ?? "";
+  const source = searchParams.get("source") ?? "";
+  const query = searchParams.get("q") ?? "";
+  const pageSize = 15;
 
   const [questions, setQuestions] = useState<AdminQuestion[]>([]);
   const [total, setTotal] = useState(0);
-  const [page, setPage] = useState(1);
-  const pageSize = 15;
-
-  const [topic, setTopic] = useState<string>("");
-  const [type, setType] = useState<string>("");
-  const [status, setStatus] = useState<string>("");
-  const [search, setSearch] = useState("");
-  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [search, setSearch] = useState(query);
 
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -61,37 +61,34 @@ export function AdminQuestionsPage() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/admin/login", { replace: true });
+      navigate("/admin/login?expired=1", { replace: true });
     }
   }, [isAuthenticated, navigate]);
 
+  const updateParams = useCallback((updates: Record<string, string | null>, resetPage = true) => {
+    const next = new URLSearchParams(searchParams);
+    for (const [key, value] of Object.entries(updates)) {
+      if (value) next.set(key, value);
+      else next.delete(key);
+    }
+    if (resetPage && updates.page === undefined) next.set("page", "1");
+    setSearchParams(next, { replace: true });
+  }, [searchParams, setSearchParams]);
+
+  function setPage(pageNumber: number) {
+    updateParams({ page: String(pageNumber) }, false);
+  }
+
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setDebouncedSearch(search);
-      setPage(1);
+    const timer = window.setTimeout(() => {
+      if (search.trim() !== query) {
+        updateParams({ q: search.trim() || null });
+      }
     }, 300);
-    return () => clearTimeout(timer);
-  }, [search]);
+    return () => window.clearTimeout(timer);
+  }, [search, query, updateParams]);
 
   const [refreshKey, setRefreshKey] = useState(0);
-  const [openReports, setOpenReports] = useState<number | null>(null);
-
-  useEffect(() => {
-    if (!isAuthenticated) return;
-
-    let cancelled = false;
-    fetchAdminReports({ status: "open", page: 1, pageSize: 1 })
-      .then((response) => {
-        if (!cancelled) setOpenReports(response.meta.total);
-      })
-      .catch(() => {
-        if (!cancelled) setOpenReports(null);
-      });
-
-    return () => {
-      cancelled = true;
-    };
-  }, [isAuthenticated, refreshKey]);
 
   useEffect(() => {
     if (!isAuthenticated) return;
@@ -104,7 +101,9 @@ export function AdminQuestionsPage() {
           topic: topic || undefined,
           type: type || undefined,
           status: status || undefined,
-          q: debouncedSearch.trim() || undefined,
+          difficulty: difficulty || undefined,
+          source: source || undefined,
+          q: query || undefined,
           page,
           pageSize,
         });
@@ -132,7 +131,7 @@ export function AdminQuestionsPage() {
     return () => {
       isCancelled = true;
     };
-  }, [isAuthenticated, topic, type, status, debouncedSearch, page, refreshKey]);
+  }, [isAuthenticated, topic, type, status, difficulty, source, query, page, refreshKey]);
 
   function reloadQuestions() {
     setRefreshKey((k) => k + 1);
@@ -172,24 +171,14 @@ export function AdminQuestionsPage() {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <AppShell className="max-w-[1200px] py-14 space-y-10">
+    <AppShell className="max-w-[1200px] py-10 space-y-6">
+      <AdminNav current="questions" refreshKey={refreshKey} />
       <PageHeader
         kicker="Admin panel"
         title="Question bank manager"
         description="Manage practice questions, sample test cases, and rubrics."
         actions={
           <>
-            <Button variant="outline" size="sm" asChild>
-              <Link to="/admin/reports" className="gap-1.5">
-                <Flag weight="bold" className="size-4" />
-                Reports
-                {openReports !== null && openReports > 0 && (
-                  <span className="rounded-full bg-danger-bg px-1.5 py-0.5 font-mono text-[10px] text-danger">
-                    {openReports}
-                  </span>
-                )}
-              </Link>
-            </Button>
             <Button
               variant="outline"
               size="sm"
@@ -202,27 +191,20 @@ export function AdminQuestionsPage() {
               <Plus weight="bold" className="mr-1.5 size-4" />
               Add question
             </Button>
-            <Button
-              variant="ghost"
-              size="sm"
-              onClick={logout}
-              className="text-muted-foreground hover:text-foreground"
-            >
-              <SignOut weight="bold" className="mr-1 size-4" />
-              Sign out
-            </Button>
           </>
         }
       />
 
       {/* Filter / Search Bar */}
-      <div className="grid grid-cols-1 gap-3 border-y border-border py-4 sm:grid-cols-4">
-        <div className="relative sm:col-span-1">
+      <div className="grid grid-cols-1 gap-3 border-y border-border py-4 sm:grid-cols-2 lg:grid-cols-6">
+        <div className="relative sm:col-span-2">
+          <label htmlFor="admin-question-search" className="sr-only">Search questions</label>
           <MagnifyingGlass
             weight="bold"
             className="absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
           />
           <Input
+            id="admin-question-search"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Search questions..."
@@ -231,32 +213,16 @@ export function AdminQuestionsPage() {
         </div>
 
         <div>
-          <select
-            value={topic}
-            onChange={(e) => {
-              setTopic(e.target.value);
-              setPage(1);
-            }}
-            className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-          >
+          <label htmlFor="admin-topic-filter" className="sr-only">Topic</label>
+          <select id="admin-topic-filter" value={topic} aria-label="Filter by topic" onChange={(e) => updateParams({ topic: e.target.value || null })} className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
             <option value="">All Topics</option>
-            {ALL_TOPICS.map((t) => (
-              <option key={t} value={t}>
-                {TOPIC_LABEL[t]}
-              </option>
-            ))}
+            {ALL_TOPICS.map((t) => <option key={t} value={t}>{TOPIC_LABEL[t]}</option>)}
           </select>
         </div>
 
         <div>
-          <select
-            value={type}
-            onChange={(e) => {
-              setType(e.target.value);
-              setPage(1);
-            }}
-            className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-          >
+          <label htmlFor="admin-type-filter" className="sr-only">Type</label>
+          <select id="admin-type-filter" value={type} aria-label="Filter by type" onChange={(e) => updateParams({ type: e.target.value || null })} className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
             <option value="">All Types</option>
             <option value="mcq">MCQ</option>
             <option value="coding">Coding</option>
@@ -265,18 +231,31 @@ export function AdminQuestionsPage() {
         </div>
 
         <div>
-          <select
-            value={status}
-            onChange={(e) => {
-              setStatus(e.target.value);
-              setPage(1);
-            }}
-            className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-          >
+          <label htmlFor="admin-difficulty-filter" className="sr-only">Difficulty</label>
+          <select id="admin-difficulty-filter" value={difficulty} aria-label="Filter by difficulty" onChange={(e) => updateParams({ difficulty: e.target.value || null })} className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
+            <option value="">All Difficulties</option>
+            <option value="easy">Easy</option>
+            <option value="medium">Medium</option>
+            <option value="hard">Hard</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="admin-status-filter" className="sr-only">Status</label>
+          <select id="admin-status-filter" value={status} aria-label="Filter by status" onChange={(e) => updateParams({ status: e.target.value || null })} className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
             <option value="">All Statuses</option>
             <option value="approved">Approved</option>
             <option value="pending">Pending</option>
             <option value="rejected">Rejected</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="admin-source-filter" className="sr-only">Source</label>
+          <select id="admin-source-filter" value={source} aria-label="Filter by source" onChange={(e) => updateParams({ source: e.target.value || null })} className="w-full rounded-md border border-border bg-card px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary">
+            <option value="">All Sources</option>
+            <option value="admin">Admin</option>
+            <option value="community">Community</option>
           </select>
         </div>
       </div>
@@ -325,7 +304,7 @@ export function AdminQuestionsPage() {
             variant="outline"
             size="sm"
             disabled={page <= 1}
-            onClick={() => setPage((p) => Math.max(1, p - 1))}
+            onClick={() => setPage(Math.max(1, page - 1))}
           >
             <CaretLeft weight="bold" className="mr-1 size-3.5" />
             Previous
@@ -337,7 +316,7 @@ export function AdminQuestionsPage() {
             variant="outline"
             size="sm"
             disabled={page >= totalPages}
-            onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
+            onClick={() => setPage(Math.min(totalPages, page + 1))}
           >
             Next
             <CaretRight weight="bold" className="ml-1 size-3.5" />

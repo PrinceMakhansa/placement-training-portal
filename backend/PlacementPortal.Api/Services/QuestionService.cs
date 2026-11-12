@@ -233,7 +233,7 @@ public class QuestionService(PlacementPortalDbContext db)
             validEntities.Add(question);
         }
 
-        if (validEntities.Count > 0)
+        if (!request.DryRun && validEntities.Count > 0)
         {
             db.Questions.AddRange(validEntities);
             await db.SaveChangesAsync(cancellationToken);

@@ -86,11 +86,12 @@ export async function deleteAdminQuestion(id: number): Promise<void> {
 }
 
 export async function bulkImportAdminQuestions(
-  questions: CreateQuestionPayload[]
+  questions: CreateQuestionPayload[],
+  dryRun = false
 ): Promise<BulkImportResult> {
   const response = await adminApiClient.post<Envelope<BulkImportResult>>(
     "/admin/questions/bulk",
-    { questions }
+    { questions, dryRun }
   );
   return response.data.data;
 }

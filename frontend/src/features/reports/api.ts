@@ -26,6 +26,7 @@ export async function fetchMyReports(): Promise<MyQuestionReport[]> {
 
 export async function fetchAdminReports(params: {
   status?: string;
+  reason?: string;
   page?: number;
   pageSize?: number;
 }): Promise<ListEnvelope<AdminQuestionReport>> {

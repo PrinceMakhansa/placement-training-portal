@@ -1,4 +1,5 @@
 import { useState, type FormEvent, useEffect } from "react";
+import { useSearchParams } from "react-router-dom";
 import { useNavigate } from "react-router-dom";
 import { loginAdmin } from "@/features/admin/api";
 import { useAdminStore } from "@/features/admin/stores/useAdminStore";
@@ -15,12 +16,14 @@ export function AdminLoginPage() {
 
   const [username, setUsername] = useState("");
   const [password, setPassword] = useState("");
-  const [error, setError] = useState<string | null>(null);
+  const [searchParams] = useSearchParams();
+  const sessionExpired = searchParams.get("expired") === "1";
+  const [error, setError] = useState<string | null>(() => sessionExpired ? "Your admin session expired. Please sign in again." : null);
   const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
     if (isAuthenticated) {
-      navigate("/admin/questions", { replace: true });
+      navigate("/admin", { replace: true });
     }
   }, [isAuthenticated, navigate]);
 
@@ -38,8 +41,8 @@ export function AdminLoginPage() {
 
     try {
       const response = await loginAdmin(trimmedUsername, password);
-      login(response.token);
-      navigate("/admin/questions", { replace: true });
+      login(response.token, response.expiresIn);
+      navigate("/admin", { replace: true });
     } catch (err) {
       const apiError = toApiError(err);
       if (apiError.status === 401) {

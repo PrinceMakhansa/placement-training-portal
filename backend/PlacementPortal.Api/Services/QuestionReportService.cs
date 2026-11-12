@@ -77,6 +77,7 @@ public class QuestionReportService(PlacementPortalDbContext db)
 
     public async Task<(IReadOnlyList<AdminQuestionReportDto> Items, int Total)> GetAdminReportsAsync(
         string? status,
+        string? reason,
         int page,
         int pageSize,
         CancellationToken ct = default)
@@ -93,6 +94,17 @@ public class QuestionReportService(PlacementPortalDbContext db)
                 "Status must be one of: open, resolved, dismissed, all.");
         }
 
+        var normalizedReason = string.IsNullOrWhiteSpace(reason)
+            ? null
+            : reason.Trim().ToLowerInvariant();
+        if (normalizedReason is not null && (normalizedReason != "all" && !ReportReason.IsValid(normalizedReason)))
+        {
+            throw new ApiException(
+                StatusCodes.Status400BadRequest,
+                ErrorCodes.ValidationError,
+                $"Reason must be one of: {string.Join(", ", ReportReason.All)}, all.");
+        }
+
         var query = db.QuestionReports
             .AsNoTracking()
             .Include(report => report.Question)
@@ -104,14 +116,31 @@ public class QuestionReportService(PlacementPortalDbContext db)
             query = query.Where(report => report.Status == normalizedStatus);
         }
 
+        if (normalizedReason is not null && normalizedReason != "all")
+        {
+            query = query.Where(report => report.Reason == normalizedReason);
+        }
+
         var total = await query.CountAsync(ct);
 
-        var items = await query
+        var pageItems = await query
             .OrderByDescending(report => report.CreatedAt)
             .ThenByDescending(report => report.Id)
             .Skip((page - 1) * pageSize)
             .Take(pageSize)
-            .Select(report => new AdminQuestionReportDto(
+            .ToListAsync(ct);
+
+        var questionIds = pageItems.Select(report => report.QuestionId).Distinct().ToList();
+        var openCounts = questionIds.Count == 0
+            ? new Dictionary<int, int>()
+            : await db.QuestionReports
+                .AsNoTracking()
+                .Where(report => questionIds.Contains(report.QuestionId) && report.Status == ReportStatus.Open)
+                .GroupBy(report => report.QuestionId)
+                .Select(group => new { QuestionId = group.Key, Count = group.Count() })
+                .ToDictionaryAsync(group => group.QuestionId, group => group.Count, ct);
+
+        var items = pageItems.Select(report => new AdminQuestionReportDto(
                 report.Id,
                 report.QuestionId,
                 report.Question != null ? report.Question.Title : "Deleted question",
@@ -122,8 +151,10 @@ public class QuestionReportService(PlacementPortalDbContext db)
                 report.Status,
                 report.ReportedBy != null ? report.ReportedBy.Nickname : "unknown",
                 report.CreatedAt,
-                report.ResolvedAt))
-            .ToListAsync(ct);
+                report.ResolvedAt,
+                report.Question?.Statement,
+                openCounts.GetValueOrDefault(report.QuestionId)))
+            .ToList();
 
         return (items, total);
     }

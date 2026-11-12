@@ -13,8 +13,8 @@ export const useAdminStore = create<AdminState>()((set) => {
   return {
     token: initialToken,
     isAuthenticated: Boolean(initialToken),
-    login: (token: string) => {
-      setStoredAdminToken(token);
+    login: (token: string, expiresInSeconds?: number) => {
+      setStoredAdminToken(token, expiresInSeconds);
       set({ token, isAuthenticated: true });
     },
     logout: () => {

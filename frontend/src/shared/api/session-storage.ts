@@ -2,6 +2,7 @@ export const USER_TOKEN_KEY = "placeprep_user_token";
 export const GUEST_TOKEN_KEY = "placeprep_guest_token";
 export const SESSION_TOKEN_KEY = "placeprep_token";
 export const ADMIN_TOKEN_KEY = "placeprep_admin_token";
+export const ADMIN_EXPIRES_AT_KEY = "placeprep_admin_expires_at";
 
 function readLocalStorage(): Storage | null {
   try {
@@ -127,6 +128,29 @@ export function clearStoredToken(): void {
   clearAllTokens();
 }
 
+export function getStoredAdminExpiresAt(): number | null {
+  const storage = readLocalStorage();
+  if (!storage) return null;
+
+  try {
+    const value = storage.getItem(ADMIN_EXPIRES_AT_KEY);
+    if (!value) return null;
+    const expiresAt = Number(value);
+    if (!Number.isFinite(expiresAt)) {
+      storage.removeItem(ADMIN_EXPIRES_AT_KEY);
+      return null;
+    }
+    if (expiresAt <= Date.now()) {
+      storage.removeItem(ADMIN_TOKEN_KEY);
+      storage.removeItem(ADMIN_EXPIRES_AT_KEY);
+      return null;
+    }
+    return expiresAt;
+  } catch {
+    return null;
+  }
+}
+
 export function getStoredAdminToken(): string | null {
   const storage = readLocalStorage();
   if (!storage) {
@@ -134,13 +158,21 @@ export function getStoredAdminToken(): string | null {
   }
 
   try {
-    return storage.getItem(ADMIN_TOKEN_KEY);
+    const token = storage.getItem(ADMIN_TOKEN_KEY);
+    if (!token) return null;
+
+    const expiresAt = getStoredAdminExpiresAt();
+    if (expiresAt === null && storage.getItem(ADMIN_EXPIRES_AT_KEY) === null) {
+      // Existing sessions from before expiry metadata was added remain valid until a 401 tells us otherwise.
+      return token;
+    }
+    return expiresAt === null ? null : token;
   } catch {
     return null;
   }
 }
 
-export function setStoredAdminToken(token: string): void {
+export function setStoredAdminToken(token: string, expiresInSeconds?: number): void {
   const storage = readLocalStorage();
   if (!storage) {
     return;
@@ -148,6 +180,11 @@ export function setStoredAdminToken(token: string): void {
 
   try {
     storage.setItem(ADMIN_TOKEN_KEY, token);
+    if (expiresInSeconds && Number.isFinite(expiresInSeconds)) {
+      storage.setItem(ADMIN_EXPIRES_AT_KEY, String(Date.now() + expiresInSeconds * 1000));
+    } else {
+      storage.removeItem(ADMIN_EXPIRES_AT_KEY);
+    }
   } catch {
     return;
   }
@@ -161,6 +198,7 @@ export function clearStoredAdminToken(): void {
 
   try {
     storage.removeItem(ADMIN_TOKEN_KEY);
+    storage.removeItem(ADMIN_EXPIRES_AT_KEY);
   } catch {
     return;
   }

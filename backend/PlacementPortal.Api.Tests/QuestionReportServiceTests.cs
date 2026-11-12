@@ -152,18 +152,18 @@ public class QuestionReportServiceTests
         var newer = await sut.CreateAsync(q2.Id, bob.Id, new CreateQuestionReportRequest("wrong-answer", null));
         await sut.UpdateStatusAsync(older.Id, new UpdateQuestionReportRequest("resolved"));
 
-        var (openItems, openTotal) = await sut.GetAdminReportsAsync(null, 1, 20);
+        var (openItems, openTotal) = await sut.GetAdminReportsAsync(null, null, 1, 20);
         Assert.Equal(1, openTotal);
         Assert.Single(openItems);
         Assert.Equal(newer.Id, openItems[0].Id);
         Assert.Equal("bob", openItems[0].ReporterNickname);
         Assert.Equal("q2", openItems[0].QuestionTitle);
 
-        var (resolvedItems, resolvedTotal) = await sut.GetAdminReportsAsync("resolved", 1, 20);
+        var (resolvedItems, resolvedTotal) = await sut.GetAdminReportsAsync("resolved", null, 1, 20);
         Assert.Equal(1, resolvedTotal);
         Assert.Equal(older.Id, resolvedItems[0].Id);
 
-        var (allItems, allTotal) = await sut.GetAdminReportsAsync("all", 1, 20);
+        var (allItems, allTotal) = await sut.GetAdminReportsAsync("all", null, 1, 20);
         Assert.Equal(2, allTotal);
         Assert.Equal(2, allItems.Count);
     }
@@ -199,7 +199,7 @@ public class QuestionReportServiceTests
         var sut = new QuestionReportService(db);
 
         var ex = await Assert.ThrowsAsync<ApiException>(() =>
-            sut.GetAdminReportsAsync("bogus", 1, 20));
+            sut.GetAdminReportsAsync("bogus", null, 1, 20));
 
         Assert.Equal(400, ex.StatusCode);
         Assert.Equal(ErrorCodes.ValidationError, ex.Code);

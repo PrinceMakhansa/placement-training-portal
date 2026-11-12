@@ -26,4 +26,6 @@ export type AdminQuestionReport = {
   reporterNickname: string;
   createdAt: string;
   resolvedAt: string | null;
+  questionStatement: string | null;
+  openReportsOnQuestion: number;
 };

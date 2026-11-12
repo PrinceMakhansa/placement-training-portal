@@ -40,7 +40,7 @@ Error:
 | `ALREADY_ANSWERED` | 409 | Daily challenge already completed today |
 | `INSUFFICIENT_QUESTIONS` | 400 | Bank can't fill requested config (message includes available count) |
 | `CODE_EXECUTION_UNAVAILABLE` | 503 | Code execution infrastructure is unavailable; answers remain saved and submit can be retried |
-| `RATE_LIMITED` | 429 | Request exceeds the configured per-IP or per-session limit; retry after the window resets |
+| `RATE_LIMITED` | 429 | Request exceeds the configured per-IP/session limit; admin login is limited per IP, retry after the window resets |
 | `INTERNAL_ERROR` | 500 | Unhandled — never leak stack traces |
 
 ## HTTP methods

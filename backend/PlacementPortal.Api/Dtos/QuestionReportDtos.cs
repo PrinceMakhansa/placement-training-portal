@@ -17,7 +17,9 @@ public record AdminQuestionReportDto(
     string Status,
     string ReporterNickname,
     DateTime CreatedAt,
-    DateTime? ResolvedAt
+    DateTime? ResolvedAt,
+    string? QuestionStatement = null,
+    int OpenReportsOnQuestion = 0
 );
 
 public record UpdateQuestionReportRequest(string? Status);

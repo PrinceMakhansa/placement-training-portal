@@ -1,11 +1,9 @@
 import { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate } from "react-router-dom";
 import {
-  ArrowLeft,
   CaretLeft,
   CaretRight,
   Flag,
-  SignOut,
   SpinnerGap,
   WarningCircle,
 } from "@phosphor-icons/react";
@@ -15,8 +13,9 @@ import { cn } from "@/shared/lib/utils";
 import { toApiError } from "@/shared/api/errors";
 import { TOPIC_LABEL, type Topic } from "@/shared/lib/topics";
 import { useAdminStore } from "../stores/useAdminStore";
+import { AdminNav } from "../components/AdminNav";
 import { fetchAdminReports, updateReportStatus } from "@/features/reports/api";
-import type { AdminQuestionReport } from "@/features/reports/types";
+import { REPORT_REASONS, type AdminQuestionReport } from "@/features/reports/types";
 
 const STATUS_FILTERS = [
   { value: "open", label: "Open" },
@@ -45,9 +44,9 @@ function formatDate(value: string) {
 export function AdminReportsPage() {
   const navigate = useNavigate();
   const isAuthenticated = useAdminStore((state) => state.isAuthenticated);
-  const logout = useAdminStore((state) => state.logout);
 
   const [status, setStatus] = useState("open");
+  const [reason, setReason] = useState("all");
   const [page, setPage] = useState(1);
   const [reports, setReports] = useState<AdminQuestionReport[]>([]);
   const [total, setTotal] = useState(0);
@@ -60,7 +59,7 @@ export function AdminReportsPage() {
 
   useEffect(() => {
     if (!isAuthenticated) {
-      navigate("/admin/login", { replace: true });
+      navigate("/admin/login?expired=1", { replace: true });
     }
   }, [isAuthenticated, navigate]);
 
@@ -70,7 +69,7 @@ export function AdminReportsPage() {
     let cancelled = false;
     setIsLoading(true);
 
-    fetchAdminReports({ status, page, pageSize })
+    fetchAdminReports({ status, reason: reason === "all" ? undefined : reason, page, pageSize })
       .then((response) => {
         if (cancelled) return;
         setReports(response.data);
@@ -92,7 +91,7 @@ export function AdminReportsPage() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, status, page, refreshKey]);
+  }, [isAuthenticated, status, reason, page, refreshKey]);
 
   async function handleStatusChange(reportId: number, nextStatus: "resolved" | "dismissed") {
     setActingOn(reportId);
@@ -111,30 +110,16 @@ export function AdminReportsPage() {
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
 
   return (
-    <AppShell className="max-w-[1120px] py-10 space-y-8">
+    <AppShell className="max-w-[1120px] py-10 space-y-6">
+      <AdminNav current="reports" refreshKey={refreshKey} />
       <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <Link
-            to="/admin/questions"
-            className="inline-flex items-center gap-1.5 font-mono text-[11px] uppercase tracking-[0.1em] text-muted-foreground transition-colors hover:text-foreground"
-          >
-            <ArrowLeft weight="bold" className="size-3.5" />
-            Question bank
-          </Link>
           <h1 className="mt-2 font-serif text-3xl font-normal text-foreground">Report queue</h1>
           <p className="text-sm text-muted-foreground">
             Triage what students flagged. Resolving clears the report; the question stays live.
           </p>
         </div>
-        <Button
-          variant="ghost"
-          size="sm"
-          onClick={logout}
-          className="self-start text-muted-foreground hover:text-foreground"
-        >
-          <SignOut weight="bold" className="mr-1 size-4" />
-          Sign Out
-        </Button>
+
       </div>
 
       <div className="flex flex-wrap items-center gap-2">
@@ -156,7 +141,24 @@ export function AdminReportsPage() {
             {filter.label}
           </button>
         ))}
-        <span className="ml-auto font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+        <label htmlFor="admin-report-reason" className="ml-auto flex items-center gap-2 font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+          Reason
+          <select
+            id="admin-report-reason"
+            value={reason}
+            onChange={(event) => {
+              setReason(event.target.value);
+              setPage(1);
+            }}
+            className="h-8 rounded-md border border-border bg-card px-2 text-xs normal-case text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/40"
+          >
+            <option value="all">All reasons</option>
+            {REPORT_REASONS.map((item) => (
+              <option key={item.value} value={item.value}>{item.label}</option>
+            ))}
+          </select>
+        </label>
+        <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
           {total} report{total === 1 ? "" : "s"}
         </span>
       </div>
@@ -218,9 +220,19 @@ export function AdminReportsPage() {
                     {TOPIC_LABEL[report.questionTopic as Topic] ?? report.questionTopic} ·{" "}
                     {report.questionStatus}
                   </p>
+                  {report.questionStatement && (
+                    <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
+                      {report.questionStatement}
+                    </p>
+                  )}
+                  {report.openReportsOnQuestion >= 5 && (
+                    <p className="mt-2 inline-flex rounded-full bg-warning-bg px-2 py-0.5 font-mono text-[9px] uppercase tracking-[0.06em] text-warning">
+                      {report.openReportsOnQuestion} open reports — review urgently
+                    </p>
+                  )}
                   {report.details && (
                     <p className="mt-1 line-clamp-2 text-xs text-muted-foreground">
-                      {report.details}
+                      Student note: {report.details}
                     </p>
                   )}
                 </td>

@@ -53,3 +53,11 @@ Coding question DTO requires: `language` (Piston key), `starterCode` (optional),
 
 - Duplicate detection (title similarity warning) on create
 - Question preview modal rendering coding statement as markdown
+
+## Admin panel polish
+
+- `/admin` is the operational overview: approved/pending/rejected question counts, open reports, recent reports and fast actions.
+- `/admin`, `/admin/questions`, `/admin/reports` share the same admin navigation with an open-report badge and sign-out.
+- Question filters support search, topic, type, difficulty, status and source, and are persisted in the URL.
+- Bulk import supports a dry run that validates rows without saving; failed rows are reported with reasons.
+- Reports can be filtered by reason; report rows include the question statement and count of open reports on that question. Five or more open reports triggers an urgent-review badge.

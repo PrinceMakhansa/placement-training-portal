@@ -97,7 +97,8 @@ public record UpdateQuestionRequest(
 );
 
 public record BulkImportQuestionsRequest(
-    IReadOnlyList<CreateQuestionRequest> Questions
+    IReadOnlyList<CreateQuestionRequest> Questions,
+    bool DryRun = false
 );
 
 public record BulkImportFailedItem(

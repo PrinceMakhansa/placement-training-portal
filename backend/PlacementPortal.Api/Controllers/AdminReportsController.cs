@@ -13,6 +13,7 @@ public class AdminReportsController(QuestionReportService reportService) : Contr
     [HttpGet]
     public async Task<IActionResult> GetReports(
         [FromQuery] string? status,
+        [FromQuery] string? reason,
         [FromQuery] int page = 1,
         [FromQuery] int pageSize = 20,
         CancellationToken cancellationToken = default)
@@ -27,6 +28,7 @@ public class AdminReportsController(QuestionReportService reportService) : Contr
 
         var (items, total) = await reportService.GetAdminReportsAsync(
             status,
+            reason,
             safePage,
             safePageSize,
             cancellationToken);
