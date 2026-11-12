@@ -94,7 +94,7 @@ public class TestAttemptEntityTests
 
         var scoreProp = entityType.FindProperty(nameof(TestAttempt.Score))!;
         Assert.True(scoreProp.IsNullable);
-        Assert.Equal(5, scoreProp.GetPrecision());
+        Assert.Equal(10, scoreProp.GetPrecision());
         Assert.Equal(2, scoreProp.GetScale());
 
         var autoSubmittedProp = entityType.FindProperty(nameof(TestAttempt.IsAutoSubmitted))!;

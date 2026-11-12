@@ -73,6 +73,13 @@ public static class LeaderboardFilters
             && (mode == All || string.Equals(mode, attemptMode, StringComparison.OrdinalIgnoreCase));
 }
 
+public sealed record LeaderboardSnapshot(
+    string Topic,
+    string Period,
+    string Mode,
+    IReadOnlyList<(int Rank, LeaderboardEntryDto Entry)> Ranked
+);
+
 public class LeaderboardService(PlacementPortalDbContext db)
 {
     private const int MaxEntries = 100;
@@ -93,48 +100,79 @@ public class LeaderboardService(PlacementPortalDbContext db)
         var normalizedPeriod = LeaderboardFilters.NormalizePeriod(period);
         var normalizedMode = LeaderboardFilters.NormalizeMode(mode);
 
-        var rows = await QueryEntriesAsync(normalizedTopic, normalizedPeriod, normalizedMode, ct);
-        var ranked = Rank(rows);
+        var snapshot = await BuildSnapshotAsync(normalizedTopic, normalizedPeriod, normalizedMode, ct);
+        return CreateLeaderboardResponse(snapshot, currentNickname);
+    }
 
-        var entries = ranked
+    private LeaderboardResponseDto CreateLeaderboardResponse(LeaderboardSnapshot snapshot, string? currentNickname)
+    {
+        var entries = snapshot.Ranked
             .Take(MaxEntries)
             .Select(row => row.Entry)
             .ToList();
 
-        YourRankDto? yourRank = null;
-        if (!string.IsNullOrWhiteSpace(currentNickname))
-        {
-            var matchIndex = ranked.FindIndex(row =>
-                string.Equals(row.Entry.Nickname, currentNickname, StringComparison.OrdinalIgnoreCase));
-
-            if (matchIndex >= 0)
-            {
-                var match = ranked[matchIndex];
-                yourRank = new YourRankDto(match.Rank, match.Entry.Score);
-            }
-        }
+        var yourRank = FindYourRank(snapshot.Ranked, currentNickname);
 
         return new LeaderboardResponseDto(
-            normalizedTopic,
-            normalizedPeriod,
-            normalizedMode,
+            snapshot.Topic,
+            snapshot.Period,
+            snapshot.Mode,
             entries,
             yourRank);
     }
 
-    public async Task<LeaderboardUpdateDto> GetSnapshotAsync(
+    public async Task<LeaderboardSnapshot> BuildSnapshotAsync(
         string topic,
         string period,
         string mode,
         CancellationToken ct = default)
     {
         var rows = await QueryEntriesAsync(topic, period, mode, ct);
-        var entries = Rank(rows)
+        var ranked = Rank(rows);
+        return new LeaderboardSnapshot(topic, period, mode, ranked);
+    }
+
+    public async Task<LeaderboardUpdateDto> GetSnapshotAsync(
+        string topic,
+        string period,
+        string mode,
+        string? currentNickname = null,
+        CancellationToken ct = default)
+    {
+        var snapshot = await BuildSnapshotAsync(topic, period, mode, ct);
+        return CreateLeaderboardUpdate(snapshot, currentNickname);
+    }
+
+    public LeaderboardUpdateDto CreateLeaderboardUpdate(LeaderboardSnapshot snapshot, string? currentNickname)
+    {
+        var entries = snapshot.Ranked
             .Take(MaxEntries)
             .Select(row => row.Entry)
             .ToList();
 
-        return new LeaderboardUpdateDto(topic, period, mode, entries);
+        return new LeaderboardUpdateDto(
+            snapshot.Topic,
+            snapshot.Period,
+            snapshot.Mode,
+            entries,
+            FindYourRank(snapshot.Ranked, currentNickname));
+    }
+
+    private static YourRankDto? FindYourRank(
+        IReadOnlyList<(int Rank, LeaderboardEntryDto Entry)> ranked,
+        string? currentNickname)
+    {
+        if (string.IsNullOrWhiteSpace(currentNickname))
+        {
+            return null;
+        }
+
+        var match = ranked.FirstOrDefault(row =>
+            string.Equals(row.Entry.Nickname, currentNickname, StringComparison.OrdinalIgnoreCase));
+
+        return match.Entry is null
+            ? null
+            : new YourRankDto(match.Rank, match.Entry.Score, match.Entry.AverageAccuracyPercent);
     }
 
     private async Task<List<(int UserId, LeaderboardEntryDto Entry)>> QueryEntriesAsync(
@@ -170,22 +208,37 @@ public class LeaderboardService(PlacementPortalDbContext db)
             query = ApplyTopicFilter(query, db, topic);
         }
 
-        var grouped = await query
-            .GroupBy(a => new { a.UserId, a.User!.Nickname })
-            .Select(g => new
+        var attempts = await query
+            .Select(a => new
             {
-                g.Key.UserId,
-                g.Key.Nickname,
-                Score = g.Sum(a => a.Score ?? 0m),
-                AttemptCount = g.Count(),
-                LastAttemptAt = g.Max(a => a.SubmittedAt ?? a.StartedAt)
+                a.UserId,
+                Nickname = a.User!.Nickname,
+                Score = a.Score ?? 0m,
+                a.MaxScore,
+                a.SubmittedAt,
+                a.StartedAt
             })
             .ToListAsync(ct);
 
-        return grouped
-            .Select(g => (
-                g.UserId,
-                new LeaderboardEntryDto(g.Nickname, g.Score, g.AttemptCount, g.LastAttemptAt)))
+        return attempts
+            .GroupBy(a => new { a.UserId, a.Nickname })
+            .Select(g =>
+            {
+                var accuracies = g
+                    .Where(a => a.MaxScore is > 0)
+                    .Select(a => (double)a.Score * 100d / a.MaxScore!.Value)
+                    .ToList();
+
+                var averageAccuracy = accuracies.Count > 0 ? (decimal)accuracies.Average() : 0m;
+                return (
+                    g.Key.UserId,
+                    new LeaderboardEntryDto(
+                        g.Key.Nickname,
+                        g.Sum(a => a.Score),
+                        g.Count(),
+                        g.Max(a => a.SubmittedAt ?? a.StartedAt),
+                        Math.Round(averageAccuracy, 2)));
+            })
             .ToList();
     }
 
@@ -214,6 +267,7 @@ public class LeaderboardService(PlacementPortalDbContext db)
     {
         var ordered = rows
             .OrderByDescending(row => row.Entry.Score)
+            .ThenByDescending(row => row.Entry.AverageAccuracyPercent)
             .ThenBy(row => row.Entry.LastAttemptAt)
             .ThenBy(row => row.Entry.Nickname, StringComparer.OrdinalIgnoreCase)
             .ToList();

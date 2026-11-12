@@ -338,14 +338,14 @@ public class TestAttemptServiceTests
             new SubmitAttemptRequest(AutoSubmitted: false));
 
         Assert.Equal(startResponse.AttemptId, response.AttemptId);
-        Assert.Equal(2, response.MaxScore);
-        Assert.Equal(1.0m, response.Score); // MCQ correct (1.0), Coding unanswered (0.0)
+        Assert.Equal(50, response.MaxScore);
+        Assert.Equal(10.0m, response.Score); // MCQ correct (10.0), Coding unanswered (0.0)
         Assert.False(response.IsAutoSubmitted);
         Assert.False(response.IsFlagged);
 
         var attemptInDb = await db.TestAttempts.FindAsync(startResponse.AttemptId);
         Assert.Equal(AttemptStatus.Submitted, attemptInDb!.Status);
-        Assert.Equal(1.0m, attemptInDb.Score);
+        Assert.Equal(10.0m, attemptInDb.Score);
         Assert.NotNull(attemptInDb.SubmittedAt);
     }
 
@@ -467,7 +467,7 @@ public class TestAttemptServiceTests
 
         Assert.Equal(startResponse.AttemptId, result.AttemptId);
         Assert.Equal(AttemptStatus.Submitted, result.Status);
-        Assert.Equal(1.0m, result.Score);
+        Assert.Equal(10.0m, result.Score);
         Assert.Equal(2, result.Answers.Count);
 
         var mcqAnswer = result.Answers.First(a => a.QuestionId == mcqQuestion.Id);
@@ -475,7 +475,7 @@ public class TestAttemptServiceTests
         Assert.Equal(3, mcqAnswer.CorrectOptionIndex);
         Assert.Equal("2 + 2 = 4", mcqAnswer.Explanation);
         Assert.True(mcqAnswer.IsCorrect);
-        Assert.Equal(1.0m, mcqAnswer.ScoreAwarded);
+        Assert.Equal(10.0m, mcqAnswer.ScoreAwarded);
     }
 
     [Fact]
@@ -530,4 +530,44 @@ public class TestAttemptServiceTests
         Assert.Equal(409, ex.StatusCode);
         Assert.Equal(ErrorCodes.AttemptNotActive, ex.Code);
     }
+
+
+    [Fact]
+    public async Task SubmitAttempt_WhenExecutionServiceUnavailable_LeavesAttemptInProgress()
+    {
+        using var db = CreateDbContext();
+        var fakePiston = new FakePistonService();
+        var scoringService = new ScoringService(fakePiston, NullLogger<ScoringService>.Instance);
+        var sut = new TestAttemptService(db, fakePiston, scoringService, NullLogger<TestAttemptService>.Instance);
+
+        var user = await SeedUserAsync(db);
+        var test = await SeedTestWithQuestionsAsync(db, user);
+        var startResponse = await sut.StartAttemptAsync(test.Id, user.Id);
+        var codingQuestion = startResponse.Questions.First(q => q.Type == QuestionType.Coding);
+        await sut.SaveAnswerAsync(
+            startResponse.AttemptId,
+            codingQuestion.Id,
+            user.Id,
+            new SaveAnswerRequest(Code: "print('hello')", Language: "python"));
+
+        fakePiston.OnExecute = (_, _, _) => new PistonExecutionResult(
+            Success: false,
+            ExitCode: null,
+            Stdout: string.Empty,
+            Stderr: "Failed to communicate with execution sandbox",
+            CompileError: null,
+            TimedOut: false,
+            Failure: ExecutionFailureKind.Infrastructure);
+
+        var ex = await Assert.ThrowsAsync<ApiException>(() =>
+            sut.SubmitAttemptAsync(startResponse.AttemptId, user.Id, new SubmitAttemptRequest()));
+
+        Assert.Equal(503, ex.StatusCode);
+        Assert.Equal("CODE_EXECUTION_UNAVAILABLE", ex.Code);
+
+        var attempt = await db.TestAttempts.FindAsync(startResponse.AttemptId);
+        Assert.Equal(AttemptStatus.InProgress, attempt!.Status);
+        Assert.Null(attempt.Score);
+    }
+
 }

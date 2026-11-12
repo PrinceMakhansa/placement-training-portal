@@ -89,22 +89,24 @@ public class LeaderboardServiceTests
         var bob = await SeedUserAsync(db, "bob");
         var carol = await SeedUserAsync(db, "carol");
 
-        // alice + bob tie at 15; alice submitted earlier and should win the tie.
+        // alice + bob tie at 15; bob wins the tie on higher average accuracy.
         await AddAttemptAsync(db, alice, 10m, DateTime.UtcNow.AddHours(-5));
         await AddAttemptAsync(db, alice, 5m, DateTime.UtcNow.AddHours(-4));
         await AddAttemptAsync(db, bob, 15m, DateTime.UtcNow.AddHours(-3));
         await AddAttemptAsync(db, carol, 20m, DateTime.UtcNow.AddHours(-2));
 
-        var result = await sut.GetLeaderboardAsync("all", "all", "all", "bob");
+        var result = await sut.GetLeaderboardAsync("all", "all", "all", "alice");
 
         Assert.Equal(3, result.Entries.Count);
         Assert.Equal("carol", result.Entries[0].Nickname);
-        Assert.Equal("alice", result.Entries[1].Nickname);
-        Assert.Equal("bob", result.Entries[2].Nickname);
+        Assert.Equal("bob", result.Entries[1].Nickname);
+        Assert.Equal("alice", result.Entries[2].Nickname);
         Assert.Equal(15m, result.Entries[1].Score);
-        Assert.Equal(2, result.Entries[1].AttemptCount);
+        Assert.Equal(2, result.Entries[2].AttemptCount);
+        Assert.Equal(75m, result.Entries[2].AverageAccuracyPercent);
         Assert.Equal(3, result.YourRank?.Rank);
         Assert.Equal(15m, result.YourRank?.Score);
+        Assert.Equal(75m, result.YourRank?.AverageAccuracyPercent);
     }
 
     [Fact]
@@ -207,12 +209,13 @@ public class LeaderboardServiceTests
         var user = await SeedUserAsync(db, "student");
         await AddAttemptAsync(db, user, 5m, DateTime.UtcNow.AddMinutes(-5), [TopicConstants.Coding], mode: TestMode.Strict);
 
-        var snapshot = await sut.GetSnapshotAsync(TopicConstants.Coding, "today", TestMode.Strict);
+        var snapshot = await sut.GetSnapshotAsync(TopicConstants.Coding, "today", TestMode.Strict, "student");
 
         Assert.Equal(TopicConstants.Coding, snapshot.Topic);
         Assert.Equal("today", snapshot.Period);
         Assert.Equal(TestMode.Strict, snapshot.Mode);
         Assert.Single(snapshot.Entries);
+        Assert.Equal(50m, snapshot.YourRank?.AverageAccuracyPercent ?? -1m);
     }
 
     [Theory]

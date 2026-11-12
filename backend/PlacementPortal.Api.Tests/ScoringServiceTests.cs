@@ -2,6 +2,7 @@ using System.Text.Json;
 using Microsoft.Extensions.Logging.Abstractions;
 using PlacementPortal.Api.Domain.Entities;
 using PlacementPortal.Api.Domain.Enums;
+using PlacementPortal.Api.Common;
 using PlacementPortal.Api.Dtos;
 using PlacementPortal.Api.Services;
 using Xunit;
@@ -75,12 +76,12 @@ public class ScoringServiceTests
         var result = await _sut.ScoreAttemptAsync(test, new[] { question }, new[] { answer });
 
         // Assert
-        Assert.Equal(1.0m, result.TotalScore);
-        Assert.Equal(1, result.MaxScore);
+        Assert.Equal(10.0m, result.TotalScore);
+        Assert.Equal(10, result.MaxScore);
         var qResult = Assert.Single(result.QuestionScores);
         Assert.Equal(10, qResult.QuestionId);
         Assert.True(qResult.IsCorrect);
-        Assert.Equal(1.0m, qResult.ScoreAwarded);
+        Assert.Equal(10.0m, qResult.ScoreAwarded);
         Assert.Null(qResult.ExecutionDetails);
     }
 
@@ -106,7 +107,7 @@ public class ScoringServiceTests
 
         // Assert
         Assert.Equal(0.0m, result.TotalScore);
-        Assert.Equal(1, result.MaxScore);
+        Assert.Equal(10, result.MaxScore);
         var qResult = Assert.Single(result.QuestionScores);
         Assert.False(qResult.IsCorrect);
         Assert.Equal(0.0m, qResult.ScoreAwarded);
@@ -130,7 +131,7 @@ public class ScoringServiceTests
 
         // Assert
         Assert.Equal(0.0m, result.TotalScore);
-        Assert.Equal(1, result.MaxScore);
+        Assert.Equal(10, result.MaxScore);
         var qResult = Assert.Single(result.QuestionScores);
         Assert.False(qResult.IsCorrect);
         Assert.Equal(0.0m, qResult.ScoreAwarded);
@@ -193,11 +194,11 @@ public class ScoringServiceTests
         var result = await _sut.ScoreAttemptAsync(test, new[] { question }, new[] { answer });
 
         // Assert
-        Assert.Equal(0.60m, result.TotalScore);
-        Assert.Equal(1, result.MaxScore);
+        Assert.Equal(12.00m, result.TotalScore);
+        Assert.Equal(20, result.MaxScore);
         var qResult = Assert.Single(result.QuestionScores);
         Assert.False(qResult.IsCorrect);
-        Assert.Equal(0.60m, qResult.ScoreAwarded);
+        Assert.Equal(12.00m, qResult.ScoreAwarded);
         Assert.NotNull(qResult.ExecutionDetails);
         Assert.Equal(5, qResult.ExecutionDetails!.Count);
 
@@ -248,10 +249,10 @@ public class ScoringServiceTests
         var result = await _sut.ScoreAttemptAsync(test, new[] { question }, new[] { answer });
 
         // Assert
-        Assert.Equal(1.00m, result.TotalScore);
+        Assert.Equal(20.00m, result.TotalScore);
         var qResult = Assert.Single(result.QuestionScores);
         Assert.True(qResult.IsCorrect);
-        Assert.Equal(1.00m, qResult.ScoreAwarded);
+        Assert.Equal(20.00m, qResult.ScoreAwarded);
         Assert.NotNull(qResult.ExecutionDetails);
         Assert.Equal(5, qResult.ExecutionDetails!.Count);
         Assert.All(qResult.ExecutionDetails, c => Assert.True(c.Passed));
@@ -345,10 +346,10 @@ public class ScoringServiceTests
         var result = await _sut.ScoreAttemptAsync(test, new[] { question }, new[] { answer });
 
         // Assert
-        Assert.Equal(1.00m, result.TotalScore);
+        Assert.Equal(20.00m, result.TotalScore);
         var qResult = Assert.Single(result.QuestionScores);
         Assert.True(qResult.IsCorrect);
-        Assert.Equal(1.00m, qResult.ScoreAwarded);
+        Assert.Equal(20.00m, qResult.ScoreAwarded);
         var caseDetails = Assert.Single(qResult.ExecutionDetails!);
         Assert.True(caseDetails.Passed);
         Assert.Equal(" 42 \r\n", caseDetails.ActualOutput);
@@ -523,25 +524,55 @@ public class ScoringServiceTests
         var result = await _sut.ScoreAttemptAsync(test, questions, answers);
 
         // Assert
-        Assert.Equal(5, result.MaxScore);
+        Assert.Equal(70, result.MaxScore);
         Assert.Equal(5, result.QuestionScores.Count);
 
-        Assert.Equal(1.00m, result.QuestionScores[0].ScoreAwarded);
+        Assert.Equal(10.00m, result.QuestionScores[0].ScoreAwarded);
         Assert.True(result.QuestionScores[0].IsCorrect);
 
         Assert.Equal(0.00m, result.QuestionScores[1].ScoreAwarded);
         Assert.False(result.QuestionScores[1].IsCorrect);
 
-        Assert.Equal(0.60m, result.QuestionScores[2].ScoreAwarded);
+        Assert.Equal(12.00m, result.QuestionScores[2].ScoreAwarded);
         Assert.False(result.QuestionScores[2].IsCorrect);
 
-        Assert.Equal(1.00m, result.QuestionScores[3].ScoreAwarded);
+        Assert.Equal(20.00m, result.QuestionScores[3].ScoreAwarded);
         Assert.True(result.QuestionScores[3].IsCorrect);
 
         Assert.Equal(0.00m, result.QuestionScores[4].ScoreAwarded);
         Assert.False(result.QuestionScores[4].IsCorrect);
 
-        // Total score = 1.00 + 0.00 + 0.60 + 1.00 + 0.00 = 2.60
-        Assert.Equal(2.60m, result.TotalScore);
+        // Total score = 10.00 + 0.00 + 12.00 + 20.00 + 0.00 = 42.00
+        Assert.Equal(42.00m, result.TotalScore);
     }
+
+
+    [Fact]
+    public async Task Coding_InfrastructureFailure_Throws503AndDoesNotScoreZero()
+    {
+        var test = new Test { Id = 1 };
+        var testCases = new List<CodingTestCaseDto> { new("1", "1", true) };
+        var question = new Question
+        {
+            Id = 20,
+            Type = QuestionType.Coding,
+            TestCases = JsonSerializer.Serialize(testCases, JsonOptions)
+        };
+        var answer = new UserAnswer { QuestionId = 20, Code = "print(1)", Language = "python" };
+
+        _fakePiston.OnExecute = (_, _, _) => new PistonExecutionResult(
+            Success: false,
+            ExitCode: null,
+            Stdout: string.Empty,
+            Stderr: "Failed to communicate with execution sandbox",
+            CompileError: null,
+            TimedOut: false,
+            Failure: ExecutionFailureKind.Infrastructure);
+
+        var ex = await Assert.ThrowsAsync<ApiException>(() => _sut.ScoreAttemptAsync(test, new[] { question }, new[] { answer }));
+
+        Assert.Equal(503, ex.StatusCode);
+        Assert.Equal("CODE_EXECUTION_UNAVAILABLE", ex.Code);
+    }
+
 }

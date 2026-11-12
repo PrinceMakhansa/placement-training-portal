@@ -66,6 +66,7 @@ export function TestRunnerPage() {
   const [isLoading, setIsLoading] = useState(!isInvalidId);
   const [loadError, setLoadError] = useState<string | null>(null);
   const [isSubmitOpen, setIsSubmitOpen] = useState(false);
+  const [submitError, setSubmitError] = useState<string | null>(null);
 
   const {
     questions,
@@ -141,19 +142,24 @@ export function TestRunnerPage() {
     try {
       await submitTestAttempt(true);
       clearStoredAttemptId(testId!);
-    } catch {
-      // Handled in store
+    } catch (err: unknown) {
+      setSubmitError(toApiError(err).message || "Time is up, but scoring could not be completed. Your answers are saved; please retry.");
     }
   }, [submitTestAttempt, testId]);
 
   const handleConfirmSubmit = async () => {
+    setSubmitError(null);
     try {
       await submitTestAttempt(false);
       clearStoredAttemptId(testId!);
       setIsSubmitOpen(false);
     } catch (err: unknown) {
       const apiErr = toApiError(err);
-      alert(`Submission failed: ${apiErr.message}`);
+      setSubmitError(
+        apiErr.code === "CODE_EXECUTION_UNAVAILABLE"
+          ? "Code execution is temporarily unavailable. Your answers are saved; please retry."
+          : apiErr.message || "Submission failed. Your answers are saved; please retry.",
+      );
     }
   };
 
@@ -335,6 +341,15 @@ export function TestRunnerPage() {
           </Button>
         </div>
       </div>
+
+      {submitError && (
+        <div role="alert" className="flex items-center justify-between gap-3 border-b border-warning/30 bg-warning-bg px-4 py-2 text-xs text-warning">
+          <span>{submitError}</span>
+          <button type="button" onClick={() => setSubmitError(null)} className="font-semibold underline underline-offset-2">
+            Dismiss
+          </button>
+        </div>
+      )}
 
       {/* Main Runner Body */}
       <div className="flex flex-1 overflow-hidden">

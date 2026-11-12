@@ -592,8 +592,8 @@ namespace PlacementPortal.Api.Data.Migrations
                         .HasColumnName("max_score");
 
                     b.Property<decimal?>("Score")
-                        .HasPrecision(5, 2)
-                        .HasColumnType("numeric(5,2)")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("numeric(10,2)")
                         .HasColumnName("score");
 
                     b.Property<DateTime>("StartedAt")

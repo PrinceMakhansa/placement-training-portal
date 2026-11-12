@@ -166,8 +166,8 @@ PK `(test_id, question_id)`; UNIQUE `(test_id, order_index)`.
 | test_id | integer | FK → test, NOT NULL |
 | user_id | integer | FK → user, NOT NULL |
 | status | attempt_status | NOT NULL DEFAULT `in-progress` |
-| score | decimal(5,2) | NULL — set on submit |
-| max_score | integer | NULL — question count |
+| score | decimal(10,2) | NULL — set on submit; weighted points |
+| max_score | integer | NULL — total possible weighted points |
 | is_auto_submitted | boolean | NOT NULL DEFAULT false |
 | is_flagged | boolean | NOT NULL DEFAULT false — set at 3rd violation |
 | violation_count | integer | NOT NULL DEFAULT 0 — denormalized from test_violation |
@@ -189,7 +189,7 @@ App rule: only ONE `in-progress` attempt per `(user_id, test_id)`.
 | code | text | NULL — coding |
 | language | varchar(30) | NULL — coding, student-selected language (e.g. python, javascript, cpp, java) |
 | is_correct | boolean | NULL — set on submit |
-| score_awarded | decimal(4,2) | NULL — MCQ 0/1, coding `passed/total` |
+| score_awarded | decimal(4,2) | NULL — MCQ: weighted difficulty points; coding: `weighted difficulty points × passed/total` |
 | execution_output | jsonb | NULL — coding, per-test-case results |
 | answered_at / updated_at | timestamptz | NOT NULL |
 

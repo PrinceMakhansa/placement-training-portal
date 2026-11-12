@@ -14,7 +14,8 @@ public record QuestionScoreResult(
     int QuestionId,
     bool IsCorrect,
     decimal ScoreAwarded,
-    IReadOnlyList<TestCaseExecutionDto>? ExecutionDetails
+    IReadOnlyList<TestCaseExecutionDto>? ExecutionDetails,
+    int MaxScore
 );
 
 public record AttemptScoreResult(

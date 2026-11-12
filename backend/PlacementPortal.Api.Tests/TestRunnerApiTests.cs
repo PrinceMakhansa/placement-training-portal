@@ -420,8 +420,8 @@ public class TestRunnerApiTests
         var submitBody = await submitResponse.Content.ReadFromJsonAsync<ApiResponse<SubmitAttemptResponse>>(JsonOptions);
         Assert.NotNull(submitBody);
         Assert.Equal(attemptId, submitBody.Data.AttemptId);
-        Assert.Equal(1m, submitBody.Data.Score);
-        Assert.Equal(2, submitBody.Data.MaxScore);
+        Assert.Equal(10m, submitBody.Data.Score);
+        Assert.Equal(50, submitBody.Data.MaxScore);
         var firstSubmittedAt = submitBody.Data.SubmittedAt;
 
         // Repeated submit should be idempotent and return existing score
@@ -430,7 +430,7 @@ public class TestRunnerApiTests
 
         var repeatedBody = await repeatedResponse.Content.ReadFromJsonAsync<ApiResponse<SubmitAttemptResponse>>(JsonOptions);
         Assert.NotNull(repeatedBody);
-        Assert.Equal(1m, repeatedBody.Data.Score);
+        Assert.Equal(10m, repeatedBody.Data.Score);
         Assert.Equal(firstSubmittedAt, repeatedBody.Data.SubmittedAt);
     }
 
@@ -460,11 +460,11 @@ public class TestRunnerApiTests
         Assert.NotNull(resultBody);
         Assert.Equal(attemptId, resultBody.Data.AttemptId);
         Assert.Equal(AttemptStatus.Submitted, resultBody.Data.Status);
-        Assert.Equal(1m, resultBody.Data.Score);
+        Assert.Equal(10m, resultBody.Data.Score);
 
         var mcqAnswer = resultBody.Data.Answers.First(a => a.QuestionId == mcq.Id);
         Assert.True(mcqAnswer.IsCorrect);
-        Assert.Equal(1m, mcqAnswer.ScoreAwarded);
+        Assert.Equal(10m, mcqAnswer.ScoreAwarded);
         Assert.Equal(2, mcqAnswer.CorrectOptionIndex);
         Assert.Equal(mcq.Explanation, mcqAnswer.Explanation);
     }
@@ -523,4 +523,42 @@ public class TestRunnerApiTests
         var vRes = await otherClient.PostAsJsonAsync($"/api/v1/attempts/{attemptId}/violations", new RecordViolationRequest("tab-switch"));
         Assert.Equal(HttpStatusCode.Forbidden, vRes.StatusCode);
     }
+
+
+    [Fact]
+    public async Task PublicQuestionPayloads_RawJson_NeverLeaksAnswersExplanationsOrHiddenTestCases()
+    {
+        using var factory = new TestRunnerTestWebApplicationFactory();
+        var (user, token) = await factory.SeedUserAsync("student");
+        var (test, _, _) = await factory.SeedTestWithQuestionsAsync(user.Id);
+
+        using var client = CreateClient(factory, token);
+        var startResponse = await client.PostAsync($"/api/v1/tests/{test.Id}/attempts", null);
+        Assert.Equal(HttpStatusCode.Created, startResponse.StatusCode);
+        var startJson = await startResponse.Content.ReadAsStringAsync();
+        AssertPublicQuestionPayloadIsSanitized(startJson);
+
+        var startBody = await startResponse.Content.ReadFromJsonAsync<ApiResponse<StartAttemptResponse>>(JsonOptions);
+        var attemptId = startBody!.Data.AttemptId;
+
+        var progressResponse = await client.GetAsync($"/api/v1/attempts/{attemptId}/progress");
+        Assert.Equal(HttpStatusCode.OK, progressResponse.StatusCode);
+        var progressJson = await progressResponse.Content.ReadAsStringAsync();
+        AssertPublicQuestionPayloadIsSanitized(progressJson);
+
+        var dailyResponse = await client.GetAsync("/api/v1/daily");
+        Assert.Equal(HttpStatusCode.OK, dailyResponse.StatusCode);
+        var dailyJson = await dailyResponse.Content.ReadAsStringAsync();
+        AssertPublicQuestionPayloadIsSanitized(dailyJson);
+    }
+
+    private static void AssertPublicQuestionPayloadIsSanitized(string content)
+    {
+        Assert.DoesNotContain("correctOptionIndex", content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("correct_option_index", content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("explanation", content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("hidden_input", content, StringComparison.OrdinalIgnoreCase);
+        Assert.DoesNotContain("hidden_output", content, StringComparison.OrdinalIgnoreCase);
+    }
+
 }

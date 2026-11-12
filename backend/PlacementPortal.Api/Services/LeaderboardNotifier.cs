@@ -52,9 +52,12 @@ public class LeaderboardNotifier(
                 At: attempt.SubmittedAt ?? DateTime.UtcNow),
             ct);
 
-        foreach (var groupName in LeaderboardGroups.Snapshot())
+        var subscribersByGroup = LeaderboardGroups.Subscribers()
+            .GroupBy(subscriber => subscriber.GroupName);
+
+        foreach (var group in subscribersByGroup)
         {
-            var (topic, period, groupMode) = LeaderboardFilters.ParseGroupName(groupName);
+            var (topic, period, groupMode) = LeaderboardFilters.ParseGroupName(group.Key);
 
             if (!LeaderboardFilters.MatchesAttempt(topic, groupMode, topics, mode))
             {
@@ -63,12 +66,17 @@ public class LeaderboardNotifier(
 
             try
             {
-                var snapshot = await leaderboardService.GetSnapshotAsync(topic, period, groupMode, ct);
-                await hubContext.Clients.Group(groupName).SendAsync("ReceiveLeaderboardUpdate", snapshot, ct);
+                var snapshot = await leaderboardService.BuildSnapshotAsync(topic, period, groupMode, ct);
+                foreach (var subscriber in group)
+                {
+                    var personalized = leaderboardService.CreateLeaderboardUpdate(snapshot, subscriber.Nickname);
+                    await hubContext.Clients.Client(subscriber.ConnectionId)
+                        .SendAsync("ReceiveLeaderboardUpdate", personalized, ct);
+                }
             }
             catch (Exception ex)
             {
-                logger.LogWarning(ex, "Failed to push leaderboard snapshot to group {Group}", groupName);
+                logger.LogWarning(ex, "Failed to push leaderboard snapshot to group {Group}", group.Key);
             }
         }
     }

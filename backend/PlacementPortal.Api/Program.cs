@@ -10,6 +10,7 @@ using Microsoft.IdentityModel.Tokens;
 using PlacementPortal.Api.Data;
 using PlacementPortal.Api.Dtos;
 using PlacementPortal.Api.Hubs;
+using PlacementPortal.Api.HostedServices;
 using PlacementPortal.Api.Middleware;
 using PlacementPortal.Api.Options;
 using PlacementPortal.Api.Services;
@@ -80,6 +81,10 @@ builder.Services.AddScoped<ILeaderboardNotifier, LeaderboardNotifier>();
 builder.Services.AddScoped<DailyChallengeService>();
 builder.Services.AddScoped<QuestionReportService>();
 builder.Services.AddSignalR();
+if (!builder.Environment.IsEnvironment("Testing"))
+{
+    builder.Services.AddHostedService<AttemptExpirySweepService>();
+}
 builder.Services.AddHttpClient<PistonService>((sp, client) =>
 {
     var config = sp.GetRequiredService<IConfiguration>();

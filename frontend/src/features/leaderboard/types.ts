@@ -3,11 +3,13 @@ export type LeaderboardEntry = {
   score: number;
   attemptCount: number;
   lastAttemptAt: string;
+  averageAccuracyPercent: number;
 };
 
 export type YourRank = {
   rank: number;
   score: number;
+  averageAccuracyPercent: number;
 };
 
 export type LeaderboardResponse = {
@@ -23,6 +25,7 @@ export type LeaderboardUpdate = {
   period: string;
   mode: string;
   entries: LeaderboardEntry[];
+  yourRank: YourRank | null;
 };
 
 export type ActivityItem = {

@@ -13,14 +13,17 @@ public class LeaderboardHub(PlacementPortalDbContext db, LeaderboardService lead
     public override async Task OnConnectedAsync()
     {
         var tokenValue = Context.GetHttpContext()?.Request.Query["sessionToken"].ToString();
+        var user = Guid.TryParse(tokenValue, out var sessionToken)
+            ? await db.Users.AsNoTracking().FirstOrDefaultAsync(u => u.SessionToken == sessionToken)
+            : null;
 
-        if (!Guid.TryParse(tokenValue, out var sessionToken) ||
-            !await db.Users.AsNoTracking().AnyAsync(user => user.SessionToken == sessionToken))
+        if (user is null)
         {
             Context.Abort();
             return;
         }
 
+        Context.Items["leaderboard:nickname"] = user.Nickname;
         await base.OnConnectedAsync();
     }
 
@@ -34,10 +37,15 @@ public class LeaderboardHub(PlacementPortalDbContext db, LeaderboardService lead
         var groupName = LeaderboardFilters.GroupName(topic, period, mode);
 
         await Groups.AddToGroupAsync(Context.ConnectionId, groupName);
-        LeaderboardGroups.Join(groupName, Context.ConnectionId);
+        if (Context.Items["leaderboard:nickname"] is not string nickname)
+        {
+            return;
+        }
+
+        LeaderboardGroups.Join(groupName, Context.ConnectionId, nickname);
         Context.Items[CurrentGroupKey] = groupName;
 
-        var snapshot = await leaderboardService.GetSnapshotAsync(topic, period, mode);
+        var snapshot = await leaderboardService.GetSnapshotAsync(topic, period, mode, nickname);
         await Clients.Caller.SendAsync("ReceiveLeaderboardUpdate", snapshot);
     }
 
@@ -57,7 +65,7 @@ public class LeaderboardHub(PlacementPortalDbContext db, LeaderboardService lead
         if (Context.Items.TryGetValue(CurrentGroupKey, out var value) && value is string groupName)
         {
             await Groups.RemoveFromGroupAsync(Context.ConnectionId, groupName);
-            LeaderboardGroups.Leave(groupName, Context.ConnectionId);
+            LeaderboardGroups.Leave(Context.ConnectionId);
             Context.Items.Remove(CurrentGroupKey);
         }
     }

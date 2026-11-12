@@ -14,34 +14,34 @@ Real-time competitive ranking via SignalR. Aggregates submitted, non-flagged att
 ## Aggregation rules
 
 - Pool: attempts where `status = 'submitted'` AND `is_flagged = false` AND attempt owner is the session user's own attempts... no — ALL users' attempts (it's a leaderboard)
-- Entry per user: `nickname`, `score = SUM(attempt.score)`, `attemptCount = COUNT(*)`, `lastAttemptAt = MAX(submitted_at)`
+- Entry per user: `nickname`, `score = SUM(attempt.score)` (weighted points), `attemptCount = COUNT(*)`, `averageAccuracyPercent = AVG(score / max_score × 100)`, `lastAttemptAt = MAX(submitted_at)`
 - Filters:
   - **topic** — attempt's test topics contain value (`?topic=dsa`) or `all`
   - **period** — `all` / `week` (last 7 days by `submitted_at`) / `today`
   - **mode** — `all` / `normal` / `strict` (attempt's test mode)
-- Top 100, ordered by score desc, then `lastAttemptAt` asc (earlier = wins ties)
-- Response always includes `yourRank` for the current user (even beyond 100)
+- Top 100, ordered by score desc, then `averageAccuracyPercent` desc, then `lastAttemptAt` asc (earlier = wins), then nickname
+- REST response always includes `yourRank` for the current user (even beyond 100); live SignalR updates are personalized per recipient so `ReceiveLeaderboardUpdate` also includes that recipient's `yourRank`
 
 ## API
 
 | Method | Path | Notes |
 |---|---|---|
-| GET | `/api/v1/leaderboard` | Query: `topic`, `period`, `mode` (defaults `all`). → `{ data: { entries: [...], yourRank: { rank, score } | null } }` |
+| GET | `/api/v1/leaderboard` | Query: `topic`, `period`, `mode` (defaults `all`). → `{ data: { entries: [...], yourRank: { rank, score, averageAccuracyPercent } | null } }` |
 
 ## SignalR — `/hubs/leaderboard`
 
 Full contract in `docs/api-conventions.md`:
 - Client: `JoinLeaderboard { topic, period, mode }` → joins one filter group; `LeaveLeaderboard` on change/unmount
 - Server pushes on any submitted attempt (called from test-runner's `ScoringService` submit path via `LeaderboardService.OnSubmit`):
-  - `ReceiveLeaderboardUpdate` — recomputed snapshot to every group whose filter matches the attempt
+  - `ReceiveLeaderboardUpdate` — full recomputed snapshot sent per connected client whose filter matches the attempt, with that recipient's `yourRank`
   - `ReceiveActivityItem` — ticker line (nickname, score, topics, mode, timestamp)
 - Hub auth: `?sessionToken=` query string, validated like middleware — invalid → connection refused
 
 ## UI
 
-- `/leaderboard` — filter bar (topic select, period segmented control, mode select), table (rank, nickname, score, attempts, last activity):
+- `/leaderboard` — filter bar (topic select, period segmented control, mode select), table (rank, nickname, weighted score, average accuracy, attempts, last activity):
   - Current user's row highlighted; `yourRank` pinned above the table if outside top 100
-  - Live update: on `ReceiveLeaderboardUpdate` → rows re-sorted with a brief highlight animation on movers; on filter change → leave + rejoin + refetch REST for instant paint
+  - Live update: on `ReceiveLeaderboardUpdate` → rows re-sorted with a brief highlight animation on movers and `yourRank` refreshed even outside the top 100; on filter change → leave + rejoin + refetch REST for instant paint; reconnecting rejoins and receives a fresh snapshot
 - Activity ticker — top of page, `ReceiveActivityItem` prepends lines (cap 20, auto-fade)
 - Navbar link with live dot when connected
 

@@ -39,6 +39,7 @@ Error:
 | `DUPLICATE_REPORT` | 409 | Already reported this question |
 | `ALREADY_ANSWERED` | 409 | Daily challenge already completed today |
 | `INSUFFICIENT_QUESTIONS` | 400 | Bank can't fill requested config (message includes available count) |
+| `CODE_EXECUTION_UNAVAILABLE` | 503 | Code execution infrastructure is unavailable; answers remain saved and submit can be retried |
 | `INTERNAL_ERROR` | 500 | Unhandled — never leak stack traces |
 
 ## HTTP methods
@@ -76,7 +77,7 @@ Any question payload served BEFORE submit must NOT include: `correctOptionIndex`
 Client connects with `accessTokenFactory` omitted (students) — pass session token as query string `?sessionToken=<uuid>`; hub validates like the middleware.
 
 Server → client methods:
-- `ReceiveLeaderboardUpdate` — payload: `{ "topic": "dsa"|"all", "period": "all"|"week"|"today", "mode": "normal"|"strict"|"all", "entries": [{ "nickname": "...", "score": 42.5, "attemptCount": 5, "lastAttemptAt": "..." }] }` — full snapshot, sent to every joined client after any submit matching their filters
+- `ReceiveLeaderboardUpdate` — payload: `{ "topic": "dsa"|"all", "period": "all"|"week"|"today", "mode": "normal"|"strict"|"all", "entries": [{ "nickname": "...", "score": 42.5, "attemptCount": 5, "averageAccuracyPercent": 70.0, "lastAttemptAt": "..." }], "yourRank": { "rank": 12, "score": 120, "averageAccuracyPercent": 72.5 } | null }` — full snapshot sent personally to every matching connected client after a submit, including that recipient's `yourRank`
 - `ReceiveActivityItem` — payload: `{ "nickname": "...", "score": 8.5, "topics": ["dsa"], "mode": "strict", "at": "..." }` — one line for the live ticker
 
 Client → server methods:

@@ -261,7 +261,7 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
             entity.Property(ta => ta.TestId).HasColumnName("test_id").IsRequired();
             entity.Property(ta => ta.UserId).HasColumnName("user_id").IsRequired();
             entity.Property(ta => ta.Status).HasColumnName("status").HasMaxLength(30).IsRequired().HasDefaultValue(AttemptStatus.InProgress);
-            entity.Property(ta => ta.Score).HasColumnName("score").HasPrecision(5, 2);
+            entity.Property(ta => ta.Score).HasColumnName("score").HasPrecision(10, 2);
             entity.Property(ta => ta.MaxScore).HasColumnName("max_score");
             entity.Property(ta => ta.IsAutoSubmitted).HasColumnName("is_auto_submitted").IsRequired().HasDefaultValue(false);
             entity.Property(ta => ta.IsFlagged).HasColumnName("is_flagged").IsRequired().HasDefaultValue(false);

@@ -1,7 +1,9 @@
 namespace PlacementPortal.Api.Services;
 
 using System.Text.Json;
+using Microsoft.AspNetCore.Http;
 using Microsoft.Extensions.Logging;
+using PlacementPortal.Api.Common;
 using PlacementPortal.Api.Domain.Entities;
 using PlacementPortal.Api.Domain.Enums;
 using PlacementPortal.Api.Dtos;
@@ -40,7 +42,7 @@ public class ScoringService : IScoringService
         }
 
         var totalScore = Math.Round(questionResults.Sum(q => q.ScoreAwarded), 2);
-        var maxScore = questions.Count;
+        var maxScore = questionResults.Sum(q => q.MaxScore);
 
         return new AttemptScoreResult(totalScore, maxScore, questionResults);
     }
@@ -60,7 +62,24 @@ public class ScoringService : IScoringService
             return await ScoreCodingQuestionAsync(question, answer, cancellationToken);
         }
 
-        return new QuestionScoreResult(question.Id, false, 0.0m, null);
+        var maxScore = GetQuestionMaxScore(question);
+        return new QuestionScoreResult(question.Id, false, 0.0m, null, maxScore);
+    }
+
+    private static int GetQuestionMaxScore(Question question)
+    {
+        var difficulty = (question.Difficulty ?? Difficulty.Easy).Trim().ToLowerInvariant();
+        var multiplier = difficulty switch
+        {
+            Difficulty.Medium => 2,
+            Difficulty.Hard => 3,
+            _ => 1
+        };
+        var basePoints = string.Equals(question.Type, QuestionType.Coding, StringComparison.OrdinalIgnoreCase)
+            ? 20
+            : 10;
+
+        return basePoints * multiplier;
     }
 
     private static QuestionScoreResult ScoreMcqQuestion(Question question, UserAnswer? answer)
@@ -69,9 +88,10 @@ public class ScoringService : IScoringService
             && question.CorrectOptionIndex != null
             && answer.SelectedOptionIndex == question.CorrectOptionIndex;
 
-        var scoreAwarded = isCorrect ? 1.0m : 0.0m;
+        var maxScore = GetQuestionMaxScore(question);
+        var scoreAwarded = isCorrect ? (decimal)maxScore : 0.0m;
 
-        return new QuestionScoreResult(question.Id, isCorrect, scoreAwarded, null);
+        return new QuestionScoreResult(question.Id, isCorrect, scoreAwarded, null, maxScore);
     }
 
     private async Task<QuestionScoreResult> ScoreCodingQuestionAsync(
@@ -99,7 +119,8 @@ public class ScoringService : IScoringService
                 question.Id,
                 IsCorrect: false,
                 ScoreAwarded: 0.0m,
-                ExecutionDetails: Array.Empty<TestCaseExecutionDto>()
+                ExecutionDetails: Array.Empty<TestCaseExecutionDto>(),
+                MaxScore: GetQuestionMaxScore(question)
             );
         }
 
@@ -121,7 +142,7 @@ public class ScoringService : IScoringService
             var passed = result.Success && OutputComparer.Matches(result.Stdout, testCase.ExpectedOutput);
             var error = result.CompileError ?? (!result.Success ? result.Stderr : null);
 
-            return new TestCaseExecutionDto(
+            return (Details: new TestCaseExecutionDto(
                 CaseIndex: index,
                 Input: testCase.Input ?? string.Empty,
                 ExpectedOutput: testCase.ExpectedOutput ?? string.Empty,
@@ -129,21 +150,32 @@ public class ScoringService : IScoringService
                 Passed: passed,
                 Error: error,
                 IsSample: testCase.IsSample
-            );
+            ), Failure: result.Failure);
         });
 
-        var executionDetails = await Task.WhenAll(executionTasks);
+        var executionResults = await Task.WhenAll(executionTasks);
+        if (executionResults.Any(r => r.Failure == ExecutionFailureKind.Infrastructure))
+        {
+            throw new ApiException(
+                StatusCodes.Status503ServiceUnavailable,
+                ErrorCodes.CodeExecutionUnavailable,
+                "Code execution is temporarily unavailable. Your answers are saved; please retry.");
+        }
+
+        var executionDetails = executionResults.Select(r => r.Details).ToArray();
         var passedCount = executionDetails.Count(c => c.Passed);
         var totalCases = testCases.Count;
 
-        var scoreAwarded = Math.Round((decimal)passedCount / totalCases, 2);
+        var maxScore = GetQuestionMaxScore(question);
+        var scoreAwarded = Math.Round(maxScore * ((decimal)passedCount / totalCases), 2);
         var isCorrect = passedCount == totalCases;
 
         return new QuestionScoreResult(
             QuestionId: question.Id,
             IsCorrect: isCorrect,
             ScoreAwarded: scoreAwarded,
-            ExecutionDetails: executionDetails
+            ExecutionDetails: executionDetails,
+            MaxScore: maxScore
         );
     }
 }

@@ -24,9 +24,10 @@ The actual test-taking experience: start attempt, timer, question navigation, au
 
 ## Scoring (ScoringService — unit tested)
 
-- **MCQ**: `selected_option_index == correct_option_index` → 1.0 else 0
-- **Coding**: for each test case → Piston `POST /execute` (stdin = `input`, compare `stdout.trim()` == `expectedOutput.trim()`). `score_awarded = passed / total` (rounded 2dp). Per-case result appended to `execution_output`
-- Unanswered question → 0. `score = sum(score_awarded)`, `max_score = question_count`
+- **Question weights**: MCQ easy/medium/hard = 10/20/30 points; coding easy/medium/hard = 20/40/60 points
+- **MCQ**: `selected_option_index == correct_option_index` → full weighted points, else 0
+- **Coding**: for each test case → Piston `POST /execute` (stdin = `input`, compare `stdout.trim()` == `expectedOutput.trim()`). `score_awarded = weighted points × passed / total` (rounded 2dp). Per-case result appended to `execution_output`
+- Unanswered question → 0. `score = sum(score_awarded)`, `max_score = sum(question max points)`
 - After scoring: attempt status → `submitted`; **notify leaderboard** (invoke `LeaderboardService.OnSubmit(attemptId)` — leaderboard feature subscribes; until that feature exists, the call site is a no-op interface)
 
 ## UI
@@ -38,16 +39,18 @@ The actual test-taking experience: start attempt, timer, question navigation, au
 - Autosave — every answer change (MCQ click instant, coding 3s debounce) → PUT; subtle "saved" indicator
 - Reload mid-test → `GET /progress` → resume with saved answers and remaining time
 - Submit → confirm dialog (shows unanswered count) → POST submit → navigate `/attempts/{id}/results`
+- A server-side expiry sweep auto-finalizes expired `in-progress` attempts even if the browser tab was closed
 
 ## Acceptance criteria
 
 - [ ] Timer hits 0 → auto-submit fires, `is_auto_submitted=true`, results page reachable
 - [ ] Refresh mid-test → answers + remaining time restored from server
 - [x] MCQ scoring exact; unanswered = 0 points (xUnit)
-- [x] Coding partial credit: 2/5 test cases passing → 0.40 (xUnit with mocked Piston)
+- [x] Coding partial credit: 2/5 test cases passing → weighted_points × 0.40 (xUnit with mocked Piston)
 - [x] `stdout` compared trimmed; stderr shown in results
 - [x] Answers PUT after `expires_at` → 409, client auto-submits
-- [x] Sanitized start payload: no `correctOptionIndex`/`explanation`/hidden cases (assert in test)
+- [x] Sanitized start/progress payload contract test: raw JSON contains no `correctOptionIndex`/`explanation`/hidden cases; daily payload checked in the same contract test
+- [x] Code execution infrastructure failure → 503, attempt remains in-progress; answers are saved; user can retry
 - [x] Only one in-progress attempt per (user, test) — 409 on second start
 
 ## Stretch

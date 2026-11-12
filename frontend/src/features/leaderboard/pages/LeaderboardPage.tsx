@@ -19,14 +19,12 @@ import { fetchLeaderboard } from "../api";
 import { useLeaderboardLiveStore } from "../store";
 import type {
   ActivityItem,
-  LeaderboardEntry,
   LeaderboardFilter,
   LeaderboardMode,
   LeaderboardPeriod,
   LeaderboardResponse,
   LeaderboardUpdate,
   LiveStatus,
-  YourRank,
 } from "../types";
 
 const PERIODS: { value: LeaderboardPeriod; label: string }[] = [
@@ -71,15 +69,6 @@ function relativeWhen(value: string) {
   return `${Math.round(hours / 24)}d ago`;
 }
 
-function findRank(entries: LeaderboardEntry[], nickname: string | null): YourRank | null {
-  if (!nickname) return null;
-  const index = entries.findIndex(
-    (entry) => entry.nickname.toLowerCase() === nickname.toLowerCase(),
-  );
-  if (index === -1) return null;
-  return { rank: index + 1, score: entries[index].score };
-}
-
 function LiveBadge({ status }: { status: LiveStatus }) {
   if (status === "live") {
     return (
@@ -120,7 +109,7 @@ function ActivityTicker({ items }: { items: ActivityItem[] }) {
   }
 
   return (
-    <ul className="space-y-1.5">
+    <ul className="space-y-1.5" aria-live="polite">
       {items.slice(0, 6).map((item, index) => (
         <li
           key={`${item.at}-${item.nickname}-${index}`}
@@ -166,7 +155,9 @@ export function LeaderboardPage() {
   const previousRanks = useRef<Map<string, number>>(new Map());
   const moverTimer = useRef<number | null>(null);
 
-  filterRef.current = filter;
+  useEffect(() => {
+    filterRef.current = filter;
+  }, [filter]);
 
   useEffect(() => {
     setLive(status === "live");
@@ -224,19 +215,12 @@ export function LeaderboardPage() {
         moverTimer.current = window.setTimeout(() => setMovers({}), 2000);
       }
 
-      setData((previous) => {
-        const yourRank =
-          findRank(update.entries, user?.nickname ?? null) ??
-          previous?.yourRank ??
-          null;
-
-        return {
-          topic: update.topic,
-          period: update.period,
-          mode: update.mode,
-          entries: update.entries,
-          yourRank,
-        };
+      setData({
+        topic: update.topic,
+        period: update.period,
+        mode: update.mode,
+        entries: update.entries,
+        yourRank: update.yourRank,
       });
     });
 
@@ -277,7 +261,7 @@ export function LeaderboardPage() {
       void connection.stop();
       connectionRef.current = null;
     };
-  }, [token, user?.nickname]);
+  }, [token]);
 
   // REST paint + group join whenever the filter changes.
   useEffect(() => {
@@ -334,10 +318,34 @@ export function LeaderboardPage() {
         </h1>
         <LiveBadge status={status} />
       </div>
-      <p className="mt-3 max-w-xl text-sm leading-relaxed text-muted-foreground">
-        Points from every submitted attempt, live. Flagged attempts are left off, and ties go to
-        whoever got there first.
-      </p>
+      <section
+        aria-label="How the leaderboard is scored"
+        className="mt-5 max-w-3xl rounded-xl border border-border bg-card px-4 py-3"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border pb-2">
+          <h2 className="font-serif text-base text-foreground">How the board is scored</h2>
+          <span className="font-mono text-[10px] uppercase tracking-[0.08em] text-muted-foreground">
+            Live ranking
+          </span>
+        </div>
+        <dl className="mt-3 grid gap-3 text-xs leading-relaxed text-muted-foreground sm:grid-cols-3">
+          <div>
+            <dt className="font-medium text-foreground">Weighted points</dt>
+            <dd className="mt-1 tabular-nums">MCQ 10 / 20 / 30<br />Coding 20 / 40 / 60</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-foreground">Coding credit</dt>
+            <dd className="mt-1">Points scale with passed test cases.</dd>
+          </div>
+          <div>
+            <dt className="font-medium text-foreground">Tie-breaker</dt>
+            <dd className="mt-1">Higher average accuracy, then earlier submission.</dd>
+          </div>
+        </dl>
+        <p className="mt-3 border-t border-border pt-2 text-[11px] leading-relaxed text-muted-foreground">
+          Easy / medium / hard. Flagged strict-mode attempts are excluded from ranking.
+        </p>
+      </section>
 
       <div className="mt-8 flex flex-wrap items-center gap-3 border-y border-border py-3">
         <label className="flex items-center gap-2">
@@ -420,7 +428,7 @@ export function LeaderboardPage() {
                 You are just outside the top 100
               </p>
               <p className="font-mono text-sm text-warning">
-                Rank #{yourRank.rank} · {yourRank.score} pts
+                Rank #{yourRank.rank} · {yourRank.score} pts · {yourRank.averageAccuracyPercent.toFixed(0)}% avg
               </p>
             </div>
           )}
@@ -429,7 +437,7 @@ export function LeaderboardPage() {
             <table className="w-full border-collapse text-left">
               <thead>
                 <tr className="border-b border-border bg-muted/30">
-                  {["Rank", "Student", "Score", "Attempts", "Last activity"].map((heading) => (
+                  {["Rank", "Student", "Score", "Avg", "Attempts", "Last activity"].map((heading) => (
                     <th
                       key={heading}
                       className="px-4 py-2.5 font-mono text-[10px] uppercase tracking-[0.1em] text-muted-foreground"
@@ -439,10 +447,10 @@ export function LeaderboardPage() {
                   ))}
                 </tr>
               </thead>
-              <tbody>
+              <tbody aria-live="polite">
                 {entries.length === 0 && (
                   <tr>
-                    <td colSpan={5} className="px-4 py-14 text-center">
+                    <td colSpan={6} className="px-4 py-14 text-center">
                       <Trophy weight="bold" className="mx-auto size-7 text-muted-foreground" />
                       <p className="mt-3 text-sm text-muted-foreground">
                         Nobody has submitted an attempt for this filter yet.
@@ -490,6 +498,14 @@ export function LeaderboardPage() {
                       </td>
                       <td className="px-4 py-3 font-mono text-sm font-medium text-foreground">
                         {entry.score}
+                        {index < 3 && (
+                          <span className="ml-2 rounded-full bg-warning/15 px-1.5 py-0.5 text-[9px] uppercase tracking-[0.06em] text-warning">
+                            top {index + 1}
+                          </span>
+                        )}
+                      </td>
+                      <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
+                        {entry.averageAccuracyPercent.toFixed(0)}%
                       </td>
                       <td className="px-4 py-3 font-mono text-xs text-muted-foreground">
                         {entry.attemptCount}
