@@ -35,13 +35,13 @@ Self-paced interview practice: a session of `interview-prompt` questions (behavi
 
 ## Acceptance criteria
 
-- [ ] Session contains exactly N approved interview-prompt questions from chosen topics
-- [ ] Autosave persists notes + checklist (refresh mid-session → restored)
-- [ ] Checklist scores saved match question's expected_points (mismatch → 400)
-- [ ] Complete computes avg of self_ratings (xUnit: mixed/none rated → correct result)
-- [ ] History lists completed sessions with scores
-- [ ] Session not completable twice (idempotent) — second call returns same result
-- [ ] Owner-only access → other user's session → 404
+- [x] Session contains exactly N approved interview-prompt questions from chosen topics
+- [x] Autosave persists notes + checklist (refresh mid-session → restored)
+- [x] Checklist scores saved match question's expected_points (mismatch → 400)
+- [x] Complete computes avg of self_ratings (xUnit: mixed/none rated → correct result)
+- [x] History lists completed sessions with scores
+- [x] Session not completable twice (idempotent) — second call returns same result
+- [x] Owner-only access → other user's session → 404
 
 ## Stretch
 

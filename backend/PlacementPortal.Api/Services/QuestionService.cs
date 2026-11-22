@@ -454,7 +454,7 @@ public class QuestionService(PlacementPortalDbContext db)
         return null;
     }
 
-    private static Question MapCreateRequestToEntity(CreateQuestionRequest request)
+    public static Question MapCreateRequestToEntity(CreateQuestionRequest request)
     {
         return new Question
         {

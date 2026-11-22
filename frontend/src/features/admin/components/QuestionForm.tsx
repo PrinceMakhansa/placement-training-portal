@@ -15,6 +15,8 @@ type QuestionFormProps = {
   onSubmit: (payload: CreateQuestionPayload) => Promise<void>;
   onCancel: () => void;
   isSubmitting: boolean;
+  /** Community submissions are always pending — hide the admin-only status control. */
+  hideStatus?: boolean;
 };
 
 export function QuestionForm({
@@ -22,6 +24,7 @@ export function QuestionForm({
   onSubmit,
   onCancel,
   isSubmitting,
+  hideStatus = false,
 }: QuestionFormProps) {
   const [type, setType] = useState<QuestionType>(initialData?.type ?? "mcq");
   const [title, setTitle] = useState(initialData?.title ?? "");
@@ -250,21 +253,23 @@ export function QuestionForm({
           </select>
         </div>
 
-        <div className="space-y-2">
-          <Label htmlFor="q-status">Status</Label>
-          <select
-            id="q-status"
-            value={status}
-            onChange={(e) =>
-              setStatus(e.target.value as "approved" | "pending" | "rejected")
-            }
-            className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
-          >
-            <option value="approved">Approved</option>
-            <option value="pending">Pending</option>
-            <option value="rejected">Rejected</option>
-          </select>
-        </div>
+        {!hideStatus ? (
+          <div className="space-y-2">
+            <Label htmlFor="q-status">Status</Label>
+            <select
+              id="q-status"
+              value={status}
+              onChange={(e) =>
+                setStatus(e.target.value as "approved" | "pending" | "rejected")
+              }
+              className="w-full rounded-md border border-border bg-background px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary"
+            >
+              <option value="approved">Approved</option>
+              <option value="pending">Pending</option>
+              <option value="rejected">Rejected</option>
+            </select>
+          </div>
+        ) : null}
       </div>
 
       <div className="space-y-2">

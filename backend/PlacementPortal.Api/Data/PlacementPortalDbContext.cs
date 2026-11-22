@@ -21,6 +21,9 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
     public DbSet<DailyChallenge> DailyChallenges => Set<DailyChallenge>();
     public DbSet<DailyChallengeAnswer> DailyChallengeAnswers => Set<DailyChallengeAnswer>();
     public DbSet<QuestionReport> QuestionReports => Set<QuestionReport>();
+    public DbSet<Contribution> Contributions => Set<Contribution>();
+    public DbSet<MockInterviewSession> MockInterviewSessions => Set<MockInterviewSession>();
+    public DbSet<MockInterviewAnswer> MockInterviewAnswers => Set<MockInterviewAnswer>();
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
@@ -420,6 +423,106 @@ public class PlacementPortalDbContext(DbContextOptions<PlacementPortalDbContext>
             entity.HasOne(report => report.ReportedBy)
                 .WithMany()
                 .HasForeignKey(report => report.ReportedById)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<Contribution>(entity =>
+        {
+            entity.ToTable("contribution", t =>
+            {
+                var validStatuses = string.Join(", ", ContributionStatus.All.Select(status => $"'{status}'"));
+                t.HasCheckConstraint("ck_contribution_status", $"status IN ({validStatuses})");
+            });
+
+            entity.HasKey(contribution => contribution.Id);
+            entity.Property(contribution => contribution.Id).HasColumnName("id");
+            entity.Property(contribution => contribution.QuestionId).HasColumnName("question_id").IsRequired();
+            entity.Property(contribution => contribution.SubmittedById).HasColumnName("submitted_by_id").IsRequired();
+            entity.Property(contribution => contribution.Status)
+                .HasColumnName("status")
+                .HasMaxLength(20)
+                .IsRequired()
+                .HasDefaultValue(ContributionStatus.Pending);
+            entity.Property(contribution => contribution.ReviewerNote).HasColumnName("reviewer_note").HasMaxLength(500);
+            entity.Property(contribution => contribution.ReviewedAt).HasColumnName("reviewed_at");
+            entity.Property(contribution => contribution.CreatedAt).HasColumnName("created_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasIndex(contribution => contribution.QuestionId)
+                .IsUnique()
+                .HasDatabaseName("ix_contribution_question_id");
+            entity.HasIndex(contribution => new { contribution.SubmittedById, contribution.Status })
+                .HasDatabaseName("ix_contribution_submitted_by_id_status");
+            entity.HasIndex(contribution => contribution.Status)
+                .HasDatabaseName("ix_contribution_status");
+
+            entity.HasOne(contribution => contribution.Question)
+                .WithMany()
+                .HasForeignKey(contribution => contribution.QuestionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(contribution => contribution.SubmittedBy)
+                .WithMany()
+                .HasForeignKey(contribution => contribution.SubmittedById)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<MockInterviewSession>(entity =>
+        {
+            entity.ToTable("mock_interview_session", t =>
+            {
+                t.HasCheckConstraint("ck_mock_interview_session_question_count", "question_count BETWEEN 3 AND 10");
+            });
+
+            entity.HasKey(session => session.Id);
+            entity.Property(session => session.Id).HasColumnName("id");
+            entity.Property(session => session.UserId).HasColumnName("user_id").IsRequired();
+            entity.Property(session => session.Topics).HasColumnName("topics").HasColumnType("jsonb").IsRequired();
+            entity.Property(session => session.QuestionCount).HasColumnName("question_count").IsRequired();
+            entity.Property(session => session.QuestionIds).HasColumnName("question_ids").HasColumnType("jsonb").IsRequired();
+            entity.Property(session => session.TotalSelfScore).HasColumnName("total_self_score").HasPrecision(4, 2);
+            entity.Property(session => session.StartedAt).HasColumnName("started_at").IsRequired().HasDefaultValueSql("now()");
+            entity.Property(session => session.CompletedAt).HasColumnName("completed_at");
+
+            entity.HasIndex(session => new { session.UserId, session.CompletedAt })
+                .HasDatabaseName("ix_mock_interview_session_user_id_completed_at");
+
+            entity.HasOne(session => session.User)
+                .WithMany()
+                .HasForeignKey(session => session.UserId)
+                .OnDelete(DeleteBehavior.Restrict);
+        });
+
+        modelBuilder.Entity<MockInterviewAnswer>(entity =>
+        {
+            entity.ToTable("mock_interview_answer", t =>
+            {
+                t.HasCheckConstraint(
+                    "ck_mock_interview_answer_self_rating",
+                    "self_rating IS NULL OR self_rating BETWEEN 1 AND 5");
+            });
+
+            entity.HasKey(answer => answer.Id);
+            entity.Property(answer => answer.Id).HasColumnName("id");
+            entity.Property(answer => answer.SessionId).HasColumnName("session_id").IsRequired();
+            entity.Property(answer => answer.QuestionId).HasColumnName("question_id").IsRequired();
+            entity.Property(answer => answer.ResponseNotes).HasColumnName("response_notes").HasColumnType("text");
+            entity.Property(answer => answer.ChecklistSelfScores).HasColumnName("checklist_self_scores").HasColumnType("jsonb");
+            entity.Property(answer => answer.SelfRating).HasColumnName("self_rating");
+            entity.Property(answer => answer.DurationSeconds).HasColumnName("duration_seconds");
+            entity.Property(answer => answer.UpdatedAt).HasColumnName("updated_at").IsRequired().HasDefaultValueSql("now()");
+
+            entity.HasIndex(answer => new { answer.SessionId, answer.QuestionId })
+                .IsUnique()
+                .HasDatabaseName("ix_mock_interview_answer_session_id_question_id");
+
+            entity.HasOne(answer => answer.Session)
+                .WithMany(session => session.Answers)
+                .HasForeignKey(answer => answer.SessionId)
+                .OnDelete(DeleteBehavior.Cascade);
+
+            entity.HasOne(answer => answer.Question)
+                .WithMany()
+                .HasForeignKey(answer => answer.QuestionId)
                 .OnDelete(DeleteBehavior.Restrict);
         });
     }

@@ -106,6 +106,7 @@ public class StatsService(PlacementPortalDbContext db)
 
         return new AttemptHistoryItemDto(
             Id: attempt.Id,
+            TestId: attempt.TestId,
             TestTopics: ParseTopics(attempt.Test?.Topics),
             Type: attempt.Test?.Type ?? string.Empty,
             Mode: attempt.Test?.Mode ?? TestMode.Normal,

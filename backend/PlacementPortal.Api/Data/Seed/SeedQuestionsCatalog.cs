@@ -573,6 +573,212 @@ public static class SeedQuestionsCatalog
                     "Dead Letter Queue (DLQ): Routes poisoned or repeatedly failed messages for manual inspection and telemetry."
                 ),
                 Explanation = "Assesses message broker segregation, handling external vendor rate limits, idempotent dispatching, and reliability engineering with dead letter queues."
+            },
+
+            // ==========================================
+            // 8. WEEK-10 FILL — broader topic coverage
+            // ==========================================
+            new Question
+            {
+                Title = "Time, Speed & Distance: Average Speed",
+                Type = QuestionType.Mcq,
+                Topic = "quantitative",
+                Difficulty = Difficulty.Easy,
+                Statement = "A car travels 60 km at 30 km/h and another 60 km at 60 km/h. What is the average speed for the whole journey?",
+                Options = McqOptions("40 km/h", "45 km/h", "50 km/h", "55 km/h"),
+                CorrectOptionIndex = 0,
+                Explanation = "Total distance 120 km. Total time = 2 + 1 = 3 hours. Average speed = 120 / 3 = 40 km/h — not the arithmetic mean of the two speeds."
+            },
+            new Question
+            {
+                Title = "Ratio & Proportion: Sharing an Amount",
+                Type = QuestionType.Mcq,
+                Topic = "quantitative",
+                Difficulty = Difficulty.Easy,
+                Statement = "Divide $900 among A, B and C in the ratio 2 : 3 : 4. What is B's share?",
+                Options = McqOptions("$200", "$300", "$400", "$450"),
+                CorrectOptionIndex = 1,
+                Explanation = "Total parts = 9, so one part is $100. B gets 3 parts = $300."
+            },
+            new Question
+            {
+                Title = "Coding-Decoding: Letter Shift",
+                Type = QuestionType.Mcq,
+                Topic = "logical-reasoning",
+                Difficulty = Difficulty.Medium,
+                Statement = "If CAT is coded as DBU, how would DOG be coded using the same rule?",
+                Options = McqOptions("EPH", "ENH", "FPI", "DPI"),
+                CorrectOptionIndex = 0,
+                Explanation = "Each letter moves one step forward in the alphabet: D→E, O→P, G→H, giving EPH."
+            },
+            new Question
+            {
+                Title = "Number Series: Alternate Differences",
+                Type = QuestionType.Mcq,
+                Topic = "logical-reasoning",
+                Difficulty = Difficulty.Medium,
+                Statement = "Find the next number in the series: 3, 6, 11, 18, 27, ?",
+                Options = McqOptions("36", "38", "40", "42"),
+                CorrectOptionIndex = 1,
+                Explanation = "Differences are 3, 5, 7, 9 — the next odd difference is 11, so 27 + 11 = 38."
+            },
+            new Question
+            {
+                Title = "Verbal: Choosing the Precise Word",
+                Type = QuestionType.Mcq,
+                Topic = "verbal",
+                Difficulty = Difficulty.Easy,
+                Statement = "Choose the word most nearly opposite in meaning to 'scarce'.",
+                Options = McqOptions("Rare", "Plentiful", "Costly", "Fragile"),
+                CorrectOptionIndex = 1,
+                Explanation = "Scarce means in short supply; plentiful means available in large quantities."
+            },
+            new Question
+            {
+                Title = "Verbal: Spotting the Error",
+                Type = QuestionType.Mcq,
+                Topic = "verbal",
+                Difficulty = Difficulty.Medium,
+                Statement = "Identify the error: 'Neither of the candidates were able to answer the question.'",
+                Options = McqOptions("No error", "Neither", "were able", "the question"),
+                CorrectOptionIndex = 2,
+                Explanation = "'Neither' is singular, so the verb should be 'was able', not 'were able'."
+            },
+            new Question
+            {
+                Title = "DSA: Stack Ordering",
+                Type = QuestionType.Mcq,
+                Topic = "dsa",
+                Difficulty = Difficulty.Easy,
+                Statement = "Items are pushed onto a stack in the order A, B, C. In what order are they popped?",
+                Options = McqOptions("A, B, C", "C, B, A", "B, A, C", "A, C, B"),
+                CorrectOptionIndex = 1,
+                Explanation = "A stack is last-in, first-out, so C comes off first, then B, then A."
+            },
+            new Question
+            {
+                Title = "DSA: Binary Tree Traversal",
+                Type = QuestionType.Mcq,
+                Topic = "dsa",
+                Difficulty = Difficulty.Medium,
+                Statement = "For a binary search tree, which traversal visits nodes in sorted order?",
+                Options = McqOptions("Preorder", "Inorder", "Postorder", "Level order"),
+                CorrectOptionIndex = 1,
+                Explanation = "Inorder (left, root, right) visits a BST's keys in ascending order."
+            },
+            new Question
+            {
+                Title = "Coding: Reverse a String",
+                Type = QuestionType.Coding,
+                Topic = "coding",
+                Difficulty = Difficulty.Easy,
+                Statement = "Write a function `reverse(s)` that returns the input string with its characters in reverse order.",
+                Language = "javascript",
+                StarterCode = "function reverse(s) {\n  // your code here\n}",
+                TestCases = CodingTestCases(
+                    ("abc", "cba", true),
+                    ("hello", "olleh", false),
+                    ("a", "a", false))
+            },
+            new Question
+            {
+                Title = "Coding: Count Vowels",
+                Type = QuestionType.Coding,
+                Topic = "coding",
+                Difficulty = Difficulty.Easy,
+                Statement = "Write a function `countVowels(s)` that returns how many vowels (a, e, i, o, u, case-insensitive) appear in the string.",
+                Language = "javascript",
+                StarterCode = "function countVowels(s) {\n  // your code here\n}",
+                TestCases = CodingTestCases(
+                    ("hello", "2", true),
+                    ("AEIOU", "5", false),
+                    ("bcdfg", "0", false))
+            },
+            new Question
+            {
+                Title = "CS Fundamentals: Process vs Thread",
+                Type = QuestionType.Mcq,
+                Topic = "cs-fundamentals",
+                Difficulty = Difficulty.Medium,
+                Statement = "Which statement about processes and threads is correct?",
+                Options = McqOptions(
+                    "Threads in the same process share its address space",
+                    "Each thread has its own separate address space",
+                    "A process cannot contain more than one thread",
+                    "Threads never share any resources"),
+                CorrectOptionIndex = 0,
+                Explanation = "Threads within one process share memory and file descriptors; processes have separate address spaces."
+            },
+            new Question
+            {
+                Title = "CS Fundamentals: Normalization Goal",
+                Type = QuestionType.Mcq,
+                Topic = "cs-fundamentals",
+                Difficulty = Difficulty.Medium,
+                Statement = "What is the primary goal of database normalization?",
+                Options = McqOptions(
+                    "Increase query speed at any cost",
+                    "Reduce redundancy and improve data integrity",
+                    "Remove all foreign keys",
+                    "Store data only in memory"),
+                CorrectOptionIndex = 1,
+                Explanation = "Normalization organises tables to minimise duplicate data and the anomalies that come with it."
+            },
+            new Question
+            {
+                Title = "A project you are proud of",
+                Type = QuestionType.InterviewPrompt,
+                Topic = "interview-prep",
+                Difficulty = Difficulty.Medium,
+                Statement = "Walk me through a project you are proud of. What was your contribution and what would you change?",
+                ExpectedPoints = ChecklistPoints(
+                    "Described the problem and why it mattered",
+                    "Explained your specific contribution",
+                    "Named a real trade-off or constraint",
+                    "Reflected honestly on what you would change"
+                )
+            },
+            new Question
+            {
+                Title = "How do you handle feedback?",
+                Type = QuestionType.InterviewPrompt,
+                Topic = "interview-prep",
+                Difficulty = Difficulty.Easy,
+                Statement = "Tell me about a time feedback changed how you worked.",
+                ExpectedPoints = ChecklistPoints(
+                    "Gave a concrete example",
+                    "Showed you listened without defending",
+                    "Described the change you made",
+                    "Noted the outcome"
+                )
+            },
+            new Question
+            {
+                Title = "System Design: Caching Layer",
+                Type = QuestionType.InterviewPrompt,
+                Topic = "system-design",
+                Difficulty = Difficulty.Medium,
+                Statement = "You are adding a cache to a read-heavy service. What would you cache, where, and how would you handle staleness?",
+                ExpectedPoints = ChecklistPoints(
+                    "Identified what is safe to cache",
+                    "Chose a cache location and eviction policy",
+                    "Addressed invalidation and staleness",
+                    "Considered failure modes"
+                )
+            },
+            new Question
+            {
+                Title = "System Design: Login Service",
+                Type = QuestionType.InterviewPrompt,
+                Topic = "system-design",
+                Difficulty = Difficulty.Hard,
+                Statement = "Design a login service that supports password sign-in and stays responsive during a credential-stuffing spike.",
+                ExpectedPoints = ChecklistPoints(
+                    "Modelled credential storage safely",
+                    "Addressed rate limiting and lockout",
+                    "Discussed session or token lifecycle",
+                    "Handled abuse without hurting legitimate users"
+                )
             }
         ];
     }

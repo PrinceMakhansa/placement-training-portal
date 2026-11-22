@@ -43,8 +43,8 @@ The actual test-taking experience: start attempt, timer, question navigation, au
 
 ## Acceptance criteria
 
-- [ ] Timer hits 0 → auto-submit fires, `is_auto_submitted=true`, results page reachable
-- [ ] Refresh mid-test → answers + remaining time restored from server
+- [x] Timer hits 0 → auto-submit fires, `is_auto_submitted=true`, results page reachable
+- [x] Refresh mid-test → answers + remaining time restored from server
 - [x] MCQ scoring exact; unanswered = 0 points (xUnit)
 - [x] Coding partial credit: 2/5 test cases passing → weighted_points × 0.40 (xUnit with mocked Piston)
 - [x] `stdout` compared trimmed; stderr shown in results

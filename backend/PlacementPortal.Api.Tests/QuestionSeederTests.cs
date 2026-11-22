@@ -29,7 +29,7 @@ public class QuestionSeederTests
         await seeder.SeedAsync();
 
         var questions = await db.Questions.ToListAsync();
-        Assert.InRange(questions.Count, 35, 45);
+        Assert.InRange(questions.Count, 50, 70);
 
         // Verify timestamps populated
         Assert.All(questions, q =>
@@ -85,7 +85,7 @@ public class QuestionSeederTests
     public void Catalog_ContainsBetween35And45Questions()
     {
         var questions = SeedQuestionsCatalog.GetQuestions();
-        Assert.InRange(questions.Count, 35, 45);
+        Assert.InRange(questions.Count, 50, 70);
     }
 
     [Fact]
@@ -102,7 +102,8 @@ public class QuestionSeederTests
             "dsa",
             "coding",
             "interview-prep",
-            "system-design"
+            "system-design",
+            "cs-fundamentals"
         ];
 
         foreach (var expectedTopic in expectedTopics)

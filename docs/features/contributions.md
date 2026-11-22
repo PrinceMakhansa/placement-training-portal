@@ -35,12 +35,12 @@ Anyone can submit questions to grow the bank; admins review in a queue and appro
 
 ## Acceptance criteria
 
-- [ ] Valid submission creates pending question — NOT in test selection pool (test-config + daily-challenge only pick `approved`)
-- [ ] 11th pending submission → 400 with clear message
-- [ ] Admin approve → question enters pool (create a test and it can be picked); reject without note → 400
-- [ ] Non-admin on admin queue → 401
-- [ ] Reviewer note surfaces on rejected cards in `me/contributions`
-- [ ] My contributions paginated + statuses correct after review
+- [x] Valid submission creates pending question — NOT in test selection pool (test-config + daily-challenge only pick `approved`)
+- [x] 11th pending submission → 400 with clear message
+- [x] Admin approve → question enters pool (create a test and it can be picked); reject without note → 400
+- [x] Non-admin on admin queue → 401
+- [x] Reviewer note surfaces on rejected cards in `me/contributions`
+- [x] My contributions paginated + statuses correct after review
 
 ## Stretch
 

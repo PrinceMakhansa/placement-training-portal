@@ -1,25 +1,28 @@
 import { useEffect, useState } from "react";
 import { NavLink } from "react-router-dom";
-import { Flag, ListChecks, SignOut, SquaresFour } from "@phosphor-icons/react";
+import { Flag, ListChecks, NotePencil, SignOut, SquaresFour } from "@phosphor-icons/react";
 import { Button } from "@/shared/ui/button";
 import { cn } from "@/shared/lib/utils";
 import { useAdminStore } from "../stores/useAdminStore";
 import { fetchAdminReports } from "@/features/reports/api";
+import { fetchAdminContributions } from "@/features/contributions/api";
 
 type AdminNavProps = {
-  current: "overview" | "questions" | "reports";
+  current: "overview" | "questions" | "reports" | "contributions";
   refreshKey?: number;
 };
 
 const LINKS = [
   { to: "/admin", label: "Overview", key: "overview", icon: SquaresFour },
   { to: "/admin/questions", label: "Questions", key: "questions", icon: ListChecks },
+  { to: "/admin/contributions", label: "Contributions", key: "contributions", icon: NotePencil },
   { to: "/admin/reports", label: "Reports", key: "reports", icon: Flag },
 ] as const;
 
 export function AdminNav({ current, refreshKey = 0 }: AdminNavProps) {
   const logout = useAdminStore((state) => state.logout);
   const [openReports, setOpenReports] = useState<number | null>(null);
+  const [pendingContributions, setPendingContributions] = useState<number | null>(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -29,6 +32,13 @@ export function AdminNav({ current, refreshKey = 0 }: AdminNavProps) {
       })
       .catch(() => {
         if (!cancelled) setOpenReports(null);
+      });
+    fetchAdminContributions("pending", 1, 1)
+      .then((response) => {
+        if (!cancelled) setPendingContributions(response.meta.total);
+      })
+      .catch(() => {
+        if (!cancelled) setPendingContributions(null);
       });
     return () => {
       cancelled = true;
@@ -66,6 +76,11 @@ export function AdminNav({ current, refreshKey = 0 }: AdminNavProps) {
                 >
                   <Icon weight="bold" className="size-3.5" aria-hidden />
                   <span>{link.label}</span>
+                  {link.key === "contributions" && pendingContributions !== null && pendingContributions > 0 && (
+                    <span className="min-w-5 rounded-full bg-primary/10 px-1.5 py-0.5 text-center text-[9px] font-semibold leading-none text-primary">
+                      {pendingContributions}
+                    </span>
+                  )}
                   {link.key === "reports" && openReports !== null && openReports > 0 && (
                     <span className="min-w-5 rounded-full bg-danger-bg px-1.5 py-0.5 text-center text-[9px] font-semibold leading-none text-danger">
                       {openReports}

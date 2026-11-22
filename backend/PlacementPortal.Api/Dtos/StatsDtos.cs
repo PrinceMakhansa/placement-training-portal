@@ -2,6 +2,7 @@ namespace PlacementPortal.Api.Dtos;
 
 public record AttemptHistoryItemDto(
     int Id,
+    int TestId,
     IReadOnlyList<string> TestTopics,
     string Type,
     string Mode,

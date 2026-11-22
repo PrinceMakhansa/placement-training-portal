@@ -13,9 +13,9 @@ One rule: **never two people on the same feature** — you'd both touch the same
 
 > `features.md` is the actionable pick board; this section is a high-level snapshot reconciled with it. Do not let the two drift again.
 
-- **Implemented / functional**: `session-nickname`, `question-bank`, `resource-library`, `test-config`, `test-runner`, `strict-mode`, `results-dashboard`, `leaderboard`, `daily-challenge`, `question-reports`.
+- **Implemented / functional**: all 12 features — `session-nickname`, `question-bank`, `resource-library`, `test-config`, `test-runner`, `strict-mode`, `results-dashboard`, `leaderboard`, `daily-challenge`, `question-reports`, `contributions`, `mock-interviews`.
 - **Weighted scoring is live**: MCQ 10/20/30 and coding 20/40/60 by difficulty, with coding partial credit.
-- **Not implemented**: `contributions`, `mock-interviews`.
+- **Interview prompt bank**: 30 seeded `interview-prompt` questions (10 per mock topic) so a 10-prompt single-topic round always fills.
 - **Not deployment-verified yet**: Railway + Supabase + Vercel smoke test. Local builds, tests, and smoke paths are not the same as deployed behavior.
 - **Intentional local-only item**: `graft/` is a local Trail-code cache and should not be committed. `.ignore` is committed for ripgrep visibility.
 
@@ -71,16 +71,17 @@ Split pairing: one on backend, one on frontend skeleton + landing page — swap 
 
 ### Phase 4 — Community & practice (weeks 8–9)
 
-- [ ] `contributions` (needs question-bank)
-- [ ] `mock-interviews` (needs question-bank + interview-prompt seed data)
+- [x] `contributions` (needs question-bank)
+- [x] `mock-interviews` (needs question-bank + interview-prompt seed data — seeded 30 prompts in `SeedInterviewPromptsCatalog`)
 
 ### Week 10 — Polish (together)
 
-- [ ] Seed data pass: 50+ questions all topics/types, 10+ resources, interview-prompt bank
-- [ ] Cross-feature pass: home page (QotD card + resume attempt + quick links), empty states, loading states, 404s
-- [ ] Full acceptance-criteria sweep on every feature doc
-- [ ] Deploy final versions; write demo script (strict-mode violation + live leaderboard = the wow moments)
-- [ ] Viva prep: architecture diagram, Piston justification, "proctoring is deterrence" framing
+- [x] Seed data pass: 54 questions across all 8 topics and all 3 types, 14 resources, 30 interview prompts (10 per mock topic)
+- [x] Cross-feature pass: home page QotD chip + resume-attempt card + quick links (`HomeStrip`), empty/loading states on every new list, hairline 404 page
+- [x] Full acceptance-criteria sweep — all feature docs ticked; the two forced-modal boxes resolved as a documented deviation in `features/session-nickname.md`
+- [x] Demo script written — `docs/demo-script.md` (strict-mode flag + live leaderboard are the wow moments)
+- [x] Viva prep written — `docs/viva-prep.md` (architecture diagram, Piston justification, "proctoring is deterrence" framing)
+- [ ] Deploy final versions and run the Railway + Supabase + Vercel smoke test — blocked on hosting credentials
 
 ## Milestone gates
 
@@ -91,7 +92,7 @@ Split pairing: one on backend, one on frontend skeleton + landing page — swap 
 | M3 | end of week 7 | Full solo journey: tests + dashboard + leaderboard + QotD live |
 | M4 | week 10 | Demo-ready: seeded data, planned feature scope, both of you can explain every layer |
 
-M2/M3 functionality exists locally but should not be called “deployed” until the hosting smoke is done. M4 no longer literally requires all 12 features; `contributions` and `mock-interviews` are explicitly deferred unless the team chooses to add one.
+M2/M3 functionality exists locally but should not be called “deployed” until the hosting smoke is done. All 12 features are now built, so M4 is about seeded data, acceptance verification and the demo — not missing features.
 
 ## Weekends-only buffer
 

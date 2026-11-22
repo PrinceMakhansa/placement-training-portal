@@ -16,30 +16,13 @@ import { ResultsPage } from "@/features/results/pages/ResultsPage";
 import { DashboardPage } from "@/features/results/pages/DashboardPage";
 import { LeaderboardPage } from "@/features/leaderboard/pages/LeaderboardPage";
 import { DailyChallengePage } from "@/features/daily/pages/DailyChallengePage";
+import { ContributePage } from "@/features/contributions/pages/ContributePage";
+import { MyContributionsPage } from "@/features/contributions/pages/MyContributionsPage";
+import { AdminContributionsPage } from "@/features/contributions/pages/AdminContributionsPage";
+import { MockInterviewsNewPage } from "@/features/mock-interviews/pages/MockInterviewsNewPage";
+import { MockInterviewSessionPage } from "@/features/mock-interviews/pages/MockInterviewSessionPage";
+import { MyMockInterviewsPage } from "@/features/mock-interviews/pages/MyMockInterviewsPage";
 import { NotFoundPage } from "@/shared/layout/NotFoundPage";
-import { PlaceholderPage } from "@/shared/layout/PlaceholderPage";
-
-type StubRoute = {
-  path: string;
-  kicker: string;
-  title: string;
-  body: string;
-};
-
-const stubRoutes: StubRoute[] = [
-  {
-    path: "contribute",
-    kicker: "Community",
-    title: "Contribute",
-    body: "Suggest questions and resources, and help the bank grow.",
-  },
-  {
-    path: "mock-interviews",
-    kicker: "Interviews",
-    title: "Mock interviews",
-    body: "Self-evaluated interview sets that mirror real placement rounds.",
-  },
-];
 
 export const router = createBrowserRouter([
   {
@@ -114,16 +97,30 @@ export const router = createBrowserRouter([
         path: "admin",
         element: <AdminOverviewPage />,
       },
-      ...stubRoutes.map((route) => ({
-        path: route.path,
-        element: (
-          <PlaceholderPage
-            kicker={route.kicker}
-            title={route.title}
-            body={route.body}
-          />
-        ),
-      })),
+      {
+        path: "admin/contributions",
+        element: <AdminContributionsPage />,
+      },
+      {
+        path: "contribute",
+        element: <ContributePage />,
+      },
+      {
+        path: "me/contributions",
+        element: <MyContributionsPage />,
+      },
+      {
+        path: "mock-interviews",
+        element: <MockInterviewsNewPage />,
+      },
+      {
+        path: "mock-interviews/:id",
+        element: <MockInterviewSessionPage />,
+      },
+      {
+        path: "me/mock-interviews",
+        element: <MyMockInterviewsPage />,
+      },
       {
         path: "*",
         element: <NotFoundPage />,

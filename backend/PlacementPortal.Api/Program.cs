@@ -81,6 +81,9 @@ builder.Services.AddScoped<LeaderboardService>();
 builder.Services.AddScoped<ILeaderboardNotifier, LeaderboardNotifier>();
 builder.Services.AddScoped<DailyChallengeService>();
 builder.Services.AddScoped<QuestionReportService>();
+builder.Services.AddScoped<ContributionService>();
+builder.Services.AddScoped<MockInterviewService>();
+builder.Services.AddScoped<InterviewPromptSeeder>();
 builder.Services.AddSignalR();
 if (!builder.Environment.IsEnvironment("Testing"))
 {
@@ -289,6 +292,9 @@ if (!app.Environment.IsEnvironment("Testing"))
 
     var resourceSeeder = scope.ServiceProvider.GetRequiredService<ResourceSeeder>();
     await resourceSeeder.SeedAsync();
+
+    var interviewPromptSeeder = scope.ServiceProvider.GetRequiredService<InterviewPromptSeeder>();
+    await interviewPromptSeeder.SeedAsync();
 }
 
 app.Run();

@@ -5,12 +5,14 @@ import { HowItWorks } from "@/features/landing/components/HowItWorks";
 import { FaqAccordion } from "@/features/landing/components/FaqAccordion";
 import { LandingFooter } from "@/features/landing/components/LandingFooter";
 import { DailyQuestionPrompt } from "@/features/landing/components/DailyQuestionPrompt";
+import { HomeStrip } from "@/features/landing/components/HomeStrip";
 
 export function LandingPage() {
   return (
     <div className="text-foreground">
       <MarketingNav />
       <HeroSection />
+      <HomeStrip />
       <FeatureShowcase />
       <HowItWorks />
       <FaqAccordion />

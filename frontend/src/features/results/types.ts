@@ -1,5 +1,6 @@
 export type AttemptHistoryItem = {
   id: number;
+  testId: number;
   testTopics: string[];
   type: string;
   mode: string;
